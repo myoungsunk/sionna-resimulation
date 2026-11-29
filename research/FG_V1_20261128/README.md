@@ -158,3 +158,11 @@ Manifest: `results/CONFIRM1_MANIFEST.json`.
 - Handoff: `SNOWBALL_HANDOFF_CONFIRM1.md` (Job A and Job B, checks, outputs, preregistered verdicts).
 - `code/snowball_confirm_sw_ffd.sh`: S-W with FFD, R5 × 20 seeds, 4 arms (about 9 CPU-h).
 - Dense RT on `dense_rt/DENSE_RT_POSES.csv` (12 segments × 401 poses, 0.005 m, near/mid/far × 4) with the frozen N1–N6 RT + CIR extractor. Write `dense_rt/DENSE_RT_OBS.csv` (pose columns + s_fp, range_m, valid), then run `code/dense_rt_analyze.py`.
+
+## 9. Confirm-1 Snowball results (commit cb1cf6a), 2026-11-29
+
+- **Job A (S-W, FFD, R5 × 20 seeds): passes B4.** A0, A1 and A2 passed (seed14 reproduces to 5.9e-13). FG_nogate − EKF_nogate excluding s14 is −0.011 [−0.057, 0.034] (surrogate −0.007). seed14 recovery_k: EKF_nogate 1218, FG_nogate 185. `results/CONFIRM_GATE_ffd_R5_confirm_gate_snowball.json`.
+- **Job B (dense RT, 12 × 401 poses at 0.005 m): both preregistered conditions fail.** `results/DENSE_RT_NUGGET.json`. Pooled nugget ratio, dense vs 4 cm: near 0 / 0, mid 0.072 / 0.000, far 0 / 0. Dense ell: near 1.22 m, mid 0.059 m, far 0.23 m.
+  - Cause 1: in the mid bin ell ≈ 1.5 packets, so the 4 cm sample cannot separate the nugget from ell.
+  - Cause 2: at 5 mm, 46–99 % of the lag-1 squared increments of s occur at first-path tap switches (1–5 % of steps). The 5 mm "nugget" is a step component from s_fp being evaluated at a discrete tap, not white channel noise.
+- Plan v2 §0.8 applies the preregistered outcome: the white nugget is kept, with a fixed per-bin fraction from the dense result. §0.9 is the stage-2 plan.
