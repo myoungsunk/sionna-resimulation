@@ -122,3 +122,13 @@ s만 white로 바꾸면 기준(3 × 1.3 = 3.9) 아래로 돌아온다 → R4 과
 
 - (a) relinearization: threshold 1e9(off)에서 FG = EKF (0.3 mm, 0.009°). 0.1 → 3.1 cm, 0.03 → 15 cm, 0.01 → 0.70 m, 0.001 → 0.68 m (FG − EKF 최대 위치 차).
 - (b) 참값 궤적(k 0–156)을 X_0 중심으로 회전: odom cost 불변. range cost는 θ=0에서 기울기 0.03/°로 거의 평탄하고, −7°에서 다시 0이 되는 골짜기가 있으며(+쪽은 2차보다 빠르게 증가, 5°/1° 상승비 40), s cost는 음의 방향으로 단조 감소(기울기 1.3/°). 직선 근사로 계산한 거울해 회전은 −5.9°. FG 해의 heading offset(−6.9°)은 이 골짜기 위치와 일치한다.
+
+## 7. 추천 방향 실행 가능성 확인 (2026-11-29)
+
+`code/block_check.py` → `results/BLOCKER_CHECK.json`. 논의 프롬프트: `FABLE_PROMPT_2_REVISION.md`.
+
+- M7 입력의 z, R, μ는 seed 불변(FIXED 키). seed는 gyro white 잡음과 x0만 바꾼다.
+- z는 주입 잡음 없는 RT 값(N1–N6 파이프라인은 z = [range_m, s_fp]를 assert). 그래도 s nugget 비율은 R 0.14–0.27, N 0.09–0.43.
+- Var(ε_s)/R_ss = 0.41 (R2), 1.49 (R4), 0.32 (R5). Var(ε_r)/R_rr = 0.14–0.42.
+- s 잔차 lag-1: R 0.73–0.86, N1–N6 0.57–0.91 (packet 간격 0.04 m).
+- station sweep e_s yaw 상관: 10° 0.72, 20° 0.40, 30° 0.20, 60° −0.16.
