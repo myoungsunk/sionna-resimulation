@@ -203,3 +203,29 @@ Decision (a): tap-switch jumps are kept as part of the error process and the fro
 - **Correlated vs white:** the correlated likelihood is better by 0.15–0.42 nat/obs on every held-out route.
 - **Correlation:** L = 0.12–0.13 m across folds, L_ψ = 10.6–25.6°.
 - **Weak point: the far bin (ρ ≥ 6 m) is heterogeneous across routes.** Held-out far-bin ratio is 0.33–2.76; N5 far is 2.76.
+
+## 12. Stage 2.2 correlation model and freeze, 2026-11-29
+
+`code/stage2_corr.py` → `results/STAGE2_CORR.json`, frozen parameters `results/STAGE2_FROZEN_PARAMS.json`, manifest `results/STAGE2_CORR_MANIFEST.json`.
+
+| candidate | pooled held-out NLL | Δ vs best |
+|---|---|---|
+| **C0s: L constant, L_ψ fixed from the sweep (19.3°)** | **−2.453** | 0 |
+| C0: L and L_ψ constant, both fitted | −2.436 | +0.017 |
+| C1: L per distance bin | −2.427 | +0.026 |
+| C2: L and L_ψ per bin | −2.372 | +0.081 |
+
+- **Selected: C0s.** It is also the simplest candidate.
+  - Fitting L_ψ on N varies by fold (11–26°) and predicts worse than the independent sweep value.
+  - L(d) is not adopted. With the M1 variance, a constant L predicts as well.
+- **Sensitivity (reported only):**
+  - mid-bin nugget 0 vs 0.072: +0.001
+  - far variance knot at 9 m instead of 10 m: 0.000
+  - per-bin sweep L_ψ: +0.004
+  - white: +0.31 nat/obs
+- **Frozen (all six N routes):**
+  - σ at ρ = 0 / 1.5 / 3 / 6 / 10 m: 0.0013 / 0.0095 / 0.023 / 0.071 / 0.35. The 10 m value is extrapolation.
+  - L = 0.127 m, L_ψ = 19.3°, nugget 0 / 0.072 / 0.
+  - Per-packet φ: 0.73 moving (4 cm), 0.77 rotating (5°). E-arm κ = (1+φ)/(1−φ): median 6.4, 95th percentile 7.75 (before the v1 cap).
+- Held-out Var/R_fit: 0.59–1.83 on all routes. The far-bin ratio is still 0.32–2.85 (N5 high, N1/N4 low).
+- **Limitation:** the sweep yaw correlation turns negative (60° −0.13 to −0.28, 90° −0.55 to −0.65). A first-order GM cannot represent this; it affects only non-adjacent revisits.
