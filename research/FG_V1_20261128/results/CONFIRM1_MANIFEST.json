@@ -1,0 +1,81 @@
+{
+ "stage": "confirm1 (plan v2 section 0.6 step 1)",
+ "utc": "2026-11-29T06:10:23Z",
+ "git_base": "b82a91929ecf4034921eca5f03599600fa1c81b9",
+ "commands": [
+  "python3 code/confirm_gate.py R5 14 sur",
+  "python3 code/confirm_gate.py R5 14 ffd",
+  "for s in 10..29 except 14: python3 code/confirm_gate.py R5 $s sur --skip-ekfgate",
+  "python3 code/confirm_gate_summary.py sur R5",
+  "python3 code/confirm_variogram.py",
+  "python3 code/confirm_reject.py",
+  "python3 code/dense_rt_poses.py"
+ ],
+ "config": {
+  "lateral": 0.0001,
+  "gate_2d": 9.21,
+  "isam2": {
+   "factorization": "QR",
+   "relinearizeThreshold": 0.001,
+   "relinearizeSkip": 1
+  },
+  "state": "x,y,psi (no b_g)",
+  "sw_noise": "R + diag(0, 0.005^2), rng 10007*seed+17",
+  "variogram_lmax": 25,
+  "dense_step_m": 0.005,
+  "dense_seg_m": 2.0
+ },
+ "inputs": [
+  "M7 inputs attempt_02/input_generation/inputs/{B0,L2_GYRO_ARW}/seed10..29/{R2,R4,R5}_online.npz",
+  "gm_theta_m6/inputs/{R}_evaluator.npz",
+  "n1n6_snowball/OBSERVATION_FEATURES.csv.gz",
+  "n1n6_snowball/TRUTH_N1_N6.csv.gz",
+  "native/base.json (FFD)",
+  "sur/ffd_grid.npz"
+ ],
+ "code_sha256": {
+  "code/confirm_gate.py": "2b7ef668fa1deee710edc209993879b1dbc8b9bb949c953dbbbddab15ac2b4b2",
+  "code/confirm_gate_summary.py": "704dd9eff8fd579679c05fb66da52a2a5d95d808be837579560b9de3367c6969",
+  "code/confirm_reject.py": "73cf339c600829a1c7e01e34e1720fbbb9c359fb4845808bbfb6bfb8b971ff1b",
+  "code/confirm_variogram.py": "7f6da5171d4891ec6210108731fd655e9f739d612cf4e3b03cdb61fe161b7d09",
+  "code/dense_rt_poses.py": "d0ce418464705dc340a2e23a9f944e5536c28642751abe13b05de901c75995ba",
+  "code/dense_rt_analyze.py": "144e25fe2e89ac94031678815ae9f50f62217a7a0ff0c6748bb95a10f91ca175",
+  "code/snowball_confirm_sw_ffd.sh": "083f84eb1423cb51cf98a7f4a40b850548629ce293ce222e85ab7e801e865c30",
+  "code/ekf3.py": "e3536617c02c272ba9b71a1f00de26e4dbe3ea9dcbce2129bb0f12b66bcc8084",
+  "code/fg3.py": "8a63f1a07146468306d52aaa9af7e14f7bec43439f91422dfbe9efa9dcaee1c5",
+  "code/sw_common.py": "2102f66c3ac2dfd1c5c235305bdc632631d524330360560f20d2f404afb095fe",
+  "code/surrogate.py": "67dc55ef2b211e2f7aae3d7374978510ee20e8b42ab299385ac2aaababcbd73f"
+ },
+ "outputs": {
+  "results/confirm_gate/ffd_B0_R5_s14.json": "dba3f3157e55773623a735e2f9382dfeca26a71dc46d44e79b2e7644e6b8c90a",
+  "results/confirm_gate/sur_B0_R5_s10.json": "8fd1dca166a2478322d6b6f2a559b0dc8a1057a4f536a16cf909ae88ecb00615",
+  "results/confirm_gate/sur_B0_R5_s11.json": "1321d7cf0faf9462633cd7df057475c13c8000f98a669b1927504ec595a19690",
+  "results/confirm_gate/sur_B0_R5_s12.json": "ef0ac6b5c24a05f13ec21748b7ca1fbefe8a845732e343100e3661c6777de487",
+  "results/confirm_gate/sur_B0_R5_s13.json": "1929d9770b5f7bcf90773a6e2d159b924c60615d499fe5919728bbaed76cce37",
+  "results/confirm_gate/sur_B0_R5_s14.json": "515b164b4943f1ca8621edf715cb09760780006cf1838ee5ca61a83b5a200454",
+  "results/confirm_gate/sur_B0_R5_s15.json": "d637dc5a3fc3d2b729416723fbe8a589454ad3fcc7df8e8a5378438eb04064df",
+  "results/confirm_gate/sur_B0_R5_s16.json": "46e1619e0a2b7badf871440f726753c4b32ac4727e856035610979dcd714d554",
+  "results/confirm_gate/sur_B0_R5_s17.json": "a7a5eebb41db0fe119fa53e41129fcb012e6dcb98a3ff641a240c02febef2774",
+  "results/confirm_gate/sur_B0_R5_s18.json": "207acd8d69697f0b331739696ce8d18780a4ef082aaaf55fc3bb6490aeeabad1",
+  "results/confirm_gate/sur_B0_R5_s19.json": "7e45b805adb4a4df72c0d69c9097715099980fb127adbe8ad6ab420bccd16539",
+  "results/confirm_gate/sur_B0_R5_s20.json": "8dc251aaf0f2fc593800010a91a81f42b6bf7e9819cfa7920eae8ee0318ec80e",
+  "results/confirm_gate/sur_B0_R5_s21.json": "d65fc0cd95c0a542d7be2edeaa0a7266fe8617fb6ecf70269050f2f10afae99f",
+  "results/confirm_gate/sur_B0_R5_s22.json": "36d46ee033d82d3e284a1435cddd3ac8ee11c61017660a62f71921dea0fe6f6d",
+  "results/confirm_gate/sur_B0_R5_s23.json": "714d8380cfdcc3b40754f01b1e82e40f2f9ed0d641fa90953175c74c63a62d7f",
+  "results/confirm_gate/sur_B0_R5_s24.json": "542f61a339cae6465cab95df8c8a9c082413b4e659114586e64dc1a2acc36842",
+  "results/confirm_gate/sur_B0_R5_s25.json": "657fb34adac08ae5deace0b715b98b292115261bc5be3811f81fea4688200d7d",
+  "results/confirm_gate/sur_B0_R5_s26.json": "030f1a65ec542005eeb6c50b97d15b196b5f1e3d4b0736e7759c27c6ac153fad",
+  "results/confirm_gate/sur_B0_R5_s27.json": "1b91a25cc051f93e3ae5e2892afd33abf3c002b5068870f1e856b036b1f7af6b",
+  "results/confirm_gate/sur_B0_R5_s28.json": "6d5bf0f966ec8110d51853e39c16fe04a0859a7d778217229491de9e96a7502b",
+  "results/confirm_gate/sur_B0_R5_s29.json": "1002bcb854da673c1bf2c2476f414827801bd8707f61cbde7d6e270ec4058965",
+  "results/CONFIRM_GATE_sur_R5.json": "ac322daeeaeb225d28d39cd92ab1d0a1ca238e72a9b9cf8b295bb6025ddc166f",
+  "results/CONFIRM_VARIOGRAM.json": "30d13983fb54007fea5b9110a384320843c3e8b3ac5081a58e64fcccc9a4c4bf",
+  "results/CONFIRM_GATE_REJECTION.json": "e3d83cb5f71e31af1d746e8e741b84c0506316c346f5d682de51c8255249512d",
+  "dense_rt/DENSE_RT_POSES.csv": "baadd9fef2ffac9289e48fa86761879874aead649b7a73b099bd9aa1db002717",
+  "dense_rt/DENSE_RT_SEGMENTS.json": "0aea8a342a9e981161e9dad161c8d462bc85cb63c4a91baa32d24e5c6c063520"
+ },
+ "pending_snowball": [
+  "code/snowball_confirm_sw_ffd.sh (S-W FFD R5 x 20 seeds, 4 arms)",
+  "dense RT on dense_rt/DENSE_RT_POSES.csv -> dense_rt/DENSE_RT_OBS.csv, then code/dense_rt_analyze.py"
+ ]
+}

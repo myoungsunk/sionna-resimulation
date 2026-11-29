@@ -132,3 +132,28 @@ s만 white로 바꾸면 기준(3 × 1.3 = 3.9) 아래로 돌아온다 → R4 과
 - Var(ε_s)/R_ss = 0.41 (R2), 1.49 (R4), 0.32 (R5). Var(ε_r)/R_rr = 0.14–0.42.
 - s 잔차 lag-1: R 0.73–0.86, N1–N6 0.57–0.91 (packet 간격 0.04 m).
 - station sweep e_s yaw 상관: 10° 0.72, 20° 0.40, 30° 0.20, 60° −0.16.
+
+## 8. Confirm-1 (plan v2 §0.6 step 1), 2026-11-29
+
+Manifest: `results/CONFIRM1_MANIFEST.json`.
+
+**Gate vs relinearization (S-W, R5, 20 seeds, h = surrogate; seed14 also h = FFD).** `code/confirm_gate.py`, summary `results/CONFIRM_GATE_sur_R5.json`.
+
+| paired Δ log ANEES | all seeds | excluding s14 |
+|---|---|---|
+| FG_nogate − EKF_nogate | −0.256 [−0.774, 0.025] | −0.007 [−0.050, 0.038] |
+| FG_ekfgate − EKF_gate (= PRE1) | −0.280 [−0.773, −0.005] | −0.046 [−0.110, 0.006] |
+| EKF_nogate − EKF_gate | −0.106 [−0.211, −0.008] | −0.098 [−0.210, 0.002] |
+
+- seed14 (x0 yaw error −13.6°): EKF without the gate still fails (ANEES 817, recovery k = 1218, after closest approach k = 706; stuck near −7° = mirror valley). FG without the gate recovers at k = 185 (ANEES 5.5). surrogate and FFD agree to 0.01 ANEES.
+- The FG gain is therefore a relinearization effect (escape from the mirror valley under a large initial heading error), not a gate effect. Outside seed14 FG and EKF are equivalent within δ.
+- Gate rejection: S-W 0.7–1.4 % (seed14 4.2 %); real packets (FFD, 20 seeds) R2 0.6 %, R4 1.9–2.5 %, R5 1.2 % (1.9 % before closest approach). `results/CONFIRM_GATE_REJECTION.json`.
+
+**Variogram (B2).** `code/confirm_variogram.py`, `results/CONFIRM_VARIOGRAM.json`. Nugget + exponential fit on lags 1–25 (4 cm).
+- s nugget ratio: R2 0.021, R4 0.000, R5 0.050, N1 0.026, N2 0.000, N3 0.026, N4 0.000, N5 0.000, N6 0.359.
+- s correlation length ell: 0.08–0.41 m (N3 1.48 m, trend without μ). The BLOCKER_CHECK lag-1 ratio (0.09–0.43) was the short-range rise of the exponential, not a nugget.
+- Not resolved at 4 cm: ell < 4 cm would look like a nugget. Dense RT is needed.
+
+**Pending on Snowball.**
+- `code/snowball_confirm_sw_ffd.sh`: S-W with FFD, R5 × 20 seeds, 4 arms (about 9 CPU-h).
+- Dense RT on `dense_rt/DENSE_RT_POSES.csv` (12 segments × 401 poses, 0.005 m, near/mid/far × 4) with the frozen N1–N6 RT + CIR extractor. Write `dense_rt/DENSE_RT_OBS.csv` (pose columns + s_fp, range_m, valid), then run `code/dense_rt_analyze.py`.
