@@ -1,0 +1,464 @@
+{
+ "note": "B2 dense-RT analysis (run after the Snowball RT output is copied back).\n\nInput: dense_rt/DENSE_RT_OBS.csv with the DENSE_RT_POSES columns + s_fp, range_m, valid (same frozen extractor as N1-N6).\nPer segment: eps = s_fp - h_FFD(pose). Variogram at 0.005 m lags (1..200 = 1 m), nugget + exponential fit\n(confirm_variogram.fit). Thinned to 4 cm (every 8th pose, all 8 phases pooled) and refit.\nPass (B2): thinned nugget ratio within +-20% (relative) of the 4 cm fit on the route data for the same bin, and\ndense ell consistent with the 4 cm ell; dense nugget ratio < 0.05 => white nugget can be dropped (floor only).\n",
+ "segments": {
+  "0": {
+   "route": "D00",
+   "bin": "near",
+   "n": 401,
+   "dense": {
+    "c0": 1.0000002528172113e-14,
+    "c1": 3.607387881345097e-05,
+    "ell_m": 0.15057246510889932,
+    "nugget_ratio": 2.772089626711085e-10,
+    "sill": 3.6073878823450974e-05,
+    "wrss": 3806.0477102126647,
+    "wrss_no_nugget": 3806.047706216248,
+    "ell_no_nugget_m": 0.1505724819039302,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.252751312568033
+   },
+   "thin4cm": {
+    "c0": 1.0000015394294805e-14,
+    "c1": 3.559170559832953e-05,
+    "ell_m": 0.14032694663230177,
+    "nugget_ratio": 2.809647703973618e-10,
+    "sill": 3.559170560832955e-05,
+    "wrss": 54.94313255671539,
+    "wrss_no_nugget": 54.94313254005966,
+    "ell_no_nugget_m": 0.14032700992967231,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.0505763815596414
+   },
+   "nugget_rel_diff": 3.755807726253267e-06
+  },
+  "1": {
+   "route": "D01",
+   "bin": "near",
+   "n": 401,
+   "dense": {
+    "c0": 1.0000000000000058e-14,
+    "c1": 0.00126274003104031,
+    "ell_m": 13.96814245457208,
+    "nugget_ratio": 7.91928643592803e-12,
+    "sill": 0.00126274003105031,
+    "wrss": 5081.536006021811,
+    "wrss_no_nugget": 5081.535993839603,
+    "ell_no_nugget_m": 13.968142417236487,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 8.028350433031811
+   },
+   "thin4cm": {
+    "c0": 1.0000000000000058e-14,
+    "c1": 0.00126274003104031,
+    "ell_m": 13.813893198548676,
+    "nugget_ratio": 7.91928643592803e-12,
+    "sill": 0.00126274003105031,
+    "wrss": 65.01984333907009,
+    "wrss_no_nugget": 65.01984321634275,
+    "ell_no_nugget_m": 13.813893351127655,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.7772352384453156
+   },
+   "nugget_rel_diff": 0.0
+  },
+  "2": {
+   "route": "D02",
+   "bin": "near",
+   "n": 401,
+   "dense": {
+    "c0": 1.0000000902825504e-14,
+    "c1": 2.5167243146743423e-05,
+    "ell_m": 0.1897872599108479,
+    "nugget_ratio": 3.9734192738333594e-10,
+    "sill": 2.5167243156743423e-05,
+    "wrss": 2370.482046612953,
+    "wrss_no_nugget": 2370.482039901078,
+    "ell_no_nugget_m": 0.18978730761079923,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.072586876256799
+   },
+   "thin4cm": {
+    "c0": 1.0000081793062032e-14,
+    "c1": 2.4970640964569496e-05,
+    "ell_m": 0.18041689141914338,
+    "nugget_ratio": 4.004735722741857e-10,
+    "sill": 2.4970640974569577e-05,
+    "wrss": 32.28629816738196,
+    "wrss_no_nugget": 32.28629814451655,
+    "ell_no_nugget_m": 0.18041702522173775,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.6200055307610727
+   },
+   "nugget_rel_diff": 3.13164489084975e-06
+  },
+  "3": {
+   "route": "D03",
+   "bin": "near",
+   "n": 401,
+   "dense": {
+    "c0": 1.0000000000000058e-14,
+    "c1": 0.0013304926496600744,
+    "ell_m": 13.153962394897556,
+    "nugget_ratio": 7.516012961424314e-12,
+    "sill": 0.0013304926496700744,
+    "wrss": 4118.637903749041,
+    "wrss_no_nugget": 4118.637892760102,
+    "ell_no_nugget_m": 13.153962503858574,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 3.653946030167814
+   },
+   "thin4cm": {
+    "c0": 1.0000000000000058e-14,
+    "c1": 0.0013304926496600792,
+    "ell_m": 13.009063173175447,
+    "nugget_ratio": 7.516012961424288e-12,
+    "sill": 0.0013304926496700792,
+    "wrss": 53.48436974871382,
+    "wrss_no_nugget": 53.484369672458314,
+    "ell_no_nugget_m": 13.009063138181254,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.7584352873944131
+   },
+   "nugget_rel_diff": -2.5849394142282115e-20
+  },
+  "4": {
+   "route": "D04",
+   "bin": "mid",
+   "n": 401,
+   "dense": {
+    "c0": 6.090622429987626e-14,
+    "c1": 0.001406181955009053,
+    "ell_m": 0.14881931227597398,
+    "nugget_ratio": 4.3313188652635004e-11,
+    "sill": 0.0014061819550699592,
+    "wrss": 3773.528234645716,
+    "wrss_no_nugget": 3773.5282347034777,
+    "ell_no_nugget_m": 0.14881972915276467,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.180727027130773
+   },
+   "thin4cm": {
+    "c0": 8.957847138975397e-14,
+    "c1": 0.0014159072856978515,
+    "ell_m": 0.15313836939783393,
+    "nugget_ratio": 6.326577473604609e-11,
+    "sill": 0.00141590728578743,
+    "wrss": 59.96825035776302,
+    "wrss_no_nugget": 59.96825035715463,
+    "ell_no_nugget_m": 0.15313884685696819,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.1376888080362708
+   },
+   "nugget_rel_diff": 1.9952586083411083e-05
+  },
+  "5": {
+   "route": "D05",
+   "bin": "mid",
+   "n": 401,
+   "dense": {
+    "c0": 0.0004170153044473533,
+    "c1": 0.006489153312179184,
+    "ell_m": 0.037950316932610056,
+    "nugget_ratio": 0.060383018080878134,
+    "sill": 0.006906168616626537,
+    "wrss": 952.7732653638808,
+    "wrss_no_nugget": 978.3151316611127,
+    "ell_no_nugget_m": 0.032226209824893486,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.45813177061742416
+   },
+   "thin4cm": {
+    "c0": 1.930473566297133e-12,
+    "c1": 0.006998826620166114,
+    "ell_m": 0.04792887664720257,
+    "nugget_ratio": 2.758281738544961e-10,
+    "sill": 0.0069988266220965874,
+    "wrss": 16.65744852752242,
+    "wrss_no_nugget": 16.657448526437253,
+    "ell_no_nugget_m": 0.047929006452083166,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.43356210939625084
+   },
+   "nugget_rel_diff": -0.9999999954320241
+  },
+  "6": {
+   "route": "D06",
+   "bin": "mid",
+   "n": 401,
+   "dense": {
+    "c0": 1.2690432008755995e-05,
+    "c1": 0.0019443456328263437,
+    "ell_m": 0.1902235365761817,
+    "nugget_ratio": 0.006484516170541443,
+    "sill": 0.0019570360648350996,
+    "wrss": 3899.7046947219164,
+    "wrss_no_nugget": 3910.3329163071216,
+    "ell_no_nugget_m": 0.18299381788782174,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.2300582128073634
+   },
+   "thin4cm": {
+    "c0": 0.0007169308918114762,
+    "c1": 0.027891402200765535,
+    "ell_m": 16.186571533847953,
+    "nugget_ratio": 0.02506021198409137,
+    "sill": 0.02860833309257701,
+    "wrss": 46.31811914877604,
+    "wrss_no_nugget": 62.740906298655105,
+    "ell_no_nugget_m": 0.18843119524997856,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.8785206045886643
+   },
+   "nugget_rel_diff": 2.8646232540736953
+  },
+  "7": {
+   "route": "D07",
+   "bin": "mid",
+   "n": 401,
+   "dense": {
+    "c0": 8.624758499774727e-06,
+    "c1": 0.0002751625646120432,
+    "ell_m": 0.6370640603078132,
+    "nugget_ratio": 0.030391627100187273,
+    "sill": 0.0002837873231118179,
+    "wrss": 2556.7103226760833,
+    "wrss_no_nugget": 2968.7935099802876,
+    "ell_no_nugget_m": 0.38455593806673327,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.820244704109311
+   },
+   "thin4cm": {
+    "c0": 3.056943927767829e-05,
+    "c1": 0.0029753840797557708,
+    "ell_m": 12.807544923148054,
+    "nugget_ratio": 0.01016963139453592,
+    "sill": 0.003005953519033449,
+    "wrss": 28.37569736241669,
+    "wrss_no_nugget": 46.476124515548705,
+    "ell_no_nugget_m": 0.42175799322406127,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.4699200185150693
+   },
+   "nugget_rel_diff": -0.6653804891389559
+  },
+  "8": {
+   "route": "D08",
+   "bin": "far",
+   "n": 401,
+   "dense": {
+    "c0": 7.23205323616884e-14,
+    "c1": 0.03187089802468362,
+    "ell_m": 0.20923235139245167,
+    "nugget_ratio": 2.269171464999604e-12,
+    "sill": 0.031870898024755935,
+    "wrss": 3716.4536304542135,
+    "wrss_no_nugget": 3716.453630389569,
+    "ell_no_nugget_m": 0.20923222783344828,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.6910551512740968
+   },
+   "thin4cm": {
+    "c0": 3.657376716737896e-13,
+    "c1": 0.0310950202687017,
+    "ell_m": 0.19305736897247983,
+    "nugget_ratio": 1.1761937072529148e-11,
+    "sill": 0.03109502026906744,
+    "wrss": 54.47933070675314,
+    "wrss_no_nugget": 54.47933070516979,
+    "ell_no_nugget_m": 0.19305576923124443,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.6356192671223168
+   },
+   "nugget_rel_diff": 9.492765607529544e-06
+  },
+  "9": {
+   "route": "D09",
+   "bin": "far",
+   "n": 401,
+   "dense": {
+    "c0": 0.0006783263800207825,
+    "c1": 0.024465789709264194,
+    "ell_m": 0.33169338909545126,
+    "nugget_ratio": 0.026977539302320015,
+    "sill": 0.025144116089284976,
+    "wrss": 329.0482378793838,
+    "wrss_no_nugget": 896.6797986338574,
+    "ell_no_nugget_m": 0.2385199698834206,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.3769118791796051
+   },
+   "thin4cm": {
+    "c0": 0.0007230275313516519,
+    "c1": 0.024190666164661524,
+    "ell_m": 0.3275310966500413,
+    "nugget_ratio": 0.029021290065364923,
+    "sill": 0.024913693696013175,
+    "wrss": 4.4568480457023805,
+    "wrss_no_nugget": 5.3845092197650395,
+    "ell_no_nugget_m": 0.27941810449058757,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.30632580781437113
+   },
+   "nugget_rel_diff": 0.07575749367434526
+  },
+  "10": {
+   "route": "D10",
+   "bin": "far",
+   "n": 401,
+   "dense": {
+    "c0": 0.000128516021297505,
+    "c1": 0.0019345331091319474,
+    "ell_m": 0.6677694352910988,
+    "nugget_ratio": 0.06229421267866394,
+    "sill": 0.0020630491304294524,
+    "wrss": 3479.9954997059,
+    "wrss_no_nugget": 8796.111878257547,
+    "ell_no_nugget_m": 0.08138415028938556,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.3849270765206656
+   },
+   "thin4cm": {
+    "c0": 2.9776638508816858e-05,
+    "c1": 0.0016632888987908585,
+    "ell_m": 0.4390196686120228,
+    "nugget_ratio": 0.017587410441481537,
+    "sill": 0.0016930655372996753,
+    "wrss": 41.65632018079579,
+    "wrss_no_nugget": 42.635125466255204,
+    "ell_no_nugget_m": 0.3659237092363142,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 1.2272859175441804
+   },
+   "nugget_rel_diff": -0.7176718400438937
+  },
+  "11": {
+   "route": "D11",
+   "bin": "far",
+   "n": 401,
+   "dense": {
+    "c0": 1.0000000000001125e-14,
+    "c1": 0.0013478249652043447,
+    "ell_m": 0.3473517113213691,
+    "nugget_ratio": 7.41936101355032e-12,
+    "sill": 0.0013478249652143447,
+    "wrss": 1593.1337620182012,
+    "wrss_no_nugget": 1593.133761797614,
+    "ell_no_nugget_m": 0.3473517096138166,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.4449169213586909
+   },
+   "thin4cm": {
+    "c0": 1.0000030169929724e-14,
+    "c1": 0.001308318632427704,
+    "ell_m": 0.3271298292563445,
+    "nugget_ratio": 7.64342104590938e-12,
+    "sill": 0.001308318632437704,
+    "wrss": 24.961612176685772,
+    "wrss_no_nugget": 24.96161217527505,
+    "ell_no_nugget_m": 0.3271298339055907,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.4161791371058335
+   },
+   "nugget_rel_diff": 2.2406003235905975e-07
+  }
+ },
+ "pooled_by_bin": {
+  "far": {
+   "n_segments": 4,
+   "dense": {
+    "c0": 1.0020677039461998e-14,
+    "c1": 0.014043540386960198,
+    "ell_m": 0.226046220674883,
+    "nugget_ratio": 7.135435056504208e-13,
+    "sill": 0.01404354038697022,
+    "wrss": 4272.306078301902,
+    "wrss_no_nugget": 4272.306078291926,
+    "ell_no_nugget_m": 0.22604612369846505,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.3855181465095341
+   },
+   "thin4cm": {
+    "c0": 1.0010635983716495e-14,
+    "c1": 0.014019838027635652,
+    "ell_m": 0.22694671917032352,
+    "nugget_ratio": 7.140336403299782e-13,
+    "sill": 0.014019838027645663,
+    "wrss": 66.46626923781655,
+    "wrss_no_nugget": 66.46626923752272,
+    "ell_no_nugget_m": 0.22694676149011925,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.2672461998524508
+   },
+   "thin_reproduces_dense_nugget": true,
+   "dense_nugget_below_0p05": true
+  },
+  "mid": {
+   "n_segments": 4,
+   "dense": {
+    "c0": 0.00017786354894359775,
+    "c1": 0.0022951380189452177,
+    "ell_m": 0.05925343050737751,
+    "nugget_ratio": 0.07192213351301618,
+    "sill": 0.0024730015678888157,
+    "wrss": 2981.8881684730754,
+    "wrss_no_nugget": 3304.9141490725256,
+    "ell_no_nugget_m": 0.046448109987056035,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.29598256758171104
+   },
+   "thin4cm": {
+    "c0": 2.788950238951009e-13,
+    "c1": 0.0025105692998721105,
+    "ell_m": 0.06621324593496371,
+    "nugget_ratio": 1.1108835907390643e-10,
+    "sill": 0.0025105693001510054,
+    "wrss": 51.91716759486279,
+    "wrss_no_nugget": 51.91716759303898,
+    "ell_no_nugget_m": 0.0662132466257696,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.2852879009548864
+   },
+   "thin_reproduces_dense_nugget": false,
+   "dense_nugget_below_0p05": false
+  },
+  "near": {
+   "n_segments": 4,
+   "dense": {
+    "c0": 1.000000001670236e-14,
+    "c1": 0.00012182046425788245,
+    "ell_m": 1.22197760157098,
+    "nugget_ratio": 8.208801433158572e-11,
+    "sill": 0.00012182046426788245,
+    "wrss": 10531.763945673356,
+    "wrss_no_nugget": 10531.763916828322,
+    "ell_no_nugget_m": 1.2219782461611055,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.7712408068430275
+   },
+   "thin4cm": {
+    "c0": 1.000011639252767e-14,
+    "c1": 0.00011891515436956007,
+    "ell_m": 1.1746089582815287,
+    "nugget_ratio": 8.409454997307346e-11,
+    "sill": 0.00011891515437956018,
+    "wrss": 151.33637057574762,
+    "wrss_no_nugget": 151.33637055247328,
+    "ell_no_nugget_m": 1.1746055444327046,
+    "at_ell_upper_bound": false,
+    "fit_rel_err_max": 0.47240250457262095
+   },
+   "thin_reproduces_dense_nugget": true,
+   "dense_nugget_below_0p05": true
+  }
+ },
+ "verdict": {
+  "rule": "per bin: |nug_4cm - nug_dense| <= max(0.2*nug_dense, 0.02); white nugget dropped (floor only) if dense nug < 0.05 in all bins",
+  "thin_reproduces_all_bins": false,
+  "drop_white_nugget": false,
+  "dense_ell_m": {
+   "far": 0.226046220674883,
+   "mid": 0.05925343050737751,
+   "near": 1.22197760157098
+  }
+ }
+}
