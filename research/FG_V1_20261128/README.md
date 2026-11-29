@@ -182,3 +182,24 @@ Decision (a): tap-switch jumps are kept as part of the error process and the fro
   - Same frozen sensor modules as M7. The generator reproduces the M7 R2/R5 ds, gy and x0 exactly.
   - Keys: z, ds, gy, dt, x0, P0. μ, R and D are pending stage 2.1 and decisions D1/D3.
   - N motion is rotate-then-translate along the new heading (exact to 1e-14). The arc transition differs from it by up to 1.74 mm laterally per turning step (decision D2, before stage 3).
+
+## 11. Stage 2.1 variance model (LORO on N1–N6), 2026-11-29
+
+`code/stage2_variance.py` → `results/STAGE2_VARIANCE.json`; manifest `results/STAGE2_VARIANCE_MANIFEST.json`.
+
+- **Likelihood:** exact, Kalman filter on eps_s = σ(·)·(√(1−f) b + √f n). b is GM with φ = exp(−|Δs|/L − |Δψ|/L_ψ). The nugget f is fixed per bin (0 / 0.072 / 0). L and L_ψ are fitted jointly with the variance.
+- **Recovery check** on synthetic residuals from the model: L within 5 %, L_ψ 20–23° (truth 20°), σ knots within about 10 %. `results/STAGE2_VARIANCE_RECOVERY.json`.
+
+| model | variance params | pooled held-out NLL (nat/obs) | routes with Var/R_fit outside [0.5, 2] |
+|---|---|---|---|
+| M0 (R_ss of the R packets) | 0 | −1.788 | all 6 (ratio 0.05–0.44) |
+| M1b (3 bins) | 3 | −2.124 | none |
+| **M1 (log σ² piecewise linear in ρ)** | 5 | **−2.436** | none (0.60–1.84) |
+| M2 (3 × 3 with \|∂h_s/∂ψ\|) | 9 | −2.191 | N5 (2.41) |
+
+- **Selected: M1.** It beats the others by more than 0.25 nat/obs. The stop rule is not triggered.
+- **σ at ρ = 0, 1.5, 3, 6 m:** 0.0013 / 0.0096 / 0.022 / 0.072. The 10 m knot (0.20–0.42) is extrapolation, since ρ ≤ 8.8 m on N.
+- **R_ss is 2.3–20× too large for these residuals.**
+- **Correlated vs white:** the correlated likelihood is better by 0.15–0.42 nat/obs on every held-out route.
+- **Correlation:** L = 0.12–0.13 m across folds, L_ψ = 10.6–25.6°.
+- **Weak point: the far bin (ρ ≥ 6 m) is heterogeneous across routes.** Held-out far-bin ratio is 0.33–2.76; N5 far is 2.76.
