@@ -166,3 +166,19 @@ Manifest: `results/CONFIRM1_MANIFEST.json`.
   - Cause 1: in the mid bin ell ≈ 1.5 packets, so the 4 cm sample cannot separate the nugget from ell.
   - Cause 2: at 5 mm, 46–99 % of the lag-1 squared increments of s occur at first-path tap switches (1–5 % of steps). The 5 mm "nugget" is a step component from s_fp being evaluated at a discrete tap, not white channel noise.
 - Plan v2 §0.8 applies the preregistered outcome: the white nugget is kept, with a fixed per-bin fraction from the dense result. §0.9 is the stage-2 plan.
+
+## 10. Stage 2.0 preparation (plan v2 §0.9), 2026-11-29
+
+Decision (a): tap-switch jumps are kept as part of the error process and the frozen extractor is used as is. Manifest: `results/STAGE2_PREP_MANIFEST.json`.
+
+- **μ_sweep** (`code/mu_sweep.py`): the frozen step3_sweep/dev_02 kriging (KRIGE_PARAMS.json, per-bin separable exponential, 150 nearest stations). Sweep e_s equals s_fp − h_FFD to 8e-7.
+  - Leave-one-station-out explained variance: 0.66 / 0.42 / 0.41 (bins [0,3), [3,6), [6,∞) m). `results/STAGE2_MU_CHECK.json`.
+- **The packet muMB is not μ_sweep.** On R poses the correlation is 0.08–0.09; muMB RMS is 0.011–0.036 and the μ_sweep − muMB RMS is 0.062. muMB is the route-LORO correction of the M7 lineage, so no equivalent exists for N1–N6. Which μ the R arms use is an open decision (D1).
+- **N residuals** (`code/stage2_prep_resid.py` → `results/stage2/N_RESIDUALS.csv.gz`, 6,389 rows), with eps_s = s_fp − h_FFD − μ_sweep.
+  - μ_sweep removes 39–59 % of the variance on N1/N3/N4/N5 and about 0 on N2/N6.
+  - std eps_s by bin: 0.011 / 0.045 / 0.140.
+  - Stops: in-place rotations at 5°/packet (N1–N6), plus 105 identical-pose packets in N4 (identical eps). Those 105 are excluded from stage-2 likelihoods because they carry no information in RT.
+- **N partial packets** (`code/stage2_prep_packets.py` → `packets_n/`, gitignored, 246 files; SHA-256 in `results/stage2/N_PACKETS_MANIFEST.json`).
+  - Same frozen sensor modules as M7. The generator reproduces the M7 R2/R5 ds, gy and x0 exactly.
+  - Keys: z, ds, gy, dt, x0, P0. μ, R and D are pending stage 2.1 and decisions D1/D3.
+  - N motion is rotate-then-translate along the new heading (exact to 1e-14). The arc transition differs from it by up to 1.74 mm laterally per turning step (decision D2, before stage 3).

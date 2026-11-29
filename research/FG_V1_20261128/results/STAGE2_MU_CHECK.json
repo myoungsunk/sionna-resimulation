@@ -1,0 +1,104 @@
+{
+ "note": "Stage 2.0a: checks of the frozen mu_sweep.\n(1) leave-one-station-out (all 200 stations x 36 yaws) MSE vs bin-mean baseline, per bin; linear interpolation for comparison.\n(2) R2/R4/R5 truth poses: mu_sweep vs the frozen packet muMB (s channel). Uses poses and muMB only, never z (R stays sealed).\n",
+ "loso": {
+  "0": {
+   "n": 2520,
+   "mse_krige_loso": 0.00022603039526663767,
+   "mse_bin_mean": 0.0006557442653124864,
+   "explained": 0.655307095733539
+  },
+  "1": {
+   "n": 2160,
+   "mse_krige_loso": 0.005388460887320814,
+   "mse_bin_mean": 0.009278490127302844,
+   "explained": 0.4192523984624661
+  },
+  "2": {
+   "n": 2520,
+   "mse_krige_loso": 0.020109168374436496,
+   "mse_bin_mean": 0.0341490368941223,
+   "explained": 0.41113512405096064
+  }
+ },
+ "R_vs_muMB": {
+  "R2": {
+   "corr_krige": 0.09125630472447406,
+   "rms_diff_krige": 0.061638724448330816,
+   "corr_linear": 0.12339519415187829,
+   "rms_diff_linear": 0.08978022718606359,
+   "rms_muMB": 0.026639110846213336,
+   "max_abs_diff_krige": 0.39257147475773096,
+   "muMB_zero_frac": 0.0,
+   "by_bin": {
+    "0": {
+     "n": 297,
+     "corr": 0.5576407556358921,
+     "rms_diff": 0.009608094041137901
+    },
+    "1": {
+     "n": 302,
+     "corr": -0.05430467829111229,
+     "rms_diff": 0.03240245711436845
+    },
+    "2": {
+     "n": 380,
+     "corr": -0.11383241781958212,
+     "rms_diff": 0.09424287032571126
+    }
+   }
+  },
+  "R4": {
+   "corr_krige": 0.09316407328008244,
+   "rms_diff_krige": 0.0625072649270888,
+   "corr_linear": 0.08230014787880491,
+   "rms_diff_linear": 0.09843541037473476,
+   "rms_muMB": 0.03585899286673427,
+   "max_abs_diff_krige": 0.2870622299763318,
+   "muMB_zero_frac": 0.0,
+   "by_bin": {
+    "0": {
+     "n": 260,
+     "corr": -0.15827322111476408,
+     "rms_diff": 0.031145305588831943
+    },
+    "1": {
+     "n": 244,
+     "corr": 0.043984488404085725,
+     "rms_diff": 0.05160330377948217
+    },
+    "2": {
+     "n": 238,
+     "corr": 0.010210614542639551,
+     "rms_diff": 0.09160464262523621
+    }
+   }
+  },
+  "R5": {
+   "corr_krige": 0.07943041564738672,
+   "rms_diff_krige": 0.06163108701470611,
+   "corr_linear": 0.07147732004381407,
+   "rms_diff_linear": 0.102962455521579,
+   "rms_muMB": 0.011188099142764345,
+   "max_abs_diff_krige": 0.5879966139764276,
+   "muMB_zero_frac": 0.0,
+   "by_bin": {
+    "0": {
+     "n": 447,
+     "corr": 0.13885068030394518,
+     "rms_diff": 0.011505962119410084
+    },
+    "1": {
+     "n": 452,
+     "corr": -0.011450223657754706,
+     "rms_diff": 0.02542541880819989
+    },
+    "2": {
+     "n": 516,
+     "corr": 0.18994181587115294,
+     "rms_diff": 0.09866698525740834
+    }
+   }
+  }
+ },
+ "wall_s": 30.03480553627014
+}

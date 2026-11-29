@@ -1,0 +1,31 @@
+{
+ "stage": "stage 2.0 preparation (plan v2 \u00a70.9)",
+ "decision": "(a) tap-switch jumps kept, frozen extractor",
+ "utc": "2026-11-29T09:11:04Z",
+ "git_base": "447751c6abea1f207021204004418dfa557af3b2",
+ "commands": [
+  "python3 code/stage2_prep_mu.py",
+  "python3 code/stage2_prep_resid.py",
+  "python3 code/stage2_prep_packets.py"
+ ],
+ "inputs": {
+  "research/G1_PACKET_EKF_20261114/CHAR_002/S2_EKF/INTEGRITY_DIAG_001/dist_unc_m8/step3_sweep/dev_02/code/SWEEP_FEATURES.csv.gz": "2917a06c8317fa81f3729e90d4c65a077af14c73c56137c75777eea6d710c320",
+  "research/G1_PACKET_EKF_20261114/CHAR_002/S2_EKF/INTEGRITY_DIAG_001/dist_unc_m8/step3_sweep/dev_02/code/KRIGE_PARAMS.json": "fad67226ce0607db82fc9710df984d20ba9b7de5c4b20581ccd53f0d762716db",
+  "research/G1_PACKET_EKF_20261114/CHAR_002/S2_EKF/INTEGRITY_DIAG_001/dist_unc_m8/lut_replace/block_v2/sweep_only/paper1_v1/n1n6_snowball/OBSERVATION_FEATURES.csv.gz": "068e78856de741f96b694ae59972cf8055897ae2369d7c8368e07a7a3ac75ccb",
+  "M7 packets (poses and muMB only) R2/R4/R5 B0 seed10, L2 seed13": "see PRE_MANIFEST"
+ },
+ "code_sha256": {
+  "code/mu_sweep.py": "2de01bbc4277eb66a15cbef29781470757690b03937582ad39ca4610c4af37d7",
+  "code/stage2_prep_mu.py": "f8fba45ec9c495550c6ac64b10dc2b0057650efc7378bd9dee3342dc4ca03491",
+  "code/stage2_prep_resid.py": "ca8519b502762122631fdbf261ec6572ed1886d44886ad9d6d125305f0666138",
+  "code/stage2_prep_packets.py": "9600afc39d889ad6632eb31058e95f0e0b9cfeb656d9c6bd017ca32e142a86cf",
+  "code/common.py": "ce2ea921a7d3456c5117b2482f04ffefe4404e2a872ad8e3b8962afc700e7463"
+ },
+ "outputs": {
+  "results/STAGE2_MU_CHECK.json": "9ebcd41f5d591360165840bc769ac0c3e56268e0385a50dc2f2be3e2f3656c2c",
+  "results/STAGE2_RESIDUAL_SUMMARY.json": "f6a5a144c1f89d225510f6dc6b10fb37138f405a6b0dfc06e0c6b24fa7ab3390",
+  "results/stage2/N_RESIDUALS.csv.gz": "62c756a5efc5ebae1fb58e7398e257cc0c082606a2aa267c10d7dd42998689f1",
+  "results/stage2/N_PACKETS_MANIFEST.json": "12980cd11367fc5780ec5861041a9151d7a076a8bf5b0fd0b6faaf11228f7af9"
+ },
+ "r_routes_sealed": "R z not used; R poses/muMB used only in the mu comparison and the odometry reproduction check"
+}
