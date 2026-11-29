@@ -1,0 +1,115 @@
+{
+ "note": "Stage 3: I_A vs I_E on N1-N6 (plan v2 \u00a70.6 step 3; decision A -> N routes only).\n\nLinear covariance analysis along the truth (no data): h Jacobian = FFD at truth, odometry linearized at truth (rtm),\ntrue error model = A (GM b + white part, frozen LORO-fold parameters for the route, floor 0.05, phi_max 0.99).\n  A filter (4-state, consistent): its own P is the true error covariance -> heading MSE_A(k) = P_A[2,2]\n  E filter (3-state, kappa-inflated white): gains K_E from its own recursion; the TRUE error covariance of\n       [pose error; b] is propagated jointly under the A truth -> heading MSE_E(k); E's claimed P_E[2,2] also reported\n  I_X = 1 / mean_k MSE_X(k) (heading); ratio I_E / I_A. Also the white arm (T1') for reference.\nRule (preregistered, \u00a70.6): if |I_E/I_A - 1| <= 0.10 on all six routes, E is the main method.\nAlso reported: E's expected NEES-heading inflation = mean MSE_E / mean P_E (> 1 means E overconfident).\nB0 gyro (N = 0.015 deg/sqrt(s)); P0 as M7 (5 deg). Output: results/STAGE3_INFO.json. Never overwrites.\n",
+ "routes": {
+  "N1": {
+   "n": 953,
+   "L_m": 0.12574091546685076,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 38668.21605301188,
+   "I_E": 36668.98350204833,
+   "I_W": 35641.94383862953,
+   "ratio_E_over_A": 0.948297781614163,
+   "ratio_W_over_A": 0.9217374752889167,
+   "within_10pct": true,
+   "E_overconfidence_heading": 0.9694003257465991,
+   "W_overconfidence_heading": 1.6442648090016356,
+   "rmse_heading_deg": {
+    "A": 0.2913704898966332,
+    "E": 0.29920799702206685,
+    "W": 0.3034882921097572
+   }
+  },
+  "N2": {
+   "n": 941,
+   "L_m": 0.12770629439275066,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 6151.973051019017,
+   "I_E": 5808.78276602936,
+   "I_W": 5117.966732261177,
+   "ratio_E_over_A": 0.9442145987728586,
+   "ratio_W_over_A": 0.8319228140008568,
+   "within_10pct": true,
+   "E_overconfidence_heading": 0.940371090439672,
+   "W_overconfidence_heading": 2.6216551438448277,
+   "rmse_heading_deg": {
+    "A": 0.7304919261977756,
+    "E": 0.7517614729651902,
+    "W": 0.8008919032752504
+   }
+  },
+  "N3": {
+   "n": 1341,
+   "L_m": 0.11856727338734653,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 31216.445431675576,
+   "I_E": 28958.432809720536,
+   "I_W": 27829.670501842804,
+   "ratio_E_over_A": 0.9276659276631215,
+   "ratio_W_over_A": 0.8915067079868041,
+   "within_10pct": true,
+   "E_overconfidence_heading": 1.0228292495893208,
+   "W_overconfidence_heading": 2.91010378262757,
+   "rmse_heading_deg": {
+    "A": 0.3242880220903793,
+    "E": 0.336693789013487,
+    "W": 0.3434540170063346
+   }
+  },
+  "N4": {
+   "n": 1274,
+   "L_m": 0.13467112185038804,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 2445.668783544441,
+   "I_E": 2327.611483254448,
+   "I_W": 1478.6684935950598,
+   "ratio_E_over_A": 0.9517280094981236,
+   "ratio_W_over_A": 0.6046070111963673,
+   "within_10pct": true,
+   "E_overconfidence_heading": 0.9461967093665664,
+   "W_overconfidence_heading": 2.566889775290524,
+   "rmse_heading_deg": {
+    "A": 1.1585740911624605,
+    "E": 1.1875923376171797,
+    "W": 1.490003274160395
+   }
+  },
+  "N5": {
+   "n": 918,
+   "L_m": 0.11833852233678697,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 9812.273296271103,
+   "I_E": 9162.679676799211,
+   "I_W": 8554.112713000723,
+   "ratio_E_over_A": 0.933797846853822,
+   "ratio_W_over_A": 0.8717768507580693,
+   "within_10pct": true,
+   "E_overconfidence_heading": 0.957661580082131,
+   "W_overconfidence_heading": 2.4111662888349805,
+   "rmse_heading_deg": {
+    "A": 0.5784126925771294,
+    "E": 0.5985650850355789,
+    "W": 0.6194912095323347
+   }
+  },
+  "N6": {
+   "n": 962,
+   "L_m": 0.13445610498874416,
+   "Lpsi_deg": 19.26884929320073,
+   "I_A": 3126.658567083115,
+   "I_E": 2997.33981656726,
+   "I_W": 2250.1619894175346,
+   "ratio_E_over_A": 0.9586399513278172,
+   "ratio_W_over_A": 0.7196698779671132,
+   "within_10pct": true,
+   "E_overconfidence_heading": 0.9661621157963463,
+   "W_overconfidence_heading": 3.3158416652238087,
+   "rmse_heading_deg": {
+    "A": 1.0246661821743435,
+    "E": 1.0465371293327952,
+    "W": 1.207857611256714
+   }
+  }
+ },
+ "E_main_method": true,
+ "wall_s": 12.603654623031616
+}

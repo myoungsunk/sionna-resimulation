@@ -1,0 +1,52 @@
+{
+ "stage": "stage 3 (I_A/I_E, range model D3) and stage 4-5 implementation + local smoke",
+ "utc": "2026-11-29T10:01:34Z",
+ "git_base": "303cc0aa216ba8c85909d0a39613b8037897148b",
+ "decisions": {
+  "D1": "mu_sweep for s (R external later)",
+  "D2": "exact per-family transition: rtm for N1-N6, legacy for R",
+  "D3": "sweep e_r kriging mu_r + sweep LOSO R_rr by bin"
+ },
+ "preregistered_now": {
+  "phi_max": 0.99,
+  "floor_fraction": 0.05,
+  "isam2": "QR, relinearizeThreshold 1e-3 (all variables), skip 1",
+  "gate": "none (first pass)",
+  "lateral": 0.0001,
+  "mu_and_R_evaluated_at": "predicted pose, fixed in the factor",
+  "phi_from": "odometry increments |ds|, |gy|"
+ },
+ "commands": [
+  "python3 code/stage3_range_model.py",
+  "python3 code/stage3_info.py",
+  "python3 code/fgx_regression.py",
+  "smoke: code/stage45_run.py on N3 seed10 (see results/stage45_smoke_local)"
+ ],
+ "code_sha256": {
+  "code/stage3_range_model.py": "b23bc9ee645cb5e8d2f2cc84f1466fbc377f01543a6dd40bbbe4084b0fc05e54",
+  "code/stage3_info.py": "83a65e3458ae1d9692e49b6cf9703b941ef246ed490280097a12dde0b0c0a13c",
+  "code/fgx.py": "db9af893046d10e06edbde9deb0d34d300c58f935ad0bd41404abfba48f98469",
+  "code/fgx_regression.py": "51785968ab4a74d35833a6eb1f7e287a57239c0ed986b775938219af4e3bf643",
+  "code/stage45_run.py": "ddffebe5da027e57744a0c093b78ff74e4c207340e5189e7159848506f21a204",
+  "code/stage45_summary.py": "f5f6aea5ef177fd6fb11dc1f16322a89dfabdbe8417b88ae83096c65b9129453",
+  "code/snowball_stage45.sh": "373080e9ee17f41774b03814ab0273db88a24767e74184a9858a90df3864f0da",
+  "code/stage2_prep_packets_check.py": "2c70ccc570eaf2bb878a1471c801a412f9ad23c497e9663fc029e87ff0cdde08",
+  "code/mu_sweep.py": "2de01bbc4277eb66a15cbef29781470757690b03937582ad39ca4610c4af37d7"
+ },
+ "outputs": {
+  "results/STAGE3_RANGE_MODEL.json": "9e509b0105eedd5c314f52899f6ac8b7efb7ad1e450408db88e82572b3091230",
+  "results/STAGE3_INFO.json": "2de8f4a092ae7eeae88f5e759875cc7596c9ca799ff89f79dca27b47f156fc59",
+  "results/FGX_REGRESSION.json": "9ef4670cab5c0fa4a99ba5d3dfee548934ae0baaadcb3515add162d837740386",
+  "results/stage45_smoke_local/neval/ffd_B0_N3_s10_T1E_none_x0+0_p05.json": "8e9e5e901f34d7d21c9b0fcf7dd065e69ca36c633a23cc0594552767e64e5b3f",
+  "results/stage45_smoke_local/neval/ffd_B0_N3_s10_T1F_none_x0+0_p05.json": "60e6689793ce5752cdfb5f85a092098c991de7172b69e80f5b48433b05d75c76",
+  "results/stage45_smoke_local/neval/sur_B0_N3_s10_T0E_none_x0+0_p05.json": "9570f92040942f37ffa627619c5c7e4714b49604e3cb7f6d89fdfd9d43088742",
+  "results/stage45_smoke_local/neval/sur_B0_N3_s10_T1E_none_x0+0_p05.json": "691513d19da31d89e747a40825ab7c3f1842f26bcceeaa50d7bcf0ea137a4c22",
+  "results/stage45_smoke_local/neval/sur_B0_N3_s10_T1F_none_x0+0_p05.json": "37a3799e9acdc330da06db0c99f6dcfb3f4f6de5cd6f9d147070b05c5206ce27",
+  "results/stage45_smoke_local/neval/sur_B0_N3_s10_T1pE_none_x0+0_p05.json": "d3f37ab34db2f08989ecd4c7b57f67e9433dd33926304caa1bb8d02b4047f295",
+  "results/stage45_smoke_local/neval/sur_B0_N3_s10_T3E_none_x0+0_p05.json": "c4a0ad038ba383edc446121cda28f92fbedb337c1ec3ee8575be94eeab37bb37",
+  "results/stage45_smoke_local/sgm/sur_B0_N3_s10_T1E_base_x0+0_p05.json": "91ac587153e20669afb61f743fb35025eb198cb883af803a8837988ed07f6699",
+  "results/stage45_smoke_local/sgm/sur_B0_N3_s10_T1pE_base_x0+0_p05.json": "0d115703b747a67b71e07b52eaef328836f50b37688d058be3551167c63d664a",
+  "results/stage45_smoke_local/sgm/sur_B0_N3_s10_T3E_base_x0+0_p05.json": "887a98bb6c6b0cade8a2a71e514632ee52cc6c8a85f8114f4845f56ad2b46959",
+  "results/stage45_smoke_local/sgm/sur_B0_N3_s10_T3F_base_x0+0_p05.json": "b40e1acf13a794f00f5c8ba8a2cedfea9fbec3173e0f3e8cd1be64507c17977e"
+ }
+}

@@ -229,3 +229,24 @@ Decision (a): tap-switch jumps are kept as part of the error process and the fro
   - Per-packet φ: 0.73 moving (4 cm), 0.77 rotating (5°). E-arm κ = (1+φ)/(1−φ): median 6.4, 95th percentile 7.75 (before the v1 cap).
 - Held-out Var/R_fit: 0.59–1.83 on all routes. The far-bin ratio is still 0.32–2.85 (N5 high, N1/N4 low).
 - **Limitation:** the sweep yaw correlation turns negative (60° −0.13 to −0.28, 90° −0.55 to −0.65). A first-order GM cannot represent this; it affects only non-adjacent revisits.
+
+## 13. Stage 3 and stage 4–5 preparation, 2026-11-29
+
+Decisions: D1 μ_sweep, D2 exact transition per family (N: rotate-then-translate), D3 sweep range model. Manifest: `results/STAGE3_MANIFEST.json`.
+
+- **Range model (D3):** `code/stage3_range_model.py` → `results/STAGE3_RANGE_MODEL.json`.
+  - σ_r by bin is 0.038 / 0.087 / 0.187.
+  - On N, Var/R_rr is 0.86–1.89 per route; the near bin runs at 1.5–2.1.
+- **Stage 3, I_A vs I_E:** `code/stage3_info.py` → `results/STAGE3_INFO.json`. Linear covariance analysis along the truth, with the A model as truth.
+  - I_E/I_A = 0.93–0.96 on all six routes, so by the preregistered rule **E is the main method**.
+  - E heading covariance matches its true error (ratio 0.94–1.02).
+  - White (T1′) is overconfident 1.6–3.3× and loses up to 40 % of the heading information (N4).
+- **Estimators:** `code/fgx.py`, EKF and FG with arc / rtm / legacy transitions and s arms white / E / A. Range and μ come from the sweep and are evaluated at the predicted pose. Newly preregistered: φ_max 0.99 and white floor 0.05.
+  - Regression `code/fgx_regression.py` → `results/FGX_REGRESSION.json` passes: arc equals ekf3 and fg3; rtm and legacy integrate their truth to 1e-13; A with b decoupled equals white.
+- **Runner and summary:** `code/stage45_run.py`, `code/stage45_summary.py`.
+  - Local smoke on N3 seed10 (`results/stage45_smoke_local/`):
+    - RT, FFD: T1E 6.00, T1F 6.63.
+    - RT, surrogate: T0E 12.6, T1pE 10.2, T1E 5.7, T3E 5.4.
+    - S-GM base: T1pE 5.0, T1E 2.18, T3E 2.11, T3F 2.10.
+  - FG cost on N3: white-type 55 s (surrogate) and 5.2 min (FFD); T3F 9.4 min (surrogate).
+- **Snowball handoff:** `SNOWBALL_HANDOFF_STAGE4_5.md` and `code/snowball_stage45.sh`, phases P0–P3, about 345 CPU-h. P0 was dry-run here and passes.

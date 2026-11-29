@@ -1,0 +1,82 @@
+{
+ "note": "Stage 3 prep (decision D3): range mean mu_r and range variance R_rr for N1-N6 from the station sweep only.\n\nmu_r(x, y, psi) = simple kriging of the sweep e_r (= range_m - h_FFD,r, verified to 2e-15) with the frozen dev_02\nKRIGE_PARAMS e_r parameters (mu_sweep.krige_s(lab=\"e_r\")).\nR_rr(rho) = variance of the sweep leave-one-station-out residual e_r - mu_r,LOSO per horizontal-distance bin [0,3), [3,6), [6,inf) m.\nCheck on N1-N6 (diagnostic only, not used to fit): eps_r - mu_r(truth) variance / R_rr per route and bin.\nOutput: results/STAGE3_RANGE_MODEL.json. Never overwrites.\n",
+ "R_rr_by_bin": [
+  0.0014053043460642313,
+  0.007480016543225744,
+  0.035126160535719174
+ ],
+ "sigma_r_by_bin": [
+  0.03748738916041275,
+  0.08648708888166917,
+  0.1874197442526245
+ ],
+ "sweep_var_before_mu": [
+  0.002596152396891442,
+  0.008114230661437915,
+  0.03901992615192817
+ ],
+ "bins_m": [
+  0,
+  3,
+  6,
+  10
+ ],
+ "N_check": {
+  "N1": {
+   "ratio": 1.035295830746892,
+   "ratio_raw": 1.0545900819323324,
+   "by_bin": {
+    "0": 1.8198718565253236,
+    "1": 1.0367439988840785,
+    "2": 0.36950509330484066
+   }
+  },
+  "N2": {
+   "ratio": 1.4029586878693248,
+   "ratio_raw": 1.5072697066545147,
+   "by_bin": {
+    "0": 1.8484806194869132,
+    "1": 1.6388760763562196,
+    "2": 0.7420771046790854
+   }
+  },
+  "N3": {
+   "ratio": 1.6885421849872464,
+   "ratio_raw": 1.494082171077882,
+   "by_bin": {
+    "0": 2.134711881911671,
+    "1": 0.6999071730971549,
+    "2": null
+   }
+  },
+  "N4": {
+   "ratio": 0.8572474414575423,
+   "ratio_raw": 0.9867912577594009,
+   "by_bin": {
+    "0": 1.456870165043259,
+    "1": 0.8690998617477661,
+    "2": 0.20199417070964162
+   }
+  },
+  "N5": {
+   "ratio": 1.8944084434382562,
+   "ratio_raw": 2.626582503576008,
+   "by_bin": {
+    "0": 1.7362098605565595,
+    "1": 0.7099395948450287,
+    "2": 3.206346387443064
+   }
+  },
+  "N6": {
+   "ratio": 1.4257574101404134,
+   "ratio_raw": 1.396033927331085,
+   "by_bin": {
+    "0": 1.722997922222788,
+    "1": 0.8974788470398333,
+    "2": 1.621289858944805
+   }
+  }
+ },
+ "N_var_reduction_by_mu_r": 0.26099420327004585,
+ "wall_s": 28.13748002052307
+}
