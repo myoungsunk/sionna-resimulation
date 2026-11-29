@@ -155,5 +155,6 @@ Manifest: `results/CONFIRM1_MANIFEST.json`.
 - Not resolved at 4 cm: ell < 4 cm would look like a nugget. Dense RT is needed.
 
 **Pending on Snowball.**
+- Handoff: `SNOWBALL_HANDOFF_CONFIRM1.md` (Job A and Job B, checks, outputs, preregistered verdicts).
 - `code/snowball_confirm_sw_ffd.sh`: S-W with FFD, R5 × 20 seeds, 4 arms (about 9 CPU-h).
 - Dense RT on `dense_rt/DENSE_RT_POSES.csv` (12 segments × 401 poses, 0.005 m, near/mid/far × 4) with the frozen N1–N6 RT + CIR extractor. Write `dense_rt/DENSE_RT_OBS.csv` (pose columns + s_fp, range_m, valid), then run `code/dense_rt_analyze.py`.

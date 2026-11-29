@@ -43,6 +43,8 @@ def arm(x, P, T, kca, mask=None):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; SKIP = "--skip-ekfgate" in sys.argv   # skip FG_ekfgate (PRE1 already has it for h=sur)
     route, seed, hname = args[0], int(args[1]), args[2]; cond = args[3] if len(args) > 3 else "B0"
+    d = f"{OUT}/{os.environ.get('CG_DIR', 'confirm_gate')}"; fout = f"{d}/{hname}_{cond}_{route}_s{seed}.json"
+    if os.path.exists(fout): print("exists, skip:", fout); sys.exit(0)                                     # resume without overwrite
     hfun = S.sur_h if hname == "sur" else ffd_h
     an = env()["spec"]["anchor"]; T = truth(route); N = ekf3.GYRO_N[cond]
     p = make_white(packet(cond, seed, route), T, seed, hfun=hfun)
@@ -59,9 +61,9 @@ if __name__ == "__main__":
     for name, ek in ((("FG_nogate", en),) if SKIP else (("FG_ekfgate", eg), ("FG_nogate", en))):
         t = time.time(); r = fg3.run_isam(p, ek, hfun, N, lateral=LAT)
         out[name], traces[name] = arm(r["x"], r["P"], T, kca); out[name]["wall_s"] = time.time() - t
-    d = f"{OUT}/confirm_gate"; os.makedirs(d, exist_ok=True)
-    json.dump(out, open(f"{d}/{hname}_{cond}_{route}_s{seed}.json", "w"), indent=1)
-    np.savez(f"{TRACE}/confirm_gate_{hname}_{cond}_{route}_s{seed}.npz", **{k + "_yaw_err_deg": v for k, v in traces.items()})
+    os.makedirs(d, exist_ok=True)   # CG_DIR: separate output dir (Snowball)
+    with open(fout, "x") as fh: json.dump(out, fh, indent=1)          # never overwrite
+    np.savez(f"{TRACE}/{os.environ.get('CG_DIR', 'confirm_gate')}_{hname}_{cond}_{route}_s{seed}.npz", **{k + "_yaw_err_deg": v for k, v in traces.items()})
     print(route, seed, hname, "x0err", round(out["x0_yaw_err_deg"], 1),
           *[f"{a}: anees {out[a]['anees']:.2f} rec {out[a]['recovery_k']}" for a in ("EKF_gate", "FG_ekfgate", "EKF_nogate", "FG_nogate") if a in out],
           "rej", round(out["EKF_gate"]["rejected_frac"], 3), sep=" | ")

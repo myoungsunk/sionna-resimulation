@@ -54,21 +54,22 @@ def one(x, ds):
     return r
 
 
-t0 = time.time()
-out = dict(note=__doc__, lmax=LMAX, R={}, N={})
-for rt in ("R2", "R4", "R5"):
-    p = packet("B0", 10, rt); T = truth(rt); eps = p["z"] - H(T) - p["muMB"]
-    ds = float(np.median(np.linalg.norm(np.diff(T[:, :2], axis=0), axis=1)))
-    out["R"][rt] = dict(s=one(eps[:, 1], ds), range=one(eps[:, 0], ds))
-obs = pd.read_csv(B + "/OBSERVATION_FEATURES.csv.gz")
-for rr, g in obs.groupby("route"):
-    g = g[g["valid"].astype(bool)]
-    X = g[["x_eval", "y_eval", "yaw_eval_rad"]].values; x = g["s_fp"].values - H(X)[:, 1]
-    ds = float(np.median(np.linalg.norm(np.diff(X[:, :2], axis=0), axis=1)))
-    out["N"][str(rr)] = dict(s=one(x, ds))
-out["wall_s"] = time.time() - t0
-json.dump(out, open(OUT + "/CONFIRM_VARIOGRAM.json", "w"), indent=1)
-for grp in ("R", "N"):
-    for k, v in out[grp].items():
-        s = v["s"]; print(grp, k, "nug", round(s["nugget_ratio"], 3), "lag1", round(s["lag1_ratio_gamma1_over_var"], 3), "ell", round(s["ell_m"], 3),
-                          "wrss", round(s["wrss"], 1), "wrss0", round(s["wrss_no_nugget"], 1), "relerr", round(s["fit_rel_err_max"], 3))
+if __name__ == "__main__":
+    t0 = time.time()
+    out = dict(note=__doc__, lmax=LMAX, R={}, N={})
+    for rt in ("R2", "R4", "R5"):
+        p = packet("B0", 10, rt); T = truth(rt); eps = p["z"] - H(T) - p["muMB"]
+        ds = float(np.median(np.linalg.norm(np.diff(T[:, :2], axis=0), axis=1)))
+        out["R"][rt] = dict(s=one(eps[:, 1], ds), range=one(eps[:, 0], ds))
+    obs = pd.read_csv(B + "/OBSERVATION_FEATURES.csv.gz")
+    for rr, g in obs.groupby("route"):
+        g = g[g["valid"].astype(bool)]
+        X = g[["x_eval", "y_eval", "yaw_eval_rad"]].values; x = g["s_fp"].values - H(X)[:, 1]
+        ds = float(np.median(np.linalg.norm(np.diff(X[:, :2], axis=0), axis=1)))
+        out["N"][str(rr)] = dict(s=one(x, ds))
+    out["wall_s"] = time.time() - t0
+    json.dump(out, open(OUT + "/CONFIRM_VARIOGRAM.json", "w"), indent=1)
+    for grp in ("R", "N"):
+        for k, v in out[grp].items():
+            s = v["s"]; print(grp, k, "nug", round(s["nugget_ratio"], 3), "lag1", round(s["lag1_ratio_gamma1_over_var"], 3), "ell", round(s["ell_m"], 3),
+                              "wrss", round(s["wrss"], 1), "wrss0", round(s["wrss_no_nugget"], 1), "relerr", round(s["fit_rel_err_max"], 3))
