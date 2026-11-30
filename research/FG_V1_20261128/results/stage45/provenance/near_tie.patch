@@ -1,0 +1,64 @@
+diff --git a/research/FG_V1_20261128/code/mu_sweep.py b/research/FG_V1_20261128/code/mu_sweep.py
+index eb31a3d..1700190 100644
+--- a/research/FG_V1_20261128/code/mu_sweep.py
++++ b/research/FG_V1_20261128/code/mu_sweep.py
+@@ -16,6 +16,7 @@ EDG = np.array([0, 3, 6, 10]); SW["b"] = np.clip(np.searchsorted(EDG, SW.rho, si
+ SW["pos"] = SW.x_eval.round(3).astype(str) + "_" + SW.y_eval.round(2).astype(str)
+ PRM = json.load(open(D + "/KRIGE_PARAMS.json"))
+ AN = np.array([10., 0.])
++NEIGHBOR_TIE_RTOL = 1e-12
+ 
+ 
+ def wrap(a):
+@@ -26,6 +27,21 @@ def bin_of(rho):
+     return np.clip(np.searchsorted(EDG, rho, side="right") - 1, 0, 2)
+ 
+ 
++def nearest_indices(dist, maxn):
++    """Resolve cutoff ties by sweep row order and return rows in that order."""
++    if len(dist) <= maxn or maxn == 0:
++        return np.arange(min(len(dist), maxn))
++
++    cutoff = np.partition(dist, maxn - 1)[maxn - 1]
++    # Distances are dimensionless. Leave room for rounding in both the distance
++    # calculation and the filter prediction that supplies the query pose.
++    tolerance = NEIGHBOR_TIE_RTOL * max(1.0, cutoff)
++    closer = dist < cutoff - tolerance
++    nearest = np.flatnonzero(closer)
++    tied = np.flatnonzero(~closer & (dist <= cutoff + tolerance))
++    return np.sort(np.concatenate((nearest, tied[:maxn - len(nearest)])))
++
++
+ def krige_s(Q, maxn=150, exclude_pos=None, lab="e_s"):
+     """Q: (n, 3) x, y, psi. Returns (mu, kriging variance)."""
+     Q = np.atleast_2d(Q); rho = np.hypot(Q[:, 0] - AN[0], Q[:, 1] - AN[1]); B = bin_of(rho)
+@@ -39,7 +55,8 @@ def krige_s(Q, maxn=150, exclude_pos=None, lab="e_s"):
+             d = d0 if exclude_pos is None else d0[d0.pos != exclude_pos[i]]
+             X = d[["x_eval", "y_eval", "psi"]].to_numpy(); y = d[lab].to_numpy(); qx, qy, qp = Q[i]
+             dist = np.abs(X[:, 0] - qx) / lx + np.abs(X[:, 1] - qy) / ly + np.abs(wrap(X[:, 2] - qp)) / lp
+-            idx = np.argpartition(dist, maxn)[:maxn] if len(dist) > maxn else np.arange(len(dist)); Xi = X[idx]
++            idx = nearest_indices(dist, maxn)
++            Xi = X[idx]
+             K = np.exp(-(np.abs(Xi[:, 0, None] - Xi[None, :, 0]) / lx + np.abs(Xi[:, 1, None] - Xi[None, :, 1]) / ly
+                          + np.abs(wrap(Xi[:, 2, None] - Xi[None, :, 2])) / lp))
+             k = np.exp(-dist[idx]); w = np.linalg.solve((1 - nug) * K + nug * np.eye(len(idx)), (1 - nug) * k)
+diff --git a/research/FG_V1_20261128/code/snowball_stage45.sh b/research/FG_V1_20261128/code/snowball_stage45.sh
+index 6233adc..0337d4b 100644
+--- a/research/FG_V1_20261128/code/snowball_stage45.sh
++++ b/research/FG_V1_20261128/code/snowball_stage45.sh
+@@ -30,9 +30,13 @@ P0)
+   python3 stage45_run.py neval N3 B0 10 T1 E ffd > "$LOGD/P0_repro_neval.log" 2>&1
+   python3 stage45_run.py sgm N3 B0 10 T3 E sur > "$LOGD/P0_repro_sgm.log" 2>&1
+   python3 - <<'PY'
+-import json
++import json, os
++from pathlib import Path
++
++ref_dir = Path(os.environ.get("FGV1_P0_SMOKE_DIR", "../results/stage45_smoke_local"))
++print("P0 smoke reference", ref_dir)
+ for st, f in (("neval", "ffd_B0_N3_s10_T1E_none_x0+0_p05.json"), ("sgm", "sur_B0_N3_s10_T3E_base_x0+0_p05.json")):
+-    a = json.load(open(f"../results/stage45_smoke_local/{st}/{f}")); b = json.load(open(f"../results/stage45/{st}/{f}"))
++    a = json.loads((ref_dir / st / f).read_bytes()); b = json.load(open(f"../results/stage45/{st}/{f}"))
+     d = abs(a["anees"] - b["anees"]) / a["anees"]; print("P0 repro", st, a["anees"], b["anees"], d)
+     assert d < 1e-9, "P0 FAIL: local smoke run does not reproduce"
+ PY
