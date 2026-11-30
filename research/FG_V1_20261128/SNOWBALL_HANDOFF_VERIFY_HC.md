@@ -31,7 +31,7 @@ bash snowball_stageV.sh 96 "V23"     # stop 3: V2/V3, H1/H2/H7, STAGEV_SUMMARY.j
 | phase | jobs | content |
 |---|---|---|
 | V0 | 1,320 | sgm3 (surrogate h, full route) × N1–N6 × seeds 10–19 × {S-Ad, S-Ag-S, S-Ag-L} × {F, E} × {judged (range w white), control (x0 = truth, P0 1 cm / 0.5°), original model}; plus cross runs (S-Ad on S-Ag-L data and the reverse, w white) |
-| V1 | 1,632 | neval (FFD), seed 10, nmax 400: Δ −15…+15° step 2.5° × P0 {5°, 15°} × 5 arms × {F, E} × 6 routes; x0 = truth baseline (60); swap check (16) |
+| V1 | 1,636 | neval (FFD), seed 10, nmax 400: Δ −15…+15° step 2.5° × P0 {5°, 15°} × 5 arms × {F, E} × 6 routes; x0 = truth baseline (60); swap check (16) |
 | V23 | ≤ (cases) × 2 est × (5 arms × 4 V2 variants + 3 arms × (5 B × 20 draws + flip)) | the failing cases, the Δ = 0 controls and the N3/N6 seeds 14/15 extras from STAGEV_V3_CASES.json |
 
 **Wall time.** It is not fixed in advance (plan §6). Use V0 to measure the per-arm FG time first (the `wall_s_mean` field). If V23 is too long, cut in this order: first drop the extras, then go from 20 draws to 10. Neither changes a rule.
