@@ -250,3 +250,36 @@ Decisions: D1 μ_sweep, D2 exact transition per family (N: rotate-then-translate
     - S-GM base: T1pE 5.0, T1E 2.18, T3E 2.11, T3F 2.10.
   - FG cost on N3: white-type 55 s (surrogate) and 5.2 min (FFD); T3F 9.4 min (surrogate).
 - **Snowball handoff:** `SNOWBALL_HANDOFF_STAGE4_5.md` and `code/snowball_stage45.sh`, phases P0–P3, about 345 CPU-h. P0 was dry-run here and passes.
+
+## 14. Stages 4–5 Snowball results (commit 5fb1526) and preregistered judgments, 2026-11-30
+
+**Provenance.**
+- Snowball ran on 96 processes from 11:08 to 17:49 UTC. All 8,640 runs completed with 0 failed and 0 missing (P3 summaries list seeds 20–29 as "missing" only because the summary template expects 20 seeds; P3 has 10 by design).
+- Result JSON and log SHA-256 match `results/stage45/ARTIFACT_MANIFEST.json` (8,678 / 8,678, checked here). The LFS trace archives were not downloaded or checked here.
+- **The runs used a patched `mu_sweep.py`** (`results/stage45/provenance/near_tie.patch`). Kriging neighbours at the 150th-distance cutoff are resolved by sweep row order within a 1e-12 relative tolerance, instead of `np.argpartition`. The committed `code/mu_sweep.py` is the unpatched f7e6088 version, so the repository code does not reproduce these results as is.
+- **P0's FFD smoke reference was replaced.** It is an independent Intel i5-13400 run with the patched code: 6.001770101456295, bit-identical on Snowball, 5.6e-4 from the frozen 5.99843. Cause: environment-dependent neighbour selection, see the P0 repro evidence of 2026-11-29. The S-GM smoke matched the frozen value to 5e-13. Stage 2–3 frozen products were computed with the unpatched selection.
+
+**P1 S-GM (model-matched, surrogate, B0, 120 runs per arm):**
+- Base variant: T1 and T3 pass the absolute rule (ANEES 3.19–3.41, coverage 0.956–0.966), so no implementation fault is indicated. T1′ fails (ANEES 7.6–8.3, coverage 0.58–0.65).
+- T1 − T1′ is improved on all routes (median −0.88 E / −0.96 F).
+- T3 − T1 is within δ, as stage 3 predicted: median +0.020 E / +0.036 F.
+- Mismatch variants:
+  - L × 0.5 and variance × 0.5 pass (conservative).
+  - L × 2: T1E fails ANEES (4.35); T1F passes (3.80).
+  - Variance × 2: every arm fails.
+  - T3 − T1 stays within δ in every variant.
+
+**P2 N1–N6 RT data (FFD, B0 + L2, 20 seeds, 240 runs per arm):**
+- **T1 − T1′ is improved** (median −0.547 E / −0.578 F; all six routes negative; worst −0.18 / −0.23). Same in B0 and L2 separately.
+- **T3 − T1 is not improved** (median −0.032 E / −0.035 F; worst +0.27 / +0.18). E stays the main method.
+- T1′ − T0 is worse (median +0.18 E / +0.33 F). The inflated R_ss of T0 partly absorbs the correlation that the white R_fit ignores. T1 − T0 (descriptive, not preregistered): median −0.37 E / −0.23 F, N1 positive.
+- F − E is not "improved" at x0 offset 0: median −0.08 (T1), −0.12 (T3). N1 gains the most (−0.77 to −0.83).
+- **Absolute rule fails for every arm.** Best median ANEES is 9.7 (T1F) and coverage 0.53. The model-matched S-GM passes, so the remaining inconsistency is RT-model mismatch, not the estimator.
+  - Concentrated in the near bin (ρ < 3 m): ANEES about 12.5–13 vs 7–8 mid/far, for T1/T3.
+  - Worst route: N1 (T1E median 32.8, maximum 250).
+
+**P3 initial heading (FFD, B0, seeds 10–19):**
+- **FG over EKF is improved at negative offsets** −5, −10 and −15°, for both P0 5° and 15°.
+  - T1F − T1E median: −0.35 / −1.01 / −1.35 (P0 5°) and −0.16 / −0.86 / −1.31 (P0 15°). Worst route at most −0.02.
+  - At −15°, EKF T1 recovers late (k > 300) or never in 28 / 60 runs; FG in 0 / 60, at median k = 90.
+- Positive offsets show no FG advantage (median −0.02 to −0.12). The negative side is the mirror valley side, which matches the S-W seed14 finding.
