@@ -134,7 +134,8 @@ Smoke runs: `results/stageU_smoke_local/`.
 - **S2:** no longer fires (1/6 for both).
 - **A:** ANEES ≤ 3.9 holds in 5/6 routes (N1 fails). Heading NEES fails on N3 (7.94 for U1, 4.10 for U1A) and on N6 for U1 and U1A (1.73 / 1.26 > 1.3).
 - **New cost:** less range information makes position RMSE 20–50 % worse on N2, N3 and N6. U1A loses less than U1.
-- **Next suspect:** the heading overconfidence on N3 is probably the same kind of persistent spatial bias in s. The K-table μ_s explains only 1.5 %. This has not been checked yet.
+- **s persistent bias: checked, not found.** Standardized s residuals on N (K-table μ_s) at path separation > 0.4 m are uncorrelated (|corr| ≤ 0.1 in every |Δρ| × |Δψ| cell with enough pairs), and route means are −0.08 to +0.18 σ. No s analogue of the range ρ-bias is needed.
+- **The N3/N6 heading failures are one seed (seed 14), an EKF initial-capture failure.** N3 heading NEES by seed: U1 [0.2, 0.5, 0.5, 0.5, **75.7**, 0.5, 0.3, 0.5, 0.5, 0.4], recovery_k None. T1 fails the same seed (48.8). Median heading NEES is ≤ 0.86 for every arm and route. Less range information slows the capture (U0 recovers at k 416, U1A at 1062). Stage 4–5 P3 showed FG does not have this failure, so P2 FG decides it.
 
 ## 6. Deviations from the Fable spec (documented in the code)
 
