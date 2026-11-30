@@ -1,0 +1,98 @@
+{
+ "note": "FG relinearization-window test (compute reduction candidate), arm T1F, B0 seed 10, local VM (2 cores). W = poses older than W packets are excluded from relinearization (gtsam noRelinKeys); W none = exact (lag inf). W none reproduces the stage 4-5 Snowball T1F ANEES to 1.3e-11 (N1) and 1.9e-11 (N6) relative. Decision: NOT adopted - N6 W=100 changes log ANEES by -0.041 (29% of delta = ln 1.15) although it is 3.8x faster. Also tested: trilinear surrogate h in the estimator (22x faster per call) - NOT adopted, near-anchor s error median 0.23 sigma_s (rho < 1.5 m, p95 0.56).",
+ "utc": "2026-11-30T05:20:28.342112+00:00",
+ "runs": [
+  {
+   "route": "N1",
+   "W": null,
+   "wall_s": 164.5,
+   "h_calls": 65111,
+   "anees": 27.947862564806645,
+   "yaw_rmse_deg": 0.30799118923442603,
+   "pos_rmse": 0.06920039161562107,
+   "dlog_anees_vs_exact": 0.0,
+   "speedup": 1.0
+  },
+  {
+   "route": "N1",
+   "W": 50,
+   "wall_s": 34.8,
+   "h_calls": 12872,
+   "anees": 27.946136115343236,
+   "yaw_rmse_deg": 0.3088441835421602,
+   "pos_rmse": 0.06938359757474893,
+   "dlog_anees_vs_exact": -6.177584373013835e-05,
+   "speedup": 4.727011494252874
+  },
+  {
+   "route": "N1",
+   "W": 100,
+   "wall_s": 57.3,
+   "h_calls": 20708,
+   "anees": 28.083989299432517,
+   "yaw_rmse_deg": 0.30623156228795506,
+   "pos_rmse": 0.06975712870710347,
+   "dlog_anees_vs_exact": 0.004858914989075232,
+   "speedup": 2.8708551483420597
+  },
+  {
+   "route": "N1",
+   "W": 200,
+   "wall_s": 79.6,
+   "h_calls": 31783,
+   "anees": 28.24980618203616,
+   "yaw_rmse_deg": 0.30571150671210434,
+   "pos_rmse": 0.0697751904272548,
+   "dlog_anees_vs_exact": 0.010745873610244799,
+   "speedup": 2.0665829145728645
+  },
+  {
+   "route": "N6",
+   "W": null,
+   "wall_s": 364.8,
+   "h_calls": 153272,
+   "anees": 8.347391447931955,
+   "yaw_rmse_deg": 1.3908960680206954,
+   "pos_rmse": 0.11426913418807928,
+   "dlog_anees_vs_exact": 0.0,
+   "speedup": 1.0
+  },
+  {
+   "route": "N6",
+   "W": 100,
+   "wall_s": 96.8,
+   "h_calls": 40206,
+   "anees": 8.01283191631984,
+   "yaw_rmse_deg": 1.3782167585142202,
+   "pos_rmse": 0.11095299403828784,
+   "dlog_anees_vs_exact": -0.04090484240747936,
+   "speedup": 3.7685950413223144
+  }
+ ],
+ "surrogate_h_error": {
+  "rho_bins_m": [
+   "0-1.5",
+   "1.5-3",
+   "3-6",
+   "6+"
+  ],
+  "abs_ds_over_sigma_s_median": [
+   0.232,
+   0.047,
+   0.025,
+   0.006
+  ],
+  "p95": [
+   0.562,
+   0.184,
+   0.105,
+   0.035
+  ],
+  "abs_dr_median_m": [
+   0.00011,
+   8e-05,
+   4.8e-05,
+   3e-05
+  ]
+ }
+}
