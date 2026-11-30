@@ -1,0 +1,127 @@
+{
+ "note": "VERIFY-HC-001 prep (local, needs the FFD bundle).\n(1) results/stageV_prep/DENSE_HFFD.csv.gz : h_FFD at the dense-RT poses (dense_rt/DENSE_RT_OBS.csv), so V5 runs on Actions.\n(2) results/STAGEV_MIRROR.json : V4 mirror angle per route (plan v2 V4). X_0 = truth start, q_k = truth path relative to X_0,\n    J_r(theta; K) = sum_{k<=K} (|X_0 + R(theta) q_k - a|_3D - r_k)^2 / sigma_r,k^2 with r_k the error-free range at the truth pose and\n    sigma_r,k the fold sigma_r(rho); theta_m(K) = the lowest local minimum other than theta = 0 on a 0.1 deg grid, K = 100, 200, 400;\n    also the straight-segment value wrap(2 (beta_0 - psi_path)), psi_path = direction of the first 0.5 m of travel.\nNever overwrites.",
+ "routes": {
+  "N1": {
+   "straight_deg": 61.927513064147035,
+   "K": {
+    "100": {
+     "theta_m_deg": 61.900000000000006,
+     "dJ": 0.0002414175388784054,
+     "n_local_minima": 1
+    },
+    "200": {
+     "theta_m_deg": 61.900000000000006,
+     "dJ": 0.0004129154597935312,
+     "n_local_minima": 1
+    },
+    "400": {
+     "theta_m_deg": 57.699999999999996,
+     "dJ": 24.275267702983474,
+     "n_local_minima": 1
+    }
+   }
+  },
+  "N2": {
+   "straight_deg": -54.1586085829841,
+   "K": {
+    "100": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    },
+    "200": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    },
+    "400": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    }
+   }
+  },
+  "N3": {
+   "straight_deg": 11.421186274999291,
+   "K": {
+    "100": {
+     "theta_m_deg": 11.4,
+     "dJ": 0.0008730387310924861,
+     "n_local_minima": 1
+    },
+    "200": {
+     "theta_m_deg": 11.4,
+     "dJ": 0.003322334800732323,
+     "n_local_minima": 1
+    },
+    "400": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    }
+   }
+  },
+  "N4": {
+   "straight_deg": 3.905018098799205,
+   "K": {
+    "100": {
+     "theta_m_deg": 3.9,
+     "dJ": 6.44271104663849e-08,
+     "n_local_minima": 1
+    },
+    "200": {
+     "theta_m_deg": 3.9,
+     "dJ": 3.9944482483192805e-06,
+     "n_local_minima": 1
+    },
+    "400": {
+     "theta_m_deg": 3.9,
+     "dJ": 0.0003454303909670767,
+     "n_local_minima": 1
+    }
+   }
+  },
+  "N5": {
+   "straight_deg": 18.972889348434336,
+   "K": {
+    "100": {
+     "theta_m_deg": 15.8,
+     "dJ": 8.663607500312404,
+     "n_local_minima": 1
+    },
+    "200": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    },
+    "400": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    }
+   }
+  },
+  "N6": {
+   "straight_deg": -11.949628164608283,
+   "K": {
+    "100": {
+     "theta_m_deg": -10.9,
+     "dJ": 0.4238857827715926,
+     "n_local_minima": 1
+    },
+    "200": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    },
+    "400": {
+     "theta_m_deg": null,
+     "dJ": null,
+     "n_local_minima": 0
+    }
+   }
+  }
+ },
+ "utc": "2026-11-30T08:46:53.850724+00:00",
+ "code_sha256": "d877548bce6458b41c6132df4886017bea2a8cc0c428885f9ae58beb397a40f1"
+}

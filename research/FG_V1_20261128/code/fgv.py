@@ -149,18 +149,23 @@ def fg(pkt, hfun, prov, N, an, motion, lateral=1e-4, thr=1e-3, nmax=None):
 # ----------------------------------------------------------------------------------------------- metrics
 def metrics(x, P, T, an, sig_alpha0):
     """fgu.metrics plus heading-capture measures (both covariance versions):
-    nh_ma50_max  max over k of the 50-packet mean of the 1-dof heading NEES
-    nh_lock_max  longest run of packets with heading NEES > 3.84 (95 %)
-    recovery_k_c recovery k with no recovery censored to the run length"""
+    nh_lock1083_max longest run of packets with heading NEES > 10.83 (chi2_1 0.999)
+    fail            nh_lock1083_max >= 50  (VERIFY-HC-001 v2 primary failure definition; judged on "floor")
+    nh_ma50_max     max over k of the 50-packet mean of the heading NEES      (secondary)
+    nh_lock_max     longest run of packets with heading NEES > 3.84 (95 %)   (secondary)
+    recovery_k_c    recovery k with no recovery censored to the run length"""
     out = fgu.metrics(x, P, T, an, sig_alpha0); n = len(x); err = fgx.wrap(x[:, 2] - T[:n, 2])
     g = np.c_[-(x[:, 1] - an[1]), x[:, 0] - an[0], np.ones(n)]
     for tag, PP in (("raw", P), ("floor", P + sig_alpha0 ** 2 * np.einsum("ni,nj->nij", g, g))):
         nh = err ** 2 / PP[:, 2, 2]; w = 50
         ma = np.convolve(nh, np.ones(w) / w, mode="valid") if n >= w else np.array([nh.mean()])
-        run = best = 0
-        for v in nh > 3.841458820694124:
-            run = run + 1 if v else 0; best = max(best, run)
-        out[tag].update(nh_ma50_max=float(ma.max()), nh_lock_max=int(best))
+        def longest(mask):
+            run = best = 0
+            for v in mask:
+                run = run + 1 if v else 0; best = max(best, run)
+            return best
+        l108 = longest(nh > 10.827566170662733)
+        out[tag].update(nh_ma50_max=float(ma.max()), nh_lock_max=int(longest(nh > 3.841458820694124)), nh_lock1083_max=int(l108), fail=bool(l108 >= 50))
     out["recovery_k_c"] = out["recovery_k"] if out["recovery_k"] is not None else n
     out["yaw_err_deg_first400"] = np.degrees(err[:400]).round(3).tolist()
     return out
