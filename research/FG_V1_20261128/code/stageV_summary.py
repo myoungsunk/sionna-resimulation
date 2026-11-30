@@ -92,7 +92,8 @@ elif ph == "v1":
             per[rt] = dict(n_cells=len(cs), status_differs_at=sd, k_ratio_gt2_at=kr, differs=bool(sd or len(kr) > len(cs) / 2),
                            fails=[int(sum(x.fail for _, x, _ in cs)), int(sum(y.fail for _, _, y in cs))],
                            median_k=[float(np.median([x.kc for _, x, _ in cs])), float(np.median([y.kc for _, _, y in cs]))])
-        n = sum(v["differs"] for v in per.values()); return dict(arms=[a1, a2], per_route=per, n_routes_differ=n, supported=n >= 4)
+        n = sum(v["differs"] for v in per.values())
+        return dict(arms=[a1, a2], per_route=per, n_routes_differ=n, supported=(n >= 4) if per else None, undecided=not per)
     out["H3a"] = compare("S-white", "S-E"); out["H3b"] = compare("S-E", "S-Ad")
     fl = [(k, v) for k, v in cells.items() if k[3] == 5.0 and k[4] == PE and v.fail]
     h6 = [dict(route=k[0], ha=k[1], arm=k[2], fails_at_p0_15=bool(cells[(k[0], k[1], k[2], 15.0, PE)].fail) if (k[0], k[1], k[2], 15.0, PE) in cells else None) for k, v in fl]
@@ -167,7 +168,7 @@ elif ph == "final":
     get = lambda n: json.load(open(f"{SUMD}/{n}")) if os.path.exists(f"{SUMD}/{n}") else None
     v0, v1, v23 = get("STAGEV_SUMMARY_V0.json"), get("STAGEV_SUMMARY_V1.json"), get("STAGEV_SUMMARY_V23.json")
     write("STAGEV_SUMMARY.json", dict(
-        H1=v23 and v23["H1"], H2=v23 and v23["H2"]["verdict"], H3a=v1 and v1["H3a"]["supported"], H3b=v1 and v1["H3b"]["supported"],
+        H1=v23 and v23["H1"], H2=v23 and v23["H2"]["verdict"], H3a=v1 and ("undecided" if v1["H3a"].get("undecided") else v1["H3a"]["supported"]), H3b=v1 and ("undecided" if v1["H3b"].get("undecided") else v1["H3b"]["supported"]),
         H5={a: v0["arms"][a]["H5_passed"] for a in v0["arms"]} if v0 else None, H6=v1 and ("undecided" if v1["H6"]["undecided"] else v1["H6"]["supported"]),
         H7=v23 and dict(share=v23["H7"]["share"], n=v23["H7"]["n_failing_runs"]), failure_definition_calibrated=v0 and v0["failure_definition_calibrated"],
         note="H4 is judged by stageV_v5.py (Actions)."))

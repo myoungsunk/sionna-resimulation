@@ -1,0 +1,44 @@
+{
+ "record": "deviation from VERIFY_HC_PLAN.md v2 after the V0 gate",
+ "decided_by": "user (MSK), 2026-11-30 23:28 KST",
+ "recorded_utc": "2026-11-30T14:28:53.157396+00:00",
+ "rule_text": [
+  "§5 V0: 'Rule: G1 as preregistered, with 1.3 and 3.9 in >= 5/6 routes. Fail -> stop; no post-hoc threshold.'",
+  "§7 step 2: 'V0 (gate). If it fails, stop and report ... V1-V3 do not depend on it for S-white and S-E, but S-Ad/S-Ag results are uninterpretable without it.'"
+ ],
+ "v0_result": {
+  "gate": {
+   "H5_any_exact_arm_passed": false,
+   "failure_definition_ok": true,
+   "proceed_to_V1": true
+  },
+  "H5": {
+   "S-Ad": false,
+   "S-Ag-S": false,
+   "S-Ag-L": false
+  },
+  "judged_n_ok": {
+   "S-Ad": 1,
+   "S-Ag-S": 0,
+   "S-Ag-L": 0
+  },
+  "control_n_ok": {
+   "S-Ad": 2,
+   "S-Ag-S": 2,
+   "S-Ag-L": 2
+  },
+  "false_failure_F": {
+   "n": 60,
+   "rate": 0.0,
+   "rate_ma50_3p84": 0.1
+  }
+ },
+ "decision": "Run V1-V3 to find the cause of the initial heading failure, restricted to the arms whose interpretation does not depend on H5: S-white and S-E (VARMS). S-Ad, S-Ag-S and S-Ag-L are not run. No rule, threshold or definition is changed.",
+ "consequences": [
+  "H5 stays FAILED (no post-hoc threshold).",
+  "H3b (S-E vs S-Ad) is undecided.",
+  "H3a, H6, the swap check, H1, H2 and H7 are judged on S-E / S-white as preregistered.",
+  "V3 case selection is unchanged (it uses S-E only).",
+  "The S-Ad/S-Ag failure on own-model data is investigated separately as a suspected implementation problem."
+ ]
+}

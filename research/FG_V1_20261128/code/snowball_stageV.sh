@@ -6,10 +6,12 @@
 #        STOP after V1: commit STAGEV_V3_CASES.json before V23 (plan §7).
 #   V23  V2 variants and V3 block ladder on the committed cases; -> STAGEV_SUMMARY_V23.json, STAGEV_SUMMARY.json
 # usage: bash snowball_stageV.sh NPROC "P0 V0"   then   "V1"   then (after the cases commit)   "V23"
+# VARMS restricts the s arms of V1/V23 (default: all five). After the V0 H5 failure (deviation record
+# results/STAGEV_DEVIATION_V0_H5_20261130.json):  VARMS="S-E S-white" bash snowball_stageV.sh 96 "V1"
 # Re-running resumes: finished runs are skipped (outputs are never overwritten). Jobs are sorted longest first.
 set -euo pipefail
 cd "$(dirname "$0")"
-NPROC=${1:-$(nproc)}; PHASES=${2:-"P0 V0"}
+NPROC=${1:-$(nproc)}; PHASES=${2:-"P0 V0"}; VARMS=${VARMS:-"S-Ad S-Ag-S S-Ag-L S-E S-white"}; export VARMS
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 LOGD=../results/stageV/logs; mkdir -p "$LOGD" ../traces
 START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -47,7 +49,7 @@ V0)
   run_jobs "$J"; python3 stageV_summary.py v0 | tee "$LOGD/V0_summary.log" ;;
 V1)
   J=$LOGD/jobs_V1.txt; : > "$J"
-  for est in F E; do for arm in S-Ad S-Ag-S S-Ag-L S-E S-white; do for r in $ROUTES; do
+  for est in F E; do for arm in $VARMS; do for r in $ROUTES; do
     for p0 in 5 15; do for d in -15 -12.5 -10 -7.5 -5 -2.5 0 2.5 5 7.5 10 12.5 15; do echo "neval $r B0 10 $arm $est --head-abs $d --p0 $p0 --nmax 400" >> "$J"; done; done
     echo "neval $r B0 10 $arm $est --x0-truth --nmax 400" >> "$J"; done; done
     for r in N3 N6; do echo "neval $r B0 14 S-E $est --head-from 10 --nmax 400" >> "$J"; echo "neval $r B0 15 S-E $est --head-from 10 --nmax 400" >> "$J"
@@ -58,15 +60,15 @@ V23)
   [ -e ../results/STAGEV_V3_CASES.json ] || { echo "no STAGEV_V3_CASES.json: run V1 first"; exit 1; }
   J=$LOGD/jobs_V23.txt
   python3 - "$J" <<'PY'
-import json, sys
-C = json.load(open("../results/STAGEV_V3_CASES.json")); jobs = []
+import json, sys, os
+C = json.load(open("../results/STAGEV_V3_CASES.json")); jobs = []; VA = os.environ["VARMS"].split()
 for grp in ("failing", "controls", "extras"):
     for c in C[grp]:
         base = lambda arm, est: f"neval {c['route']} B0 {c['seed']} {arm} {est} {c['args']} --nmax 400".replace("  ", " ")
         for est in ("F", "E"):
-            for arm in ("S-Ad", "S-Ag-S", "S-Ag-L", "S-E", "S-white"):
+            for arm in [a for a in ("S-Ad", "S-Ag-S", "S-Ag-L", "S-E", "S-white") if a in VA]:
                 for z in ("orig", "no_s", "no_r", "no_both"): jobs.append(base(arm, est) + f" --zmode {z}")
-            for arm in ("S-Ad", "S-E", "S-white"):
+            for arm in [a for a in ("S-Ad", "S-E", "S-white") if a in VA]:
                 for B in (150, 50, 15, 5, 1):
                     for rep in range(20): jobs.append(base(arm, est) + f" --zmode perm --B {B} --rep {rep}")
                 jobs.append(base(arm, est) + " --zmode flip_s")

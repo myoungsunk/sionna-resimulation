@@ -26,6 +26,15 @@ bash snowball_stageV.sh 96 "V23"     # stop 3: V2/V3, H1/H2/H7, STAGEV_SUMMARY.j
 
 **V1 → V23.** `STAGEV_V3_CASES.json` is written by `stageV_summary.py v1`. It fixes the V2/V3 cases and must be committed before V23 starts. If `v3_run` is false (no S-E FG failing cell), skip V23; H2 stays undecided.
 
+## 1b. After the V0 H5 failure (user decision 2026-11-30, `results/STAGEV_DEVIATION_V0_H5_20261130.json`)
+
+Run V1–V3 with S-white and S-E only. Every rule is unchanged; H5 stays failed and H3b is undecided.
+
+```bash
+VARMS="S-E S-white" bash snowball_stageV.sh 96 "V1"    # 664 jobs (FG nmax 400 + EKF), then commit STAGEV_V3_CASES.json
+VARMS="S-E S-white" bash snowball_stageV.sh 96 "V23"
+```
+
 ## 2. Jobs
 
 | phase | jobs | content |
