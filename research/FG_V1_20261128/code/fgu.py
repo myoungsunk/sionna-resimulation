@@ -33,7 +33,9 @@ RB4 = np.array([0, 1.5, 3, 6, 99.]); RB3 = np.array([0, 3, 6, 99.])
 ARMS = {"U0": {}, "U-kr": dict(range_white=True), "U-near": dict(near3=True), "U-reg": dict(regime=False),
         "U+dpsi": dict(dpsi=True), "U+krig": dict(mean="krig"),
         # U1 family (STAGEU1_RANGE_BIAS.json): range spatial bias in rho space; long part by E inflation or as a GM state (A)
-        "U1": dict(rb_long="E"), "U1+rho": dict(rb_long="E", rb_short=True), "U1A": dict(rb_long="A"), "U1A+rho": dict(rb_long="A", rb_short=True)}
+        "U1": dict(rb_long="E"), "U1+rho": dict(rb_long="E", rb_short=True), "U1A": dict(rb_long="A"), "U1A+rho": dict(rb_long="A", rb_short=True),
+        # S-all screen winner: U1A with only the mean replaced by the 200-station kriging (variances and lengths of U1A)
+        "U1A+krig": dict(rb_long="A", mean="krig")}
 
 
 def kappa(phi):

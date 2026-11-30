@@ -3,6 +3,7 @@
 #   P0  checks: N partial packets present and SHA-matched, surrogate grid present, reproduction of local smoke runs (EKF)
 #   P1  S-GM v2 (implementation check, h = sur): N1-N6 x seeds 10-19 x B0 x {U0,T1,U-kr,U-near} FG + {U0,T1} EKF
 #   P2  N-eval main (h = ffd, LORO):            N1-N6 x seeds 10-19 x B0 x {T1,U0,U+krig,U1,U1A} FG + EKF
+#   P4  U1A+krig (S-all screen winner: U1A with the 200-station kriging mean): N1-N6 x seeds 10-19 x B0, FG + EKF
 #   P3  optional: FG ablations {U-kr,U-near,U-reg,U+dpsi} B0, and {T1,U0} FG on L2_GYRO_ARW      (not in the default set)
 # usage: bash snowball_stageU.sh NPROC [PHASES]       e.g. bash snowball_stageU.sh 96 "P0 P1 P2"
 # Re-running resumes: finished runs are skipped (outputs are never overwritten). Jobs are sorted longest first.
@@ -49,6 +50,10 @@ P3)
   run_jobs "$J"
   python3 stageU_summary.py neval --cond L2_GYRO_ARW > "$LOGD/P3_summary_L2.log" 2>&1 || true
   echo "P3: B0 ablations are in results/stageU/neval; summarize them with: python3 stageU_summary.py neval --cond B0 (after moving the P2 summary aside, it is never overwritten)" ;;
+P4)
+  J=$LOGD/jobs_P4.txt; : > "$J"
+  for ae in "U1A+krig F" "U1A+krig E"; do for r in N6 N3 N4 N1 N2 N5; do for s in $(seq 10 19); do echo "neval $r B0 $s $ae" >> "$J"; done; done; done
+  run_jobs "$J"; python3 stageU_summary.py neval --cond B0 --tag P4 > "$LOGD/P4_summary.log" 2>&1 || true ;;
 esac
 done
 python3 - "$START" "$NPROC" "$PHASES" <<'PY'

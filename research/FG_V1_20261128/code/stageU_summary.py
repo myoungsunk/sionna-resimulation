@@ -10,7 +10,8 @@ import numpy as np, pandas as pd
 from common import OUT
 
 stage = sys.argv[1]; kw = {sys.argv[i][2:]: sys.argv[i + 1] for i in range(1, len(sys.argv) - 1) if sys.argv[i].startswith("--")}; cond = kw.get("cond", "B0")
-ROOT = os.environ.get("STAGEU_OUT", f"{OUT}/stageU"); fout = f"{OUT}/STAGEU_SUMMARY_{stage}_{cond}.json" if "STAGEU_OUT" not in os.environ else f"{ROOT}/SUMMARY_{stage}_{cond}.json"
+ROOT = os.environ.get("STAGEU_OUT", f"{OUT}/stageU"); tg = ("_" + kw["tag"]) if "tag" in kw else ""
+fout = f"{OUT}/STAGEU_SUMMARY_{stage}_{cond}{tg}.json" if "STAGEU_OUT" not in os.environ else f"{ROOT}/SUMMARY_{stage}_{cond}.json"
 if os.path.exists(fout): print("exists:", fout); sys.exit(0)
 DELTA = math.log(1.15); rows = []
 for f in sorted(glob.glob(f"{ROOT}/{stage}/{cond}_*_W*_x0+0_p05.json")):
@@ -49,7 +50,7 @@ if stage == "neval":
         d = {r: float(math.log(G.loc[("raw", "U0F", r)].yaw / G.loc[("raw", "T1F", r)].yaw)) for r in routes("U0F") if r in routes("T1F")}
         J["M2_yaw_accuracy"] = dict(rule="ln(yaw RMSE U0F / T1F) <= delta in >= 4/6 routes (U0 not materially less accurate)", per_route=d,
                                     n=int(sum(v <= DELTA for v in d.values())), passed=bool(sum(v <= DELTA for v in d.values()) >= 4))
-    for cand in ("U0F", "U1F", "U1AF"):                                 # S1 / S2 / A / M1 for every candidate structure
+    for cand in ("U0F", "U1F", "U1AF", "U1A+krigF"):                                 # S1 / S2 / A / M1 for every candidate structure
         if not routes(cand): continue
         U = G.loc[("floor", cand)]; c = cand[:-1]
         J[f"S1_stop_kappa_r_{c}"] = dict(rule=f"STOP if {cand} radial NEES > 1.3 in >= 4/6 routes (range model wrong)",
@@ -72,7 +73,7 @@ if stage == "neval":
         if routes(a) and routes("U0F"):
             d = diff(a, "U0F"); J[f"ablation_{a}"] = dict(rule=f"{a} - U0F log ANEES (floor); > delta in >= 4/6 routes: the removed part is needed; < -delta: harmful",
                                                          per_route=d, needed=bool(sum(v > DELTA for v in d.values()) >= 4), harmful=bool(sum(v < -DELTA for v in d.values()) >= 4))
-    for a in ("U0", "T1", "U1", "U1A"):
+    for a in ("U0", "T1", "U1", "U1A", "U1A+krig"):
         if routes(a + "F") and routes(a + "E"): J[f"{a}_EKF_minus_FG_log_anees"] = diff(a + "E", a + "F")
     # regression: T1F through fgu must reproduce the stage 4-5 T1F (P2) runs
     reg = []
