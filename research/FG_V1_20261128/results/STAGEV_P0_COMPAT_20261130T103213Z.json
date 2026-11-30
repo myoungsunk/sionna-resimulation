@@ -1,0 +1,157 @@
+{
+  "question": "VERIFY-HC-001",
+  "phase": "P0",
+  "run_id": "20261130T103213Z",
+  "utc": "2026-11-30T10:32:13.905395+00:00",
+  "verdict": "PASS",
+  "source_git_commit": "ce40fe77aace53e93e0e2443c9f7ef5c8fb11df7",
+  "preserved_prior_failure": "1c37655505d137ca3e14004d364e799ab2f54e47",
+  "p0_relative_anees_limit": 1e-09,
+  "packet_sha_matched": 246,
+  "surrogate_grid_sha_verified": true,
+  "runtime_dispatch": {
+    "ffd_ekf_skylakex": "local-reference FFD EKF smoke runs in Skylake-X CPU emulation",
+    "snowball_native": "FFD FG and all surrogate smoke checks, pinned Snowball container",
+    "snowball_p2_regression": "S-E reruns against Snowball-generated P2 U1AE references, pinned Snowball container"
+  },
+  "implementation": {
+    "estimator": "unchanged Stage V at ce40fe77",
+    "vm_loader": "Bit-identical hashed FFD bank arrays via mmap and exact frozen CSV columns parsed by the pinned Snowball environment. Unused FG/kriging imports replaced in FFD EKF only.",
+    "code_sha256": {
+      "fixed_csv_general.py": "c9d4801b4ee2e2068505cfda7af6f3d9767b51cf007e3d1d00327d55c0cce955",
+      "run_stagev_p0_compat.py": "61717c6f7c900073fa9d60ac8909495b95c07513e3632f8711807109071c6193",
+      "stagev_p0_vm.sh": "0d9b0346eab1290a3124a133db25ceb2b1d6d34a7625dd6e7e04fd9beaf76edb",
+      "stagev_native_p0.sh": "c8c4ef7697a9d26b6f6fd26009185690eefb3157bafa71a34ddd287a6159d41e",
+      "stagev_native_regression.sh": "0804b53f01a357991e9d6ac3a8b4450fd3d0f3a20b723a51ba2fa7676b83866a",
+      "check_stagev_p0.py": "57e74b89a9d34dd2b510bd8dad12f9395f480b1d3354c029366bb430ccfb36fd"
+    },
+    "frozen_csv_hashes": {
+      "N_HFFD.csv.gz": "b005614972c29d674433b1169c55a94e7b1f2a3c1c62a9794e80c83eea88c694",
+      "OBSERVATION_FEATURES.csv.gz": "068e78856de741f96b694ae59972cf8055897ae2369d7c8368e07a7a3ac75ccb"
+    },
+    "governance_common_sha256": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "governance_implementer_sha256": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "checks": [
+    {
+      "group": "regression",
+      "profile": "snowball_p2_regression",
+      "case": "neval/B0_N1_s10_S-EE_zorig_p05.json",
+      "reference_anees": 3.489338142840819,
+      "observed_anees": 3.489338142840819,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "cbb1fe56aaa1ffaffb0ac8e3afa24621fcd6c86c6b099673803c39a7730ed695",
+      "reference_sha256": "749b01bd0a7d87805b13727308ae58f5aa351da6e139061db402ef67091325d9",
+      "arguments_match": null
+    },
+    {
+      "group": "regression",
+      "profile": "snowball_p2_regression",
+      "case": "neval/B0_N3_s10_S-EE_zorig_p05.json",
+      "reference_anees": 3.9689961067535946,
+      "observed_anees": 3.9689961067535946,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "04b4fb7a69b83908c5ccb4dffd51c70cfcb64aecc4dfdbeef366fa9640cd8501",
+      "reference_sha256": "6644b49c7a613eb74269ed383bd1363b2b71c1e86bf17b321d6865f8e3cc1df2",
+      "arguments_match": null
+    },
+    {
+      "group": "regression",
+      "profile": "snowball_p2_regression",
+      "case": "neval/B0_N6_s10_S-EE_zorig_p05.json",
+      "reference_anees": 5.313682515344531,
+      "observed_anees": 5.313682515344531,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "ae1e9e227a3336629036b3029a08cbde46528e2305848b6a2f7bed0cf64af7bf",
+      "reference_sha256": "70ca7b6c5d70c3de07b56a561b2930738656c5b392bc5f3915b87a65c12e135d",
+      "arguments_match": null
+    },
+    {
+      "group": "smoke",
+      "profile": "ffd_ekf_skylakex",
+      "case": "neval/B0_N3_s10_S-AdE_zpermB5r0_ha-10_p05_n400.json",
+      "reference_anees": 379.39544952456373,
+      "observed_anees": 379.39544952456373,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "119a39a4123c744fd14a4e7de2bca5469a5cc25c87419f076dd34f0a0d955a87",
+      "reference_sha256": "969c3ec3406d2a86d20e7001cc595fb9db655c2b4522adfed5573ad19a82d0a9",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "snowball_native",
+      "case": "neval/B0_N3_s10_S-AdF_zorig_ha-10_p05_n100.json",
+      "reference_anees": 238.79006373745983,
+      "observed_anees": 238.7900637374605,
+      "relative_error": 2.8565720685918535e-15,
+      "passed": true,
+      "output_sha256": "db0d0b5bcd3acd1b2ec4c75e0aeb44846fa8764e73e5dd6844433d90754b75b4",
+      "reference_sha256": "08753c389c5b3f4d151d77fcaccb8142e7d289b30dbf51984ed66a29e78e0e27",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "ffd_ekf_skylakex",
+      "case": "neval/B0_N3_s10_S-EE_zorig_ha-10_p05_n400.json",
+      "reference_anees": 259.91418015591324,
+      "observed_anees": 259.91418015591324,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "b7656e7388c38766e7db01ae1fd8eeb6b6cad309f1a5a974749e0f6ed1aefba3",
+      "reference_sha256": "f5f4e755430c61c707757b5ea0b9136f78af20b97dd7d99f9db1279151ebdb30",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "ffd_ekf_skylakex",
+      "case": "neval/B0_N6_s10_S-whiteE_zorig_ha+7.5_p015_n400.json",
+      "reference_anees": 28.044525817704965,
+      "observed_anees": 28.044525817704965,
+      "relative_error": 0.0,
+      "passed": true,
+      "output_sha256": "1b4d063c31a4695184684fe0036fc0e8c191da5b412b67d0b440db55a17554eb",
+      "reference_sha256": "9d5817b50dd5ea300d0591380f879d45245a96d8e52cb5fb560d4eb25066b7d6",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "snowball_native",
+      "case": "sgm3/B0_N3_s10_S-AdE_zorig_p05_rww.json",
+      "reference_anees": 5.1618855610067484,
+      "observed_anees": 5.16188556100637,
+      "relative_error": 7.329957286353693e-14,
+      "passed": true,
+      "output_sha256": "330b1ce540aebbbed4c59015a7e356e2ed9267a43db656d2aacdbcd3909e306f",
+      "reference_sha256": "af3af838e1031a908a570e4c6a9b94ca908e814b16bb37cbd33706e44c23ecca",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "snowball_native",
+      "case": "sgm3/B0_N6_s11_S-Ag-LE_zorig_x0T_p00.5_pxy0.01_rww.json",
+      "reference_anees": 2.7962639368645528,
+      "observed_anees": 2.796263936863979,
+      "relative_error": 2.0518923538013402e-13,
+      "passed": true,
+      "output_sha256": "b316d48415d8aa822811d96c189e12214d54b9f9ee8f2a46df76e4b3e65ccee8",
+      "reference_sha256": "0ae5843c677ffa7646c88b3a0c46381b932622a96c082f770153afe9171f9aaf",
+      "arguments_match": true
+    },
+    {
+      "group": "smoke",
+      "profile": "snowball_native",
+      "case": "sgm3/B0_N6_s11_S-Ag-SF_zorig_p05_n100_rww.json",
+      "reference_anees": 3.3238244329709725,
+      "observed_anees": 3.323824432970964,
+      "relative_error": 2.5385501422556264e-15,
+      "passed": true,
+      "output_sha256": "ea1c50e4d01f656440319958076edac9ea69db5ad3c25f25d025b897394d5884",
+      "reference_sha256": "90a1ea3ffb5f2bd0d6277b6b73ea9e8dc5b265515f3adf966233cc2b0778f3a0",
+      "arguments_match": true
+    }
+  ]
+}
