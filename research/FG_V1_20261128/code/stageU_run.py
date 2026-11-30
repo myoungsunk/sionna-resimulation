@@ -29,7 +29,7 @@ if os.path.exists(fout): print("exists, skip:", fout); sys.exit(0)
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 
 an = np.array(env()["spec"]["anchor"], float); N = {"B0": .015, "L2_GYRO_ARW": .060}[cond]
-MOD = json.load(open(OUT + "/STAGEU_MODEL.json")); fold = MOD["folds"][route]
+MOD = json.load(open(OUT + "/STAGEU_MODEL.json")); fold = MOD["folds"][route]; RB = json.load(open(OUT + "/STAGEU1_RANGE_BIAS.json"))
 C = json.load(open(OUT + "/STAGE2_CORR.json")); prm = C["candidates"]["C0s"]["folds"][route]["params"]
 frozen = dict(theta=prm["theta"], L_m=prm["L_m_by_bin"][0], Lpsi_deg=prm["Lpsi_deg_by_bin"][0]); RM = json.load(open(OUT + "/STAGE3_RANGE_MODEL.json"))
 T = np.load(str(FGV1 / f"packets_n/truth/{route}.npz"))["truth"]
@@ -54,7 +54,7 @@ else:
     hfun = ffd_h; use_mu = True
 
 pn, dP = fgu.regime_pnlos(pk["z"][:, 0], logP, MOD["power_baseline"])
-prov = fgu.T1Prov(frozen, RM, use_mu=use_mu) if arm == "T1" else fgu.UProv(arm, MOD, fold, pn, zero_mean=not use_mu)
+prov = fgu.T1Prov(frozen, RM, use_mu=use_mu) if arm == "T1" else fgu.UProv(arm, MOD, fold, pn, zero_mean=not use_mu, rbias=RB, rbias_fold=RB["folds"][route])
 sa0 = float(MOD["sigma_alpha0"]["rad"])                          # floor reported for every arm (T1 too) next to raw
 t0 = time.time()
 r = fgu.ekf(pk, hfun, prov, N, an, "rtm") if est == "E" else fgu.fg(pk, hfun, prov, N, an, "rtm", relin_window=W)
@@ -64,7 +64,7 @@ out = dict(stage=stage, route=route, cond=cond, seed=seed, arm=arm, est=est, W=W
            h_calls=r.get("h_calls"), sigma_alpha0_rad=sa0, frac_s_dropped=float(L[:, 3].mean()) if len(L) else 0., frac_pnlos_gt_0p2=float(np.mean(pn > 0.2)),
            phi_r_median=float(np.nanmedian(L[:, 1])) if len(L) else None, phi_s_median=float(np.nanmedian(L[:, 2])) if len(L) else None, **mt,
            manifest=dict(argv=sys.argv, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), host=os.uname().nodename,
-                         sha256={p: sha(p) for p in [__file__, fgu.__file__, fgx.__file__, OUT + "/STAGEU_MODEL.json", OUT + "/STAGE2_CORR.json",
+                         sha256={p: sha(p) for p in [__file__, fgu.__file__, fgx.__file__, OUT + "/STAGEU_MODEL.json", OUT + "/STAGEU1_RANGE_BIAS.json", OUT + "/STAGE2_CORR.json",
                                                      OUT + "/STAGE3_RANGE_MODEL.json", str(FGV1 / f"packets_n/{cond}/seed{seed}/{route}_partial.npz")]},
                          output=fout, trace=f"{TRD}/stageU_{stage}_{tag}.npz"))
 with open(fout, "x") as fh: json.dump(out, fh, indent=1)

@@ -14,6 +14,14 @@ U0 is a factor graph for spatial transfer. Its environment means come from K = 1
 | regime | `dP = logP - (c0 + c1 log10 r)`, 2-state HMM forward filter outside the graph. If P(NLOS) > 0.2, s is not used and the range variance becomes `max(9 sigma_r^2, 0.15^2)`. |
 | output floor | `P + sigma_alpha0^2 g g^T` with `g = (-(y-a_y), x-a_x, 1)`. `sigma_alpha0` = 0.695 deg, the standard error of the K-station mean heading bias. |
 
+**U1 (added after the EKF screen, §5b).** U1 adds a range spatial-bias term to U0. The term is correlated in ρ-space, not in path distance: φ = exp(−Δρ/L2), Δρ = Σ|Δρ| at the predicted poses.
+- Variance σ_b² comes from a K = 10 station LOSO: σ_b = 0.038 m.
+- L2 ≈ 2.2–3.1 m is fitted per fold on the training routes (truth only there).
+- Parameters: `results/STAGEU1_RANGE_BIAS.json` (from `code/stageU1_fit.py`).
+- **U1:** the bias term enters by E inflation in R_r.
+- **U1A:** the bias term is a unit GM state b (h_r += σ_b b). The b keys are excluded from relinearization, which is exact because every factor is linear in b.
+- The short ρ term (U1+ρ) was screened and changes nothing, so it is not run here.
+
 Arms (see `code/fgu.py`):
 - **T1**: the stage 4–5 main arm, run through the same code path. It reproduces the P2 T1F runs.
 - **U0**: the structure above.
@@ -22,6 +30,7 @@ Arms (see `code/fgu.py`):
 - **U−reg**: no regime filter.
 - **U+dψ**: adds `-|Δψ|/L_psi` to `phi_s`, with `L_psi` 19.3°.
 - **U+krig**: U0 with the dense-sweep kriging means. This is the reference.
+- **U1, U1A**: see above.
 
 U−q was dropped because the fitted c(q) is flat: all 1 after elevation normalization.
 
@@ -40,10 +49,11 @@ bash snowball_stageU.sh 96 "P0 P1 P2"        # default set
 |---|---|---|---|
 | P0 | packets SHA check, surrogate grid, reproduction of 5 local EKF smoke runs (rel 1e-9) | 5 | < 2 min |
 | P1 | S-GM v2: synthetic z from the U0 structure (sur h, no mean), N1–N6 × seeds 10–19 × B0; FG {U−κr, U−near, U0, T1} + EKF {U0, T1} | 360 | ~10 CPU-h |
-| P2 | N-eval (FFD h, frozen RT z), N1–N6 × seeds 10–19 × B0; FG + EKF of {U+krig, T1, U0} | 360 | ~30 CPU-h |
+| P2 | N-eval (FFD h, frozen RT z), N1–N6 × seeds 10–19 × B0; FG + EKF of {U1A, U+krig, U1, T1, U0} | 600 | ~60 CPU-h |
 | P3 (opt.) | FG ablations {U−κr, U−near, U−reg, U+dψ} on B0, plus {T1, U0} on L2_GYRO_ARW | 480 | ~45 CPU-h |
 
-- Default P0–P2 takes about 40 CPU-h, roughly 30–40 min wall at 96 processes. N6 FG runs are the longest at about 13 min each, and jobs are sorted longest first.
+- Default P0–P2 takes about 70 CPU-h, roughly 45–60 min wall at 96 processes. U1A FG is about 2.3× a U0 FG run (N1 local: 568 s vs 249 s), so N6 U1AF runs are the longest at about 30 min each. Jobs are sorted longest first.
+- P1 (S-GM v2) generates data without the ρ-space bias, so it checks the U0 implementation only. For U1A the implementation evidence is the agreement between its EKF and FG versions.
 - Rerunning resumes; outputs are never overwritten.
 
 **Return.** Commit and push these:
@@ -75,9 +85,10 @@ Do not commit `traces/`. Keep the traces on Snowball.
 | G1 (P1) | S-GM v2 U0F raw: ANEES ≤ 3.9 and radial / tangential / heading 1-dof NEES ≤ 1.3 in ≥ 5/6 routes. Otherwise STOP (implementation or model). |
 | M1 | U0F − T1F log ANEES (floor) ≤ −δ in ≥ 4/6 routes |
 | M2 | ln(yaw RMSE U0F / T1F) ≤ δ in ≥ 4/6 routes |
-| S1 (Fable stop) | U0F radial NEES > 1.3 in ≥ 4/6 routes → the range model (κ_r) is wrong |
-| S2 (Fable stop) | U0F − U+krigF log ANEES > δ in ≥ 4/6 routes → the structure depends on the dense sweep |
-| A | absolute targets: ANEES ≤ 3.9, coverage ≥ 0.90, heading NEES ≤ 1.3 (floor) |
+| S1 (Fable stop) | candidate (U0F, U1F, U1AF) radial NEES > 1.3 in ≥ 4/6 routes → the range model is wrong |
+| S2 (Fable stop) | candidate − U+krigF log ANEES > δ in ≥ 4/6 routes → the structure depends on the dense sweep |
+| A | absolute targets per candidate: ANEES ≤ 3.9, coverage ≥ 0.90, heading NEES ≤ 1.3 (floor) |
+| M1/M2 (U1, U1A) | same as for U0, plus log ANEES and position-RMSE ratio vs U0F |
 | ablations (P3) | arm − U0F > δ in ≥ 4/6 routes → the removed part is needed; < −δ → it is harmful |
 
 ## 5. Local pre-results (already in the repo)
@@ -107,6 +118,23 @@ Ablations from the EKF screen:
 Smoke runs: `results/stageU_smoke_local/`.
 - S-GM v2 U0F on N1 and N6 has ANEES 2.6 / 2.1. Heading NEES on N1 is 1.31, a borderline case.
 - N-eval EKF vs FG for U0: Δlog ANEES +0.11 (N1) and −0.02 (N6).
+
+## 5b. U1 EKF screen (`results/stageU/ekf_screen_U1{a,b}.json`, same design; floor)
+
+| route | ANEES U0 / U1 / U1A | radial NEES U0 / U1 / U1A | heading NEES U0 / U1 / U1A | pos RMSE (m) U0 / U1 / U1A |
+|---|---|---|---|---|
+| N1 | 7.26 / 4.91 / 4.10 | 3.25 / 1.79 / 1.36 | 0.81 / 0.70 / 0.69 | 0.091 / 0.107 / 0.097 |
+| N2 | 3.50 / 2.82 / 2.23 | 1.88 / 1.19 / 0.98 | 0.51 / 0.68 / 0.59 | 0.076 / 0.108 / 0.091 |
+| N3 | 6.79 / 2.39 / 2.44 | 2.95 / 2.49 / 1.43 | 1.53 / 7.94 / 4.10 | 0.076 / 0.114 / 0.094 |
+| N4 | 5.33 / 1.77 / 1.87 | 1.81 / 0.55 / 0.60 | 0.58 / 0.40 / 0.44 | 0.155 / 0.130 / 0.131 |
+| N5 | 4.31 / 1.62 / 2.51 | 2.95 / 0.80 / 1.32 | 0.19 / 0.24 / 0.23 | 0.065 / 0.066 / 0.073 |
+| N6 | 3.62 / 1.96 / 2.05 | 2.23 / 0.76 / 0.75 | 0.91 / 1.73 / 1.26 | 0.128 / 0.172 / 0.155 |
+
+- **S1:** no longer fires. U1 has radial NEES > 1.3 in 2/6 routes; U1A in 3/6 (N1 1.36, N3 1.43, N5 1.32).
+- **S2:** no longer fires (1/6 for both).
+- **A:** ANEES ≤ 3.9 holds in 5/6 routes (N1 fails). Heading NEES fails on N3 (7.94 for U1, 4.10 for U1A) and on N6 for U1 and U1A (1.73 / 1.26 > 1.3).
+- **New cost:** less range information makes position RMSE 20–50 % worse on N2, N3 and N6. U1A loses less than U1.
+- **Next suspect:** the heading overconfidence on N3 is probably the same kind of persistent spatial bias in s. The K-table μ_s explains only 1.5 %. This has not been checked yet.
 
 ## 6. Deviations from the Fable spec (documented in the code)
 

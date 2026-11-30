@@ -49,22 +49,30 @@ if stage == "neval":
         d = {r: float(math.log(G.loc[("raw", "U0F", r)].yaw / G.loc[("raw", "T1F", r)].yaw)) for r in routes("U0F") if r in routes("T1F")}
         J["M2_yaw_accuracy"] = dict(rule="ln(yaw RMSE U0F / T1F) <= delta in >= 4/6 routes (U0 not materially less accurate)", per_route=d,
                                     n=int(sum(v <= DELTA for v in d.values())), passed=bool(sum(v <= DELTA for v in d.values()) >= 4))
-    if routes("U0F"):
-        U = G.loc[("floor", "U0F")]
-        J["S1_stop_kappa_r"] = dict(rule="STOP if U0F radial NEES > 1.3 in >= 4/6 routes (range time-correlation / range model wrong)",
-                                    per_route={r: float(U.nr[r]) for r in U.index}, near_bins={r: float(U.nr_near[r]) for r in U.index},
-                                    fired=bool((U.nr > 1.3).sum() >= 4))
-        J["A_absolute"] = dict(rule="U0F floor: ANEES <= 3.9, coverage >= 0.90, heading NEES <= 1.3",
-                               per_route={r: dict(anees=float(np.exp(U.la[r])), cov=float(U["cov"][r]), nh=float(U.nh[r]),
-                                                  ok=bool(np.exp(U.la[r]) <= 3.9 and U["cov"][r] >= .9 and U.nh[r] <= 1.3)) for r in U.index})
-    if routes("U0F") and routes("U+krigF"):
-        d = diff("U0F", "U+krigF"); J["S2_stop_dense_sweep"] = dict(rule="STOP if U0F - U+krigF log ANEES (floor) > delta in >= 4/6 routes (structure depends on the dense sweep)",
-                                                                   per_route=d, fired=bool(sum(v > DELTA for v in d.values()) >= 4))
+    for cand in ("U0F", "U1F", "U1AF"):                                 # S1 / S2 / A / M1 for every candidate structure
+        if not routes(cand): continue
+        U = G.loc[("floor", cand)]; c = cand[:-1]
+        J[f"S1_stop_kappa_r_{c}"] = dict(rule=f"STOP if {cand} radial NEES > 1.3 in >= 4/6 routes (range model wrong)",
+                                         per_route={r: float(U.nr[r]) for r in U.index}, near_bins={r: float(U.nr_near[r]) for r in U.index},
+                                         fired=bool((U.nr > 1.3).sum() >= 4))
+        J[f"A_absolute_{c}"] = dict(rule=f"{cand} floor: ANEES <= 3.9, coverage >= 0.90, heading NEES <= 1.3",
+                                    per_route={r: dict(anees=float(np.exp(U.la[r])), cov=float(U["cov"][r]), nh=float(U.nh[r]),
+                                                       ok=bool(np.exp(U.la[r]) <= 3.9 and U["cov"][r] >= .9 and U.nh[r] <= 1.3)) for r in U.index})
+        if routes("U+krigF"):
+            d = diff(cand, "U+krigF"); J[f"S2_stop_dense_sweep_{c}"] = dict(rule=f"STOP if {cand} - U+krigF log ANEES (floor) > delta in >= 4/6 routes",
+                                                                             per_route=d, fired=bool(sum(v > DELTA for v in d.values()) >= 4))
+        if cand != "U0F" and routes("T1F"):
+            d = diff(cand, "T1F"); J[f"M1_{c}_vs_T1"] = dict(rule=f"{cand} - T1F log ANEES (floor) <= -delta in >= 4/6", per_route=d, passed=bool(sum(v <= -DELTA for v in d.values()) >= 4))
+            d = {r: float(math.log(G.loc[("raw", cand, r)].yaw / G.loc[("raw", "T1F", r)].yaw)) for r in routes(cand) if r in routes("T1F")}
+            J[f"M2_{c}_yaw_accuracy"] = dict(rule=f"ln(yaw RMSE {cand} / T1F) <= delta in >= 4/6", per_route=d, passed=bool(sum(v <= DELTA for v in d.values()) >= 4))
+        if cand != "U0F" and routes("U0F"):
+            J[f"{c}_minus_U0F_log_anees"] = diff(cand, "U0F")
+            J[f"{c}_over_U0F_pos_rmse"] = {r: float(G.loc[("raw", cand, r)].pos / G.loc[("raw", "U0F", r)].pos) for r in routes(cand) if r in routes("U0F")}
     for a in ("U-krF", "U-nearF", "U-regF", "U+dpsiF"):
         if routes(a) and routes("U0F"):
             d = diff(a, "U0F"); J[f"ablation_{a}"] = dict(rule=f"{a} - U0F log ANEES (floor); > delta in >= 4/6 routes: the removed part is needed; < -delta: harmful",
                                                          per_route=d, needed=bool(sum(v > DELTA for v in d.values()) >= 4), harmful=bool(sum(v < -DELTA for v in d.values()) >= 4))
-    for a in ("U0", "T1"):
+    for a in ("U0", "T1", "U1", "U1A"):
         if routes(a + "F") and routes(a + "E"): J[f"{a}_EKF_minus_FG_log_anees"] = diff(a + "E", a + "F")
     # regression: T1F through fgu must reproduce the stage 4-5 T1F (P2) runs
     reg = []
