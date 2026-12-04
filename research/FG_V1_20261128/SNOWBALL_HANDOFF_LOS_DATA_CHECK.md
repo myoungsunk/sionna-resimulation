@@ -1,0 +1,65 @@
+# Snowball 작업 지시: LOS 추출 검증용 원시 채널 데이터 존재 확인 (데이터 사양서)
+
+작성 2026-12-04. 대응 계획서: `VERIFY_LOS_PLAN.md` (VERIFY-LOS-001). 이 작업은 **읽기 전용 확인**이다. RT를 다시 돌리거나 파일을 옮기지 않는다.
+
+## 1. 목적
+
+`VERIFY_LOS_PLAN.md`의 E3(tap 규칙)·E4(2-경로 fit)는 특징표가 아니라 **pose별 복소 채널 응답**이 있어야 한다. 이 저장소에는 특징표(`SWEEP_FEATURES.csv.gz`, `OBSERVATION_FEATURES.csv.gz`)만 있고 원시 채널은 없다. Snowball에 무엇이 있는지 확인해 계획의 실행 범위를 정한다.
+
+참고: LOS-only s의 기준값 자체는 이미 있다. RT에서는 `h_FFD(truth)`가 LOS-only s다(sweep `e_s = s_fp − h_FFD`가 8e-7로 일치, README §10). 따라서 direct-only 채널은 기준값용이 아니라 아래 표의 용도로 필요하다.
+
+## 2. 필요한 데이터
+
+| ID | 항목 | 대상 | 형식 (기대) | 등급 | 용도 |
+|---|---|---|---|---|---|
+| D1 | Full 채널 주파수 응답 | sweep 200 station × 36 yaw (7,200행: center 1,440 / mid4 3,744 / far4 2,016) | complex, (N, 257, 2 RX, ≥1 TX) | **필수** | E3·E4를 sweep에서 실행. station yaw sweep의 tap별 편파 곡선 |
+| D2 | Full 채널 주파수 응답 | N1–N6 (953 / 941 / 1341 / 1274 / 918 / 962) | `cases/N*_aB_m0/H_full.npy`, (N, 257, 2, 2) complex128 | **필수** | E3·E4의 held-out 판정. pulse 추출 때 쓴 것과 같은 파일인지 sha256 확인 |
+| D3 | 주파수 격자, pose 목록 | D1·D2 각각 | `FREQUENCIES_HZ.npy`, `SAMPLES.json` | **필수** | CIR 변환, 특징표와 행 대응 |
+| D4 | Direct-only 채널 주파수 응답 | sweep, N1–N6 | D1·D2와 같은 shape (Office의 `H_DIRECT_LOS.npy`에 해당) | 권장 | direct tap(late first-path 판정), 단일 경로 pulse 형상, `h_FFD ≡ direct-only s` 검산 |
+| D5 | pose별 direct path 존재 flag | sweep, N1–N6 | bool (N,) (Office의 `LOS_EXISTS.npy`에 해당) | 권장 | LOS/NLOS 정답 |
+| D6 | 경로 목록 | sweep, N1–N6 | pose별 path의 지연, 포트별 복소 진폭, 상호작용 종류·차수 | 권장 | 어느 반사(바닥·천장·벽)가 FP에 섞이는지 거리대별로 확인. E4 모델의 지연 가정 검증 |
+| D7 | RT 설정 | sweep, N1–N6 | scene 파일, anchor·tag 높이, 최대 반사 차수, 회절·산란 설정 | 권장 | D4·D6가 없을 때 재생성 가능 여부 판단 |
+| D8 | Full + direct-only | R2/R4/R5 | `R{2,4,5}_B0_Full_10__online.npz`(Hrf)와 direct-only RT | 선택 | 전이 확인. `clean_Hrf`는 direct-only가 아님(Hrf와 s 동일, `detector_compare.py` 주석) |
+| D9 | Full + direct-only + flag | Office O01–O03 | `O0*_M0/CASES/O0*_O0_M0_FULL/{H_FULL, H_DIRECT_LOS, LOS_EXISTS}.npy` | 선택 | 공간 전이. release에 있는 것과 같은지 확인 |
+| D10 | Office station yaw sweep | Office | D1과 같은 형식 | 선택 | Office에서 SWB-C를 만들 수 있는지. 없으면 "없음"으로 보고 |
+
+기대 행 수는 `code/snowball_los_data_check.py`의 `EXPECT`에 들어 있다.
+
+## 3. 실행
+
+```bash
+cd research/FG_V1_20261128/code
+python3 snowball_los_data_check.py \
+  --set N=<N1–N6 RT 결과 폴더 (extract_n1_n6_cir.py / snowball_pulse_n1n6.py가 읽은 RESULTS_DIR)> \
+  --set SWEEP=<200-station sweep RT 결과 폴더> \
+  --set R=<R2/R4/R5 입력 폴더> \
+  --set OFFICE=<Office RT 결과 폴더> \
+  --output ../results/los_data_check
+```
+
+- 의존성: Python 3, NumPy. 배열은 header만 읽는다(로드하지 않음). sha256 때문에 수 분 걸릴 수 있다. 급하면 `--no-sha`.
+- 폴더를 모르는 set은 빼고 실행한 뒤, 보고에 "위치 미상"으로 적는다. sweep이 여러 폴더(center / mid4 / far4)로 나뉘어 있으면 `--set SWEEP_CENTER=… --set SWEEP_MID4=… --set SWEEP_FAR4=…`처럼 나눠 준다.
+- 출력: `results/los_data_check/LOS_DATA_CHECK.json` (이미 있으면 덮어쓰지 않고 멈춤)와 화면의 FOUND / MISSING 표.
+- 분류는 파일 이름 기준의 **후보**다. JSON에 모든 파일이 나열되므로, 이름이 달라 MISSING으로 나온 항목은 4절 보고에서 손으로 바로잡는다.
+
+## 4. 보고 (이 파일 아래에 "결과" 절을 추가하고 JSON과 함께 커밋)
+
+1. D1–D10 각각: 있음 / 없음 / 위치 미상. 있으면 경로, shape, dtype, sha256.
+2. D2의 `H_full.npy` sha256이 `results/pulse_n1n6_v2/N_PULSE_MANIFEST.json`의 `h_sha256`과 같은지.
+3. D1의 행 순서가 `SWEEP_FEATURES.csv.gz`(x_eval, y_eval, yaw_deg)와 어떻게 대응하는지. 대응표(SAMPLES 또는 pose 목록)가 있는지.
+4. D4–D6가 없을 때: 같은 pose로 RT를 다시 돌려 direct-only와 경로 목록을 함께 내보낼 수 있는지, 예상 시간, 필요한 scene·설정 파일이 남아 있는지(D7).
+5. 스크립트가 낸 `problems` 목록(shape 불일치, 행 수 불일치)에 대한 설명.
+
+## 5. 판정 (계획서 E0)
+
+| 결과 | 계획에 미치는 영향 |
+|---|---|
+| D1·D2·D3 있음 | E3·E4 전부 실행 |
+| D2만 있음 (sweep 원시 채널 없음) | E3·E4는 N에서만 판정. sweep은 특징표의 `ds_±k`(±1, ±2, ±4, ±8 tap)까지만 사용 |
+| D1·D2 모두 없음 | E4 보류. E3는 특징표 범위로 축소. RT 재생성 여부를 사용자와 결정 |
+| D4–D6 없음 | E3·E4 판정에는 영향 없음(기준은 h_FFD). 기전 확인(어느 반사인가)과 late first-path 정답은 재생성 전까지 보류 |
+
+## 6. 하지 말 것
+
+- 파일 이동·이름 변경·삭제, RT 재실행(4번의 가능 여부 보고까지만).
+- 원시 채널 파일을 저장소에 커밋하지 않는다(JSON과 이 문서만).
