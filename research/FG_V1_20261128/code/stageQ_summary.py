@@ -9,7 +9,7 @@ import numpy as np
 D = sys.argv[1]; rows = [json.load(open(f)) for f in glob.glob(D + "/*.json")]
 by = collections.defaultdict(list)
 for r in rows: by[(r["arm"], r["route"])].append(r)
-ARMS = [a for a in ["ref", "G", "Q", "Qx", "GQx", "G+rg", "Qx+rg", "GQx+rg", "Qx+lf"] if any(k[0] == a for k in by)]; RT = sorted({k[1] for k in by})
+ARMS = [a for a in ["ref", "G", "Q", "Qx", "GQ", "GQx", "G+rg", "Qx+rg", "GQ+rg", "GQx+rg", "Qx+lf"] if any(k[0] == a for k in by)]; RT = sorted({k[1] for k in by})
 med = lambda a, rt, f: float(np.median([f(r) for r in by[(a, rt)]])) if by[(a, rt)] else float("nan")
 F = dict(anees=lambda r: r["floor"]["anees"], nees_head=lambda r: r["floor"]["nees_head"], yaw=lambda r: r["yaw_rmse_deg"], pos=lambda r: r["pos_rmse"],
          cover95=lambda r: r["floor"]["cover95"])
@@ -25,4 +25,4 @@ for a in [x for x in ARMS if x not in ("G",)]:
     yr = [med(a, rt, F["yaw"]) / med("G", rt, F["yaw"]) for rt in RT]; ab = sum(y < 1 for y in yr)
     P(f"| {a} | {ib}/{len(RT)} | {ab}/{len(RT)} | {max(yr):.2f} | {'integrity+' if ib >= 4 else '-'} {'accuracy+' if ab >= 4 and max(yr) <= 1.25 else '-'} |")
 s = "\n".join(L); print(s)
-if len(sys.argv) > 2: open(sys.argv[2], "w").write("# STAGE Q summary (EKF, seeds 10-19, full routes)\n" + s + "\n")
+if len(sys.argv) > 2: open(sys.argv[2], "w").write(f"# STAGE Q summary ({D})\n" + s + "\n")
