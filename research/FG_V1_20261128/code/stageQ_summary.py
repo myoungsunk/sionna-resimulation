@@ -9,7 +9,7 @@ import numpy as np
 D = sys.argv[1]; rows = [json.load(open(f)) for f in glob.glob(D + "/*.json")]
 by = collections.defaultdict(list)
 for r in rows: by[(r["arm"], r["route"])].append(r)
-ARMS = [a for a in ["ref", "G", "Q", "Qx", "GQ", "GQx", "G+rg", "Qx+rg", "GQ+rg", "GQx+rg", "Qx+lf"] if any(k[0] == a for k in by)]; RT = sorted({k[1] for k in by})
+ARMS = [a for a in ["ref", "G", "Q", "Qx", "GQ", "GQx", "G+rg", "Qx+rg", "GQ+rg", "GQx+rg", "Qx+lf", "P", "GP", "QPG", "P+pd", "GP+pd", "QPG+pd"] if any(k[0] == a for k in by)]; RT = sorted({k[1] for k in by})
 med = lambda a, rt, f: float(np.median([f(r) for r in by[(a, rt)]])) if by[(a, rt)] else float("nan")
 F = dict(anees=lambda r: r["floor"]["anees"], nees_head=lambda r: r["floor"]["nees_head"], yaw=lambda r: r["yaw_rmse_deg"], pos=lambda r: r["pos_rmse"],
          cover95=lambda r: r["floor"]["cover95"])

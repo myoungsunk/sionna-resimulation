@@ -40,3 +40,11 @@ python3 snowball_pulse_n1n6.py <RESULTS_DIR> \
 ## 결과 반환
 `results/pulse_n1n6/` 두 파일을 `research/fg-v1-test-20261128`에 커밋. manifest의 `mismatch_vs_observation_features`가 0인지,
 route별 `late_tap_ge5`(native − B ≥ 5 tap인 packet 수)를 보고.
+
+## v2 재실행 (2026-12-04)
+1차 실행(`016840c4`, 스크립트 `44bf5b9d`)은 통과. 검출기 비교를 위해 열을 추가한 v2로 **새 폴더에** 다시 실행한다.
+```bash
+python3 snowball_pulse_n1n6.py <RESULTS_DIR> --features <OBSERVATION_FEATURES.csv.gz> --output ../results/pulse_n1n6_v2
+```
+추가 열: `tap_native20`/`s_native20`(같은 포트, 20 %), `tap_joint30`/`s_joint30`, `tap_joint20`/`s_joint20`(두 포트 합산 전력).
+PALO 열과 대조 조건은 그대로이며, v1 결과와 PALO 열이 일치해야 한다.

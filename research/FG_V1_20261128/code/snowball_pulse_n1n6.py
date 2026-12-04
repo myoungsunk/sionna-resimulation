@@ -19,11 +19,13 @@ Definitions (copied from PALO_Qs_FP_tests.zip pulse/pulse_test.py, sha256 in the
 Added here (worst-case check, not part of the PALO score):
   tap_native_minus_B  native FP tap - B FP tap (late first path picked on the wrong port shows +5 .. +16 taps)
   s_at_B_tap          s at the B tap (the earlier port's view of the first path)
+  tap_native20, s_native20     strongest port at 20 % (lower threshold only, same port choice)
   tap_joint30/20, s_joint30/20  port-agnostic detector on the summed power |A|^2+|B|^2 (first tap >= 30 % / 20 % of the summed
                       peak amplitude); detector_compare.py showed it removes the corridor late-first-path cases without the B
                       detector's noise sensitivity
 Checks: native tap and s_FP must equal OBSERVATION_FEATURES fp_tap / s_fp (exact tap, |ds| < 1e-9); else the run stops.
 Outputs (never overwritten): OUT_DIR/N_PULSE_FEATURES.csv.gz, OUT_DIR/N_PULSE_MANIFEST.json
+(v2, 2026-12-04: adds native20 and joint30/20 columns; the PALO columns are unchanged — rerun into a new OUT_DIR, e.g. results/pulse_n1n6_v2)
 """
 import argparse, gzip, csv, json, hashlib, datetime, platform, sys
 from pathlib import Path
@@ -33,7 +35,7 @@ N_F, N_T = 257, 1028
 PALO = dict(intercept=-4.613746666508227, coef_abs_s=-2.9062232570782762, coef_log1p_rms=7.624927742953656,
             q25=0.17660110202159943, q75=0.4628646254230177)
 ROUTE_COUNTS = dict(N1=953, N2=941, N3=1341, N4=1274, N5=918, N6=962)
-COLS = ["route", "pose_id", "tap_native", "tap_B", "tap_native_minus_B", "port_native", "s_fp", "s_at_B_tap", "tap_joint30", "s_joint30", "tap_joint20", "s_joint20", "abs_s_fp", "pulse_n",
+COLS = ["route", "pose_id", "tap_native", "tap_B", "tap_native_minus_B", "port_native", "s_fp", "s_at_B_tap", "tap_native20", "s_native20", "tap_joint30", "s_joint30", "tap_joint20", "s_joint20", "abs_s_fp", "pulse_n",
         "pooled_rms_ns", "xpr_var_db2", "s_sd", "centroid_gap_ns", "peak_gap_ns", "palo_p", "palo_tier"]
 
 
@@ -81,13 +83,14 @@ def process(H, dt_ns):
     edge = (amp >= .3 * peak[:, None, :]).argmax(axis=1); i = np.arange(len(rec))
     port = peak.argmax(axis=1); tap = edge[i, port]; portB = edge.argmin(axis=1); tapB = edge[i, portB]
     pp = power[i, tap]; s = (pp[:, 0] - pp[:, 1]) / pp.sum(axis=1); pb = power[i, tapB]; sB = (pb[:, 0] - pb[:, 1]) / pb.sum(axis=1)
+    e20 = (amp >= .2 * peak[:, None, :]).argmax(axis=1); t20 = e20[i, port]; p20 = power[i, t20]; s20 = (p20[:, 0] - p20[:, 1]) / p20.sum(axis=1)
     ja = np.sqrt(power.sum(axis=2)); tj = {q: (ja >= q * ja.max(axis=1, keepdims=True)).argmax(axis=1) for q in (.3, .2)}
     sj = {q: (power[i, tj[q], 0] - power[i, tj[q], 1]) / power[i, tj[q]].sum(axis=1) for q in tj}
     out = []
     for j in range(len(rec)):
         f = features(power[j], amp[j], int(tap[j]), int(port[j]), dt_ns)
         p_ = 1 / (1 + np.exp(-(PALO["intercept"] + PALO["coef_abs_s"] * f["abs_s_fp"] + PALO["coef_log1p_rms"] * np.log1p(f["pooled_rms_ns"]))))
-        out.append(dict(tap_joint30=int(tj[.3][j]), s_joint30=float(sj[.3][j]), tap_joint20=int(tj[.2][j]), s_joint20=float(sj[.2][j]),
+        out.append(dict(tap_native20=int(t20[j]), s_native20=float(s20[j]), tap_joint30=int(tj[.3][j]), s_joint30=float(sj[.3][j]), tap_joint20=int(tj[.2][j]), s_joint20=float(sj[.2][j]),
                         tap_native=int(tap[j]), tap_B=int(tapB[j]), tap_native_minus_B=int(tap[j] - tapB[j]), port_native=int(port[j]), s_fp=float(s[j]),
                         s_at_B_tap=float(sB[j]), palo_p=float(p_), palo_tier="low" if p_ < PALO["q25"] else "high" if p_ > PALO["q75"] else "middle", **f))
     return out
