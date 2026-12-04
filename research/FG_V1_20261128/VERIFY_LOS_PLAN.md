@@ -1,7 +1,7 @@
-# VERIFY-LOS-001: 지도 없이 전이되는 s 관측 구조 — SWB-C 관측 모델과 LOS 성분 추출 (v1, 2026-12-04)
+# VERIFY-LOS-001: 지도 없이 전이되는 s 관측 구조 — SWB-C 관측 모델과 LOS 성분 추출 (v1.1, 2026-12-04)
 
 저장소 `myoungsunk/sionna-resimulation`, 브랜치 `research/fg-v1-test-20261128`, 폴더 `research/FG_V1_20261128`.
-상태: **계획, 미실행**. v1에서 §9의 여섯 항목을 저장소 근거로 채웠다(사용자 확인 후 동결). §6에 로컬 실행 범위를 갱신했다. 데이터 확인 지시는 `SNOWBALL_HANDOFF_LOS_DATA_CHECK.md`.
+상태: **계획 동결(v1.1), 판정 미실행**. §9의 여섯 항목은 권장안으로 확정했다(사용자 지시 2026-12-04). v1.1은 알려진 사실과 다른 곳을 고쳤다(§10). Snowball 지시: 데이터 확인 `SNOWBALL_HANDOFF_LOS_DATA_CHECK.md`, E3·E4 추출 `SNOWBALL_HANDOFF_LOS_E3E4.md`.
 
 ---
 
@@ -144,14 +144,17 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
 - 후보(고정): FP(native30), "ρ̂ ≥ 3 m이면 FP − 1", native20, joint30. ρ̂는 측정 range와 높이차로 계산한다.
 - range를 읽는 tap은 바꾸지 않는다. s를 읽는 tap만 바꾼다.
 - sweep 비-center station에서 후보를 비교해 하나를 고르고, N1–N6에서 판정한다.
-- N 판정에는 FP ± 1, ± 2 tap의 s가 필요하다. `results/pulse_n1n6_v2`에는 native20·joint30·joint20만 있으므로 Snowball에서 열을 추가 추출한다(E0에서 D2 확인 후).
+- N 판정에는 FP ± 1, ± 2 tap의 s가 필요하다. `results/pulse_n1n6_v2`에는 native20·joint30·joint20만 있으므로 Snowball에서 `code/snowball_los_e3e4.py`로 추출한다(`s_n−2 … s_n+2`, `s_j−2 … s_j+2`). N의 H_full은 pulse v2 실행에서 이미 읽혔으므로(manifest `h_sha256`) E0를 기다리지 않는다.
+- 판정 조건은 무잡음이다. PNR 35·25 dB 조건의 같은 열은 보고만 한다.
 - 규칙: N1–N6에서 e_s rms가 [3, 6)과 [6, ∞) 두 bin 모두 15% 이상 줄고, 가까운 두 bin에서 5% 넘게 늘지 않으면 L3 지지.
 
 **E4 — 2-경로 fit (L4)** (E0에서 D1 또는 D2가 있을 때만)
-- 모델: FP 주변 주파수 응답을 두 경로의 합으로 본다. 지연 τ0(LOS)과 τ0 + Δτ_g(바닥 반사), 포트별 복소 진폭 4개. Δτ_g는 anchor·tag 높이와 측정 range로 계산한다(공간 치수는 쓰지 않는다). τ0는 1차원 탐색, 진폭은 선형 최소제곱.
+- 모델: FP 주변 CIR 창을 두 경로의 합으로 본다. 지연 τ0(LOS)과 τ0 + Δτ_g(바닥 반사), 포트별 복소 진폭 4개. 경로 하나의 CIR 모양 g는 같은 Hann 창·IFFT로 정확히 계산한다(주파수 응답에 대한 fit과 같다). Δτ_g는 anchor·tag 높이와 측정 range로 계산한다(공간 치수는 쓰지 않는다). τ0는 1차원 탐색(0.01 tap 격자, 기준 tap −1 … +9), 진폭은 선형 최소제곱.
+- 창: 기준 tap −4 … +6 + ⌈Δτ_g/dt⌉. 기준 tap은 joint30(판정; 포트 선택 오류에 강하다), native30은 보고. 점 경로의 30% 교차는 peak보다 5.1 tap 앞이다(Hann main lobe). 그래서 τ0 범위가 기준 tap 뒤쪽으로 넓다.
+- 비교용으로 LOS 한 경로만 맞춘 fit1도 보고한다(바닥 항의 기여 확인).
 - s_LOS = LOS 경로의 포트별 전력으로 계산한다.
-- RT에는 잡음이 없으므로 first-path SNR 25 dB의 복소 백색 잡음을 더한 조건을 판정 조건으로 한다. 잡음 없는 조건과 35 dB는 보고한다.
-- 규칙: N1–N6에서 [6, ∞) bin의 e_s rms가 E3에서 고른 규칙보다 25% 이상 줄고, 어느 bin도 5% 넘게 늘지 않으면 L4 지지.
+- RT에는 잡음이 없으므로 **PNR 25 dB**(CIR peak 전력 대 tap당 잡음 전력, `DETECTOR_COMPARE`와 같은 수준)의 복소 백색 잡음을 H에 더한 조건을 판정 조건으로 한다. 잡음은 창 이전(주파수 bin)에 넣고, 검출기와 fit을 잡음 채널에서 다시 돌린다. 잡음 없는 조건과 35 dB는 보고한다. 이때의 first-path SNR(`fp_snr_db`)은 결과로 보고한다(설정값이 아니다).
+- 규칙: N1–N6, PNR 25 dB 조건에서 [6, ∞) bin의 e_s rms가 같은 조건의 E3 선택 규칙보다 25% 이상 줄고, 어느 bin도 5% 넘게 늘지 않으면 L4 지지(fit2, joint30 기준).
 - 경로 목록(D6)이 있으면 FP 창 안에 실제로 들어오는 반사의 종류와 지연을 bin별로 보고한다(바닥 반사 가정의 검증).
 
 **E5 — 필터 (L5)** (EKF screen, N1–N6, seed 10–19, 전체 경로; 기존 `stageQ_run.py` 틀)
@@ -177,12 +180,13 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
 | E1, E2 | 모델 fit과 판정 | **로컬** (특징표 + `corr_check/N_HFFD.csv.gz`, Office는 `OFFICE_SWEEP_FEATURES`) | 있음 |
 | E3 선택 | sweep 비-center에서 후보 비교 | **로컬** (`ds_±k`) | 있음. native20·joint30의 sweep 값은 D1 필요 |
 | E3 전이 | R2/R4/R5·Office에서 같은 규칙 | **로컬** | 있음: release 채널 6개(`fp-sc-original-npz-20261108` R*_online.npz, `office-m0-rf-20261026-complete` O0*_M0.tar.gz)를 PALO zip의 sha256으로 확인해 내려받았다(커밋하지 않음) |
-| E3 판정 | N의 FP ± 1, ± 2 tap s | Snowball | D2 (`snowball_pulse_n1n6.py`에 열 추가로 처리 가능) |
-| E4 전이·개발 | 2-경로 fit, R2/R4/R5·Office | **로컬** | 위 release 채널 (Office는 direct-only `H_DIRECT_LOS`도 있음) |
-| E4 판정 | 2-경로 fit, N1–N6 | Snowball | D1, D2 |
+| E3 판정 | N의 FP ± 1, ± 2 tap s | Snowball | N H_full (pulse v2에서 확인됨). `code/snowball_los_e3e4.py` → `results/los_e3e4/` |
+| E4 전이·개발 | 2-경로 fit, R2/R4/R5·Office | **로컬** | 위 release 채널. direct-only 기준: Office `H_DIRECT_LOS`, 복도 R은 release `R*_B0_Full_10__evaluator.npz`의 `clean_H`(direct-only; PALO 라벨 s_N_L과 7e−16, tap 100% 일치). online npz의 `clean_Hrf`는 direct-only가 아니다 |
+| E4 기전(경로) | FP 창 안 반사의 종류·지연 | **로컬** (Office) | Office full360: branch `research/office-data-all-20261118`, `research/OFFICE_DATA_ALL_20261118/full360/` — `H_full.npy` (1260, 257, 2, 2) LFS sha256 `451135de…`, `rf_poses.json`(H 행 → `traces/S??/{neg,nonneg}/*_sweep.npz`), 경로 목록(`tau_cat`, `a_cat`, `interactions_cat`, `objects_cat`) |
+| E4 판정 | 2-경로 fit, N1–N6 | Snowball | N H_full. E3와 같은 실행(`snowball_los_e3e4.py`) |
 | E5 | EKF screen → FG 확인 | 로컬 → Snowball | E1–E4 결과 |
 
-로컬에서 판정까지 끝낼 수 있는 것은 E1, E2이고, E3·E4는 N 판정만 Snowball이 필요하다. N과 sweep의 원시 채널(H)은 이 저장소와 release에 없다.
+로컬에서 판정까지 끝낼 수 있는 것은 E1, E2이고, E3·E4는 N 판정만 Snowball이 필요하다. N의 원시 채널(H)은 Snowball에만 있다. 복도 200-station sweep의 원시 채널은 위치를 모른다(E0 D1). Office의 station sweep 원시 채널과 경로 목록은 저장소 branch에 있다(위 표).
 
 모든 출력은 `"x"` mode(덮어쓰지 않음)로 쓰고 manifest(argv, UTC, 코드·입력 sha256)를 붙인다. 커밋은 `research/FG_V1_20261128` 아래에만 한다. 사전 규칙은 결과를 본 뒤 바꾸지 않는다. 바꾸면 편차 기록 파일을 남긴다.
 
@@ -205,17 +209,37 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
 - fold(초기 heading 모호성)는 h의 형태에서 오므로 이 계획으로 없어지지 않는다.
 - E5는 EKF screen이 먼저다. EKF에서만 보이는 결과는 채택 근거로 쓰지 않는다.
 
-## 9. 실행 전에 정할 항목 — v1 결정 (근거 포함, 사용자 확인 후 동결)
+## 9. 실행 전에 정할 항목 — 확정 (권장안, 2026-12-04 사용자 지시로 동결)
 
 | # | 항목 | 결정 | 근거 |
 |---|---|---|---|
 | 1 | 판정 K | **18**: center line의 연속 18 station, x = 10.2–17.85 m (ρ 0.2–7.85 m, 0.45 m 간격). 반대편 x = 2.1–9.75 m 18개와 K = 40, 10, 5는 보고만 한다 | 실측 track18_A는 0.45 m step 18 station 직선이다(TB3 플랫폼). sweep center line도 정확히 0.45 m 간격이라 실측 표본 배치를 그대로 재현한다. 판정용 한쪽은 결과를 보기 전에 +x로 고정. ρ > 7.85 m(경로 최대 약 8.8–10 m)는 외삽이 되며, 실측도 같은 조건이므로 그대로 둔다 |
 | 2 | M-c(dipole 사영) 포함 | **포함.** anchor LP 축 = world (1, −1, 0)/√2 (수평면 −45°), anchor boresight = −z | FFD 모델 코드: anchor는 `LP_plus45` bank(local 편파 (1, 1, 0)/√2)에 `ANCHOR_ROTATION = diag(1, −1, −1)`을 적용한다(`native/research/FFD_P0P3_20261016/source_model.py`, `qclean_uwb/scenarios/corridor.py`). Office도 같은 규약(office_transfer `REPORT_KO.md`). 실측에서는 anchor 장착 방향을 측정해 넣어야 한다 |
-| 3 | E4 판정 SNR | **first-path SNR 25 dB** (판정), 35 dB·무잡음 보고 | `results/DETECTOR_COMPARE.json`에서 25 dB 조건이 B 검출기의 잡음 취약성(복도 896/3,136 오검출)을 드러냈고 joint30은 1건이었다. 같은 조건으로 맞춘다. 실측 장비의 first-path SNR을 알면 그 값으로 바꾸고 편차 기록을 남긴다 |
+| 3 | E4 판정 잡음 | **PNR 25 dB** (판정), 35 dB·무잡음 보고. v1의 "first-path SNR"은 틀린 이름이었다(§10) | `results/DETECTOR_COMPARE.json`의 25 dB는 CIR peak 대 잡음 비(PNR)였다. 이 조건이 B 검출기의 잡음 취약성(복도 896/3,136 오검출)을 드러냈고 joint30은 1건이었다. 같은 수준으로 맞춘다. 실측 장비의 PNR(또는 first-path SNR)을 알면 그 값으로 바꾸고 편차 기록을 남긴다 |
 | 4 | s와 range를 다른 tap에서 읽기 | **허용.** range는 native30 FP 그대로 | Stage QD(`results/stageQD/`, commit `997a75c7`)가 이 방식으로 실행됐다. range 모델(σ_r, U1A bias, FFD range offset −0.532 m)은 native30 기준으로 적합돼 있어 range tap을 바꾸면 range 쪽 재적합이 따로 필요하다 |
-| 5 | direct-only·경로 목록이 없을 때 RT 재실행 | **판정을 위해서는 재실행하지 않는다.** 기전 확인은 Office로 한다 | 판정 기준 s는 `h_FFD(truth)` = LOS-only s다(sweep 8e−7, 복도 R의 Full−LoS 라벨과 상관 1.0, `results/STAGEQT_TRANSFER.json`). Office는 `H_DIRECT_LOS`와 경로별 계수(release `office-m0-rf-20261026-complete`, PALO zip `physical/office_path_ablation.csv`)가 있어 반사 종류·지연 확인이 가능하다. N에서 경로 목록이 꼭 필요해지면 그때 별도 결정 |
+| 5 | direct-only·경로 목록이 없을 때 RT 재실행 | **판정을 위해서는 재실행하지 않는다.** 기전 확인은 Office로 한다(Office full360 경로 목록이 저장소에 있다, §6) | 판정 기준 s는 `h_FFD(truth)` = LOS-only s다(sweep 8e−7, 복도 R의 Full−LoS 라벨과 상관 1.0, `results/STAGEQT_TRANSFER.json`). Office는 `H_DIRECT_LOS`와 경로별 계수(release `office-m0-rf-20261026-complete`, PALO zip `physical/office_path_ablation.csv`)가 있어 반사 종류·지연 확인이 가능하다. N에서 경로 목록이 꼭 필요해지면 그때 별도 결정 |
 | 6 | Office 전이 범위 | **한정하지 않는다.** Office에는 station yaw sweep이 있다 | `dist_unc_m8/office_transfer/OFFICE_SWEEP_FEATURES.csv.gz`: 35 station × 36 yaw (1.5 m 격자, 10곳 기하상 NLoS), `ds_±k` 포함. 두 가지를 보고한다: (a) corridor 곡선을 그대로 적용한 z², (b) Office LoS station으로 같은 절차를 다시 fit(방법 전이). 이전 Office 결과는 "방법은 전이되고 보정값은 전이되지 않는다"였다(office_transfer `REPORT_KO.md`) |
 
 추가 사항 (v1):
 - E1 fit 데이터에서 station 1.2_0.0의 late first-path 7행은 이미 제외 대상이다(§4). K = 18 판정 set(x ≥ 10.2)에는 해당 station이 없다.
 - release 채널 6개의 sha256은 PALO zip `pulse/fetch_inputs.py`의 값과 일치했다(R2 `39b3001f…`, R4 `1a52c3b0…`, R5 `78627ecb…`, O01 `77f257b7…`, O02 `5bcab3ee…`, O03 `e5ab3a76…`).
+
+## 10. v1.1 수정 내역 (2026-12-04, 알려진 사실과 대조)
+
+| 위치 | v1 | v1.1 | 근거 |
+|---|---|---|---|
+| §9-3, E4 | first-path SNR 25 dB | PNR 25 dB (CIR peak 대 tap당 잡음) | `code/detector_compare.py` `add_noise`: peak 전력 기준. first-path SNR은 결과로 보고 |
+| §5 E3, §6 | N의 FP ± k는 E0(D2) 확인 뒤 | E0를 기다리지 않음 | N H_full은 pulse v1·v2 실행에서 읽혔다(`results/pulse_n1n6_v2/N_PULSE_MANIFEST.json` `h_sha256`) |
+| §6 | "N과 sweep의 원시 채널은 저장소와 release에 없다" | N은 Snowball에만, 복도 sweep은 위치 미상, **Office sweep은 저장소 branch에 있다** | `research/office-data-all-20261118` `full360/README_KO.md`: 35 station × 36 yaw, H (1260, 257, 2, 2), 경로 목록 포함 |
+| §6 | 복도 direct-only 없음 | release evaluator npz의 `clean_H`가 direct-only | PALO 라벨과 대조(s 7e−16, tap 100%) |
+| §5 E4 규칙 | 비교 조건 불명 | E3 규칙도 PNR 25 dB 조건의 열로 계산해 비교 | 판정 조건을 한쪽만 잡음으로 두면 비교가 성립하지 않는다 |
+| §5 E4 | "FP 주변 주파수 응답" | FP 주변 CIR 창, 정확한 단일 경로 template | 주파수 응답 fit과 같은 모델이다. 창·τ0 범위·기준 tap을 고정했다 |
+| 데이터 확인 스크립트 | npz 안 비채널 배열(R, trace_H 등)을 shape 문제로 보고, `H_ANALYTIC_DIRECT` 미분류, `clean_Hrf`를 구분 못 함 | 채널 배열만 검사, `*direct*`·`clean_H` → DIRECT, `clean_Hrf` → FULL_ALIAS, 분류는 파일 이름 기준, npz는 member별 분류. Office 기대 행 수를 경로별로(192/207/412), Office sweep 1,260 추가 | 로컬 release 채널·Office full360에서 실행해 문제 0건 확인 |
+
+### 개발 자료에서 본 것 (판정 아님, 2026-12-04 smoke)
+
+`snowball_los_e3e4.py`의 함수를 로컬 direct-only 기준이 있는 자료에 돌렸다. 모두 개발·전이 자료이므로 사전 규칙을 바꾸지 않는다.
+- 합성 2-경로(바닥 반사 지연을 정확히 맞춘 경우): fit2가 s_LOS를 |e| < 1e−3으로 복원한다(selftest).
+- 복도 R4 (742 packet, 무잡음, 기준 = `clean_H`의 s): e_s rms — FP 0.012 / 0.049 / 0.124 / 0.197, FP − 1 0.019 / 0.053 / 0.091 / 0.140, fit2(joint30 기준) 0.043 / 0.251 / 0.134 / 0.185 (ρ bin 순). fit2는 FP − 1보다 나쁘다.
+- Office LOS (575 packet): fit2가 FP보다 나쁘거나 같다. Office anchor는 천장 5 cm 아래라(`SETUP_SNAPSHOT.json` anchor_standoff 0.05 m, 높이 2.7 m) 천장 반사가 LOS와 1 tap 안에 겹친다. 바닥만 둔 모델로는 분리되지 않는다.
+- 따라서 E4는 N에서도 통과 가능성이 낮다. 사전 규칙대로 Snowball 추출에 포함해 판정한다(추가 비용은 수 분).

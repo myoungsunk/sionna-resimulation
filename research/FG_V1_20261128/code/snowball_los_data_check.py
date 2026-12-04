@@ -11,12 +11,15 @@ What it does, per set:
   path, size, and for arrays the shape and dtype read from the header (the array itself is not loaded);
   classifies each file by name into one of the items of the specification:
       FULL     full-channel frequency response            (h_full, hrf, *_full*)
-      DIRECT   direct-path-only frequency response        (h_direct*, *_los*, h_los, direct_only; not los_exists)
+      DIRECT   direct-path-only frequency response        (*direct*, *_los*, h_los, los_only, clean_h; not los_exists, not clean_hrf)
       LOSFLAG  per-pose flag that the direct path exists  (los_exists)
       PATHS    per-path list (delay, amplitude, type)     (*path*, *tau*, *mpc*)
       FREQ     frequency grid                             (freq*)
       SAMPLES  pose list                                  (samples*, *pose*)
       CONFIG   scene / RT settings                        (*config*, *scene*, *manifest*, *settings*)
+  inside an .npz, each member array is classified by its own name the same way (e.g. the release corridor
+  R*_B0_Full_10__evaluator.npz holds clean_H = direct-only, R*_B0_Full_10__online.npz holds Hrf = Full and clean_Hrf, which is
+  NOT direct-only: its s equals Hrf; it is listed as FULL_ALIAS);
   computes sha256 of the FULL, DIRECT, LOSFLAG, PATHS, FREQ and SAMPLES files (skip with --no-sha);
   checks shapes: a FULL array is expected as (N, 257, 2, T) complex with T >= 1; a DIRECT array in the same folder must have
   the same shape; the expected N per set is listed in EXPECT below (a mismatch is reported, it does not stop the run).
@@ -29,9 +32,11 @@ import numpy as np
 
 EXT = (".npy", ".npz", ".json", ".csv", ".csv.gz", ".h5", ".hdf5", ".pkl")
 ITEMS = ["FULL", "DIRECT", "LOSFLAG", "PATHS", "FREQ", "SAMPLES", "CONFIG"]
+CHANNEL = {"FULL", "DIRECT", "FULL_ALIAS"}
 HASHED = {"FULL", "DIRECT", "LOSFLAG", "PATHS", "FREQ", "SAMPLES"}
 RULES = [("LOSFLAG", r"los_?exists"),
-         ("DIRECT", r"h_?direct|direct_?only|h_?los(?![a-z])|_los(?![a-z])|los_?only"),
+         ("FULL_ALIAS", r"clean_?hrf"),
+         ("DIRECT", r"direct|h_?los(?![a-z])|_los(?![a-z])|los_?only|clean_?h(?![a-z])"),
          ("FULL", r"h_?full|hrf|_full"),
          ("PATHS", r"path|tau|mpc"),
          ("FREQ", r"freq"),
@@ -41,7 +46,8 @@ RULES = [("LOSFLAG", r"los_?exists"),
 EXPECT = {"N": {"N1": 953, "N2": 941, "N3": 1341, "N4": 1274, "N5": 918, "N6": 962},
           "SWEEP": {"total_rows": 7200, "stations": 200, "yaws": 36},
           "R": {"R2": 979, "R4": 742, "R5": 1415},
-          "OFFICE": {"total_rows": 811}}
+          "OFFICE": {"O01": 192, "O02": 207, "O03": 412},
+          "OFFICE_SWEEP": {"total_rows": 1260, "stations": 35, "yaws": 36}}
 N_F = 257
 
 
@@ -103,11 +109,14 @@ def walk(root, depth):
 def shape_notes(set_name, rec):
     """Checks on one FULL / DIRECT array record; returns a list of problems (empty = as expected)."""
     notes = []
-    shapes = [rec["shape"]] if "shape" in rec else [a["shape"] for a in rec.get("arrays", {}).values()]
-    dtypes = [rec["dtype"]] if "dtype" in rec else [a["dtype"] for a in rec.get("arrays", {}).values()]
-    big = [(s, t) for s, t in zip(shapes, dtypes) if len(s) >= 3]
+    if "shape" in rec:
+        cand = [(rec["shape"], rec["dtype"])]
+    else:                                           # npz: only members that are channel-like by name or by a 257 axis
+        cand = [(a["shape"], a["dtype"]) for k, a in rec.get("arrays", {}).items()
+                if classify(k) in CHANNEL or N_F in a["shape"]]
+    big = [(s, t) for s, t in cand if len(s) >= 3]
     if not big:
-        return ["no array with >= 3 dimensions"]
+        return ["no channel-like array (>= 3 dimensions, or named as a channel)"]
     for s, t in big:
         if N_F not in s:
             notes.append(f"no axis of length {N_F} in {s}")
@@ -140,14 +149,16 @@ def main():
             continue
         for p in walk(root, a.depth):
             rel = str(p.relative_to(root))
-            rec = {"path": rel, "bytes": p.stat().st_size, "item": classify(rel), **describe(p)}
+            rec = {"path": rel, "bytes": p.stat().st_size, "item": classify(p.name), **describe(p)}   # file name only
             if rec["item"] in HASHED and not a.no_sha:
                 rec["sha256"] = sha256(p)
-            if rec["item"] in ("FULL", "DIRECT"):
+            if "arrays" in rec:                     # per-member classes inside an npz
+                rec["member_items"] = {k: classify(k) for k in rec["arrays"]}
+            if rec["item"] in CHANNEL:
                 for note in shape_notes(name, rec):
                     entry["problems"].append(f"{rel}: {note}")
             entry["files"].append(rec)
-        by_item = {i: [r for r in entry["files"] if r["item"] == i] for i in ITEMS}
+        by_item = {i: [r for r in entry["files"] if r["item"] == i or i in r.get("member_items", {}).values()] for i in ITEMS}
         entry["status"] = {i: ("FOUND" if by_item[i] else "MISSING") for i in ITEMS}
         entry["counts"] = {i: len(by_item[i]) for i in ITEMS}
         # a DIRECT array must match the FULL array of the same folder
