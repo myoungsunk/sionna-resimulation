@@ -1,7 +1,7 @@
-# VERIFY-LOS-001: 지도 없이 전이되는 s 관측 구조 — SWB-C 관측 모델과 LOS 성분 추출 (draft v0, 2026-12-04)
+# VERIFY-LOS-001: 지도 없이 전이되는 s 관측 구조 — SWB-C 관측 모델과 LOS 성분 추출 (v1, 2026-12-04)
 
 저장소 `myoungsunk/sionna-resimulation`, 브랜치 `research/fg-v1-test-20261128`, 폴더 `research/FG_V1_20261128`.
-상태: **계획, 미실행**. 실행 전에 정할 항목은 §9. 데이터 확인 지시는 `SNOWBALL_HANDOFF_LOS_DATA_CHECK.md`.
+상태: **계획, 미실행**. v1에서 §9의 여섯 항목을 저장소 근거로 채웠다(사용자 확인 후 동결). §6에 로컬 실행 범위를 갱신했다. 데이터 확인 지시는 `SNOWBALL_HANDOFF_LOS_DATA_CHECK.md`.
 
 ---
 
@@ -115,7 +115,7 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
   | 판정 | N1–N6 (6,389 packet) |
   | 전이 | R2/R4/R5, Office LOS |
 
-- station 수 K: 40(center 전체), 10(U0의 station), 5(ρ가 고르게 퍼지도록 10개 중 하나 걸러). 실측에서 가능한 K가 판정 기준이다(§9).
+- station 수 K: 40(center 전체), **18(판정, §9-1)**, 10(U0의 station), 5(ρ가 고르게 퍼지도록 10개 중 하나 걸러). center line은 x = 1.2–18.75 m, 0.45 m 간격 40 station이다.
 - δ = ln 1.15, 경로 단위 판정, seed 10–19. 기존 규칙과 같다.
 
 ## 5. 실험 (사전 규칙)
@@ -133,7 +133,7 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
   - M-c: anchor LP 축을 LOS에 수직인 면에 사영한 편파각을 기준으로 삼는다(짧은 dipole 가정)
 - 지표: `h_SWBC(pose) − h_FFD(pose)`의 rms, bin별.
 - 규칙: N1–N6 pose에서 bin별 모델 오차 rms ≤ 0.5 × 그 bin의 e_s rms. 네 bin 모두면 L1 지지. 가까운 두 bin만 통과하면 "근·중거리 한정 지지".
-- K = 40, 10, 5를 모두 보고한다. 판정은 §9에서 정한 K로 한다.
+- K = 40, 18(양쪽), 10, 5를 모두 보고한다. 판정은 §9-1의 K = 18(+x 쪽)로 한다.
 
 **E2 — 흩어짐으로 분산 예측 (L2)**
 - station 계수에서 E1의 매끄러운 fit을 뺀 편차 (Δc, Δa, Δb)의 공분산을 bin별로 구하고, 임의 yaw에서의 s 분산으로 옮긴다. 2ψ로 설명되지 않는 station 내 잔차 분산을 더한다.
@@ -173,12 +173,16 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
 
 | 단계 | 내용 | 어디서 | 필요 데이터 |
 |---|---|---|---|
-| E0 | 데이터 확인 | Snowball | — |
-| E1, E2 | 모델 fit과 판정 | 로컬 (특징표 + `corr_check/N_HFFD.csv.gz`) | 있음 |
-| E3 선택 | sweep 비-center에서 후보 비교 | 로컬 (`ds_±k`) | 있음. native20·joint30의 sweep 값은 D1 필요 |
-| E3 판정 | N의 tap offset 열 추출 | Snowball | D2 |
-| E4 | 2-경로 fit | Snowball | D1, D2 |
+| E0 | 데이터 확인 (sweep·N의 H) | Snowball | — |
+| E1, E2 | 모델 fit과 판정 | **로컬** (특징표 + `corr_check/N_HFFD.csv.gz`, Office는 `OFFICE_SWEEP_FEATURES`) | 있음 |
+| E3 선택 | sweep 비-center에서 후보 비교 | **로컬** (`ds_±k`) | 있음. native20·joint30의 sweep 값은 D1 필요 |
+| E3 전이 | R2/R4/R5·Office에서 같은 규칙 | **로컬** | 있음: release 채널 6개(`fp-sc-original-npz-20261108` R*_online.npz, `office-m0-rf-20261026-complete` O0*_M0.tar.gz)를 PALO zip의 sha256으로 확인해 내려받았다(커밋하지 않음) |
+| E3 판정 | N의 FP ± 1, ± 2 tap s | Snowball | D2 (`snowball_pulse_n1n6.py`에 열 추가로 처리 가능) |
+| E4 전이·개발 | 2-경로 fit, R2/R4/R5·Office | **로컬** | 위 release 채널 (Office는 direct-only `H_DIRECT_LOS`도 있음) |
+| E4 판정 | 2-경로 fit, N1–N6 | Snowball | D1, D2 |
 | E5 | EKF screen → FG 확인 | 로컬 → Snowball | E1–E4 결과 |
+
+로컬에서 판정까지 끝낼 수 있는 것은 E1, E2이고, E3·E4는 N 판정만 Snowball이 필요하다. N과 sweep의 원시 채널(H)은 이 저장소와 release에 없다.
 
 모든 출력은 `"x"` mode(덮어쓰지 않음)로 쓰고 manifest(argv, UTC, 코드·입력 sha256)를 붙인다. 커밋은 `research/FG_V1_20261128` 아래에만 한다. 사전 규칙은 결과를 본 뒤 바꾸지 않는다. 바꾸면 편차 기록 파일을 남긴다.
 
@@ -201,11 +205,17 @@ center line이 덜 왜곡된다는 근거는 없다. 근거리는 원거리의 �
 - fold(초기 heading 모호성)는 h의 형태에서 오므로 이 계획으로 없어지지 않는다.
 - E5는 EKF screen이 먼저다. EKF에서만 보이는 결과는 채택 근거로 쓰지 않는다.
 
-## 9. 실행 전에 정할 항목
+## 9. 실행 전에 정할 항목 — v1 결정 (근거 포함, 사용자 확인 후 동결)
 
-1. 판정에 쓸 station 수 K: 40 / 10 / 5 (제안: 10. 실측 `track18_A`가 18 station이므로 10은 실측 범위 안이다).
-2. E1의 yaw 기준 후보에 M-c(dipole 사영)를 넣을지. anchor LP 축의 world 방향이 필요하다.
-3. E4의 판정 SNR (제안: first-path SNR 25 dB). 실측 장비의 값이 있으면 그것으로 바꾼다.
-4. s와 range를 서로 다른 tap에서 읽는 것을 허용할지 (제안: 허용. range는 FP 그대로).
-5. E0에서 direct-only·경로 목록이 없다고 나오면 같은 pose로 RT를 다시 돌릴지.
-6. Office에 station yaw sweep이 없으면 Office 전이는 "corridor 곡선을 그대로 적용한 z² 보고"로 한정할지 (제안: 한정).
+| # | 항목 | 결정 | 근거 |
+|---|---|---|---|
+| 1 | 판정 K | **18**: center line의 연속 18 station, x = 10.2–17.85 m (ρ 0.2–7.85 m, 0.45 m 간격). 반대편 x = 2.1–9.75 m 18개와 K = 40, 10, 5는 보고만 한다 | 실측 track18_A는 0.45 m step 18 station 직선이다(TB3 플랫폼). sweep center line도 정확히 0.45 m 간격이라 실측 표본 배치를 그대로 재현한다. 판정용 한쪽은 결과를 보기 전에 +x로 고정. ρ > 7.85 m(경로 최대 약 8.8–10 m)는 외삽이 되며, 실측도 같은 조건이므로 그대로 둔다 |
+| 2 | M-c(dipole 사영) 포함 | **포함.** anchor LP 축 = world (1, −1, 0)/√2 (수평면 −45°), anchor boresight = −z | FFD 모델 코드: anchor는 `LP_plus45` bank(local 편파 (1, 1, 0)/√2)에 `ANCHOR_ROTATION = diag(1, −1, −1)`을 적용한다(`native/research/FFD_P0P3_20261016/source_model.py`, `qclean_uwb/scenarios/corridor.py`). Office도 같은 규약(office_transfer `REPORT_KO.md`). 실측에서는 anchor 장착 방향을 측정해 넣어야 한다 |
+| 3 | E4 판정 SNR | **first-path SNR 25 dB** (판정), 35 dB·무잡음 보고 | `results/DETECTOR_COMPARE.json`에서 25 dB 조건이 B 검출기의 잡음 취약성(복도 896/3,136 오검출)을 드러냈고 joint30은 1건이었다. 같은 조건으로 맞춘다. 실측 장비의 first-path SNR을 알면 그 값으로 바꾸고 편차 기록을 남긴다 |
+| 4 | s와 range를 다른 tap에서 읽기 | **허용.** range는 native30 FP 그대로 | Stage QD(`results/stageQD/`, commit `997a75c7`)가 이 방식으로 실행됐다. range 모델(σ_r, U1A bias, FFD range offset −0.532 m)은 native30 기준으로 적합돼 있어 range tap을 바꾸면 range 쪽 재적합이 따로 필요하다 |
+| 5 | direct-only·경로 목록이 없을 때 RT 재실행 | **판정을 위해서는 재실행하지 않는다.** 기전 확인은 Office로 한다 | 판정 기준 s는 `h_FFD(truth)` = LOS-only s다(sweep 8e−7, 복도 R의 Full−LoS 라벨과 상관 1.0, `results/STAGEQT_TRANSFER.json`). Office는 `H_DIRECT_LOS`와 경로별 계수(release `office-m0-rf-20261026-complete`, PALO zip `physical/office_path_ablation.csv`)가 있어 반사 종류·지연 확인이 가능하다. N에서 경로 목록이 꼭 필요해지면 그때 별도 결정 |
+| 6 | Office 전이 범위 | **한정하지 않는다.** Office에는 station yaw sweep이 있다 | `dist_unc_m8/office_transfer/OFFICE_SWEEP_FEATURES.csv.gz`: 35 station × 36 yaw (1.5 m 격자, 10곳 기하상 NLoS), `ds_±k` 포함. 두 가지를 보고한다: (a) corridor 곡선을 그대로 적용한 z², (b) Office LoS station으로 같은 절차를 다시 fit(방법 전이). 이전 Office 결과는 "방법은 전이되고 보정값은 전이되지 않는다"였다(office_transfer `REPORT_KO.md`) |
+
+추가 사항 (v1):
+- E1 fit 데이터에서 station 1.2_0.0의 late first-path 7행은 이미 제외 대상이다(§4). K = 18 판정 set(x ≥ 10.2)에는 해당 station이 없다.
+- release 채널 6개의 sha256은 PALO zip `pulse/fetch_inputs.py`의 값과 일치했다(R2 `39b3001f…`, R4 `1a52c3b0…`, R5 `78627ecb…`, O01 `77f257b7…`, O02 `5bcab3ee…`, O03 `e5ab3a76…`).
