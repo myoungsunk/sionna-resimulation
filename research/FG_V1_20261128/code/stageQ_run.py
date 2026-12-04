@@ -11,6 +11,9 @@ usage: stageQ_run.py ROUTE SEED ARM EST [--nmax N]
        P / GP  (added 2026-12-04) trained PALO Q_s tiers (first-pulse features from Snowball, results/pulse_n1n6):
               R_s = sigma2_P[tier] or sigma2_G[elev] * factor[tier]  (STAGEQP_MODEL.json, LORO, 'keep' variant)
        QPG    as G but with the STAGEQP_MODEL elevation fit (for the +pd comparison)
+       --det native20|joint30|joint20  (STAGE QD) first-path detector for s only: z_s = s at that tap; z_r stays the native30 range
+              (the range model sigma_r / bias / FFD offset are fitted for native30; a moved range needs its own refit).
+              G and GP use STAGEQD_MODEL.json for that detector (Snowball pulse v2 features)
        <arm>+pd  port disagreement (native FP tap - B FP tap >= 5, receiver-side, no pose): packet not used; 'nopd' fit variant
   In every arm: U1A range model (GM bias state, sigma_r bins) unchanged, E correlation inflation kappa(phi_s) kept
   (R_s = sigma2_arm * kappa), regime filter unchanged (s dropped when P(NLOS) > 0.2). Fold = the held-out route.
@@ -27,8 +30,9 @@ while i < len(sys.argv):
     else: a.append(sys.argv[i]); i += 1
 route, seed, arm, est = a[0], int(a[1]), a[2], a[3]; base, _, gate = arm.partition("+"); assert base in ("ref", "G", "Q", "Qx", "GQx", "P", "GP", "QPG") and gate in ("", "rg", "lf", "pd") and est in ("E", "F")
 nmax = int(kw["nmax"]) if "nmax" in kw else None
+det = kw.get("det", "native30"); assert det in ("native30", "native20", "joint30", "joint20"); assert det == "native30" or arm in ("G", "GP")
 ROOT = os.environ.get("STAGEQ_OUT", f"{OUT}/stageQ"); os.makedirs(ROOT, exist_ok=True)
-tag = f"{route}_s{seed}_{arm}_{est}_n{nmax or 'all'}"; fout = f"{ROOT}/{tag}.json"
+tag = f"{route}_s{seed}_{arm}{'' if det == 'native30' else '_' + det}_{est}_n{nmax or 'all'}"; fout = f"{ROOT}/{tag}.json"
 if os.path.exists(fout): print("exists:", fout); sys.exit(0)
 an = np.array(env()["spec"]["anchor"], float); N = .015; MOD = json.load(open(OUT + "/STAGEU_MODEL.json")); RB = json.load(open(OUT + "/STAGEU1_RANGE_BIAS.json"))
 T = np.load(str(FGV1 / f"packets_n/truth/{route}.npz"))["truth"]; pk = {k: np.array(v).copy() for k, v in np.load(str(FGV1 / f"packets_n/B0/seed{seed}/{route}_partial.npz")).items()}
@@ -38,7 +42,12 @@ logP = F.log_fp_power.to_numpy(); pn, _ = fgu.regime_pnlos(pk["z"][:, 0], logP, 
 QM = None
 PUL = pd.read_csv(OUT + "/pulse_n1n6/N_PULSE_FEATURES.csv.gz"); PUL = PUL[PUL.route == route].set_index("pose_id").loc[pk["pose_id"]]
 TIER = PUL.palo_tier.map({"low": 0, "middle": 1, "high": 2}).to_numpy(); PD = (PUL.tap_native_minus_B >= 5).to_numpy()
-if base in ("P", "GP", "QPG"):
+if det != "native30":
+    QD = json.load(open(OUT + "/STAGEQD_MODEL.json"))["detectors"][det][route]; QM = QD; QB = TIER
+    V2 = pd.read_csv(OUT + "/pulse_n1n6_v2/N_PULSE_FEATURES.csv.gz"); V2 = V2[V2.route == route].set_index("pose_id").loc[pk["pose_id"]]
+    sc, tc = dict(native20=("s_native20", "tap_native20"), joint30=("s_joint30", "tap_joint30"), joint20=("s_joint20", "tap_joint20"))[det]
+    pk["z"][:, 1] = V2[sc].to_numpy()
+elif base in ("P", "GP", "QPG"):
     QM = json.load(open(OUT + "/STAGEQP_MODEL.json"))["folds"][route]["nopd" if gate == "pd" else "keep"]; QB = TIER
 elif base != "ref":
     QM = json.load(open(OUT + ("/STAGEQ_MODEL.json" if base == "Q" else "/STAGEQ_MODEL_EXLATE.json")))["folds"][route]
@@ -70,7 +79,7 @@ if base == "ref": prov.o["mean"] = "krig"
 t0 = time.time(); r = (fgv.ekf if est == "E" else fgv.fg)(pk, ffd_h, prov, N, an, "rtm", nmax=nmax)
 n = len(r["x"]); mt = fgv.metrics(r["x"], r["P"], T[:n], an, float(MOD["sigma_alpha0"]["rad"]))
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
-out = dict(route=route, seed=seed, arm=arm, est=est, nmax=nmax, n_packets=n, x0_heading_err_deg=float(math.degrees(fgx.wrap(pk["x0"][2] - T[0, 2]))), wall_s=time.time() - t0,
+out = dict(route=route, seed=seed, arm=arm, det=det, est=est, nmax=nmax, n_packets=n, x0_heading_err_deg=float(math.degrees(fgx.wrap(pk["x0"][2] - T[0, 2]))), wall_s=time.time() - t0,
            n_gated=int(getattr(prov, "n_gated", 0)), n_late_true=int(LATE[:n].sum()), q_bin_counts=None if QM is None else [int((QB[:n] == b).sum()) for b in range(3)], **mt,
            manifest=dict(argv=sys.argv, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                          sha256={p.split("/")[-1]: sha(p) for p in [__file__, fgv.__file__, fgu.__file__, OUT + "/STAGEU_MODEL.json"] + ([] if QM is None else [OUT + ("/STAGEQP_MODEL.json" if base in ("P", "GP", "QPG") else "/STAGEQ_MODEL.json" if base == "Q" else "/STAGEQ_MODEL_EXLATE.json")])}))
