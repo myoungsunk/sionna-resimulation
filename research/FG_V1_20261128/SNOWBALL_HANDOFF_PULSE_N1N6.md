@@ -29,7 +29,8 @@ python3 snowball_pulse_n1n6.py <RESULTS_DIR> \
 - `pooled_rms_ns`: 펄스 안 합산 전력 가중 시간 표준편차.
 - PALO 점수: p = expit(−4.6137 − 2.9062·|s| + 7.6249·log1p(pooled_rms_ns)), 등급 경계 0.1766 / 0.4629
   (`code/palo_qs_ref/score_parameters.json`).
-- 추가 열(최악 사례 확인용): `tap_B`(각 포트 30 % 도달 중 이른 것), `tap_native_minus_B`, `s_at_B_tap`.
+- 추가 열(최악 사례 확인용): `tap_B`(각 포트 30 % 도달 중 이른 것), `tap_native_minus_B`, `s_at_B_tap`,
+  `tap_joint30`/`s_joint30`, `tap_joint20`/`s_joint20`(두 포트 합산 전력 기준 검출기; `results/DETECTOR_COMPARE.json` 참조).
 
 ## 합격 조건 (스크립트가 자동 확인)
 - 각 route 행 수 = N1 953, N2 941, N3 1341, N4 1274, N5 918, N6 962.
