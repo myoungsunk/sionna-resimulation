@@ -43,3 +43,10 @@ Snowball 원본은 `/home/KMS/BLOCK_C_M7_N1_N6_20261124_U37mIR8l`이며, 이번 
 
 CIR 추출 후 최초 비교 명령에서 `cmp`를 찾지 못해 종료 코드 127이 남았다. 이미 생성된 두 CSV를 Python의 gzip 바이트 비교로 확인해 `CIR_PARITY.json`에 기록했다.
 
+## −45° station sweep
+
+`SWEEP_FEATURES_TX1.csv.gz`는 BLOCK_C 앵커 B의 −45° 송신 포트에서 계산한 7,200행(200 station × 36 yaw)의 특징표다. [기존 +45° 특징표](https://github.com/myoungsunk/sionna-resimulation/blob/066162e475a351682e7cfcd39d857692dc7cda62/research/G1_PACKET_EKF_20261114/CHAR_002/S2_EKF/INTEGRITY_DIAG_001/dist_unc_m8/step3_sweep/dev_02/code/SWEEP_FEATURES.csv.gz)와 같은 gzip CSV, 같은 38개 열과 순서, 같은 pose 행 순서를 쓴다. 두 수신 포트를 사용한다.
+
+- `e_r`는 관측 거리에서 `d3 + B_OLD`를 뺀 값이다. `e_s`는 Full의 첫 경로 편파값에서 같은 TX1의 LoS 첫 경로 편파값을 뺀 값이다.
+- `a`는 동결 FFD 모형에서 기준 yaw의 tap을 고정한 채 ±0.5°로 중앙차분한 LoS 편파 민감도(rad 기준)다.
+- `export_tx1_station_sweep.py`는 기존 Snowball Full·LoS를 재사용한다. 원본 +45°도 재계산해 7,200행의 모든 열을 비교했고, 기존 −45° 보정용 표와 겹치는 24개 열을 비교했다. 입력·출력 해시와 수치 오차는 `STATION_SWEEP_TX1_REPORT.json`에 있다.
