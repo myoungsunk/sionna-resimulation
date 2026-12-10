@@ -1,0 +1,131 @@
+{
+  "created_kst": "2026-12-10T14:11:49+09:00",
+  "exit_code": 0,
+  "command": [
+    "python",
+    "run_station_transfer_3zone.py",
+    "new_3zone_results"
+  ],
+  "versions": {
+    "numpy": "2.2.4",
+    "scipy": "1.15.2",
+    "pandas": "2.2.3"
+  },
+  "source_sha256": "e0d894916d6eeea8a160c28da89c506b6ec67568f0675b41262b8357b909a268",
+  "frozen_files_sha256": {
+    "run_station_transfer.py": "7590cf69f2bb68ecc426f2ac5f47c4bec5a0da4738d76052544e9c3fb546b948",
+    "run_forward_replay.py": "68ef3ccdb0d9d50a0cc6b18f67e27743bb35a2abbea8e34de265a9b07131b6dc",
+    "forward_replay_inputs/manifest.json": "fda1011069fb0fe4bb038984360108a1d44d500151bd7c72b5ccf2298882e6c7",
+    "forward_replay_inputs/los_yaw_support.csv": "18e6d10501bfd938dbfb509adcc55b57ab266e977444e595fed7e1e63644248a",
+    "forward_replay_inputs/poses.csv": "7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8"
+  },
+  "original_archive_sha256": {},
+  "output_sha256": {
+    "fitted_knots.csv": "3e0a94a90a56a18eef7b0ba4596fa7f82eb5f8cc0b764277b32f8d4175ad646b",
+    "metrics.csv": "f4a0b35819f675309ab8e7545f8db47cac886cad6d85c5975594f6710746bcd8",
+    "physical_block_rmse.csv": "0df5cd070969e0aabde113089e643ef94fd24df5ce2b029a8a1236e5ce58c53a",
+    "predictions.csv": "0ac953691541b4886f1709b3b95654a9a63628f4c6b928f3239c4764e89988f9",
+    "sweeps.csv": "9c85b43fd3102580e223f890c4ea441e94b5860c4271824d8145fce0a3f1258b",
+    "test_bootstrap.csv": "7930436d6e17d3cddd87533d73668f3bba59a109c49a4985a2096912590d5c1a",
+    "validation_trials.csv": "8cd6db56d4beb3f0f4b5f9b8e671629148c88a636ba8d8fcca1ee447c156e254",
+    "zone_metrics.csv": "8f07c286e1a868e5e2c72dc7e943827d885ad1347e2d7c7b4aedcf7e950f849b"
+  },
+  "split": {
+    "test": {
+      "poses": 483,
+      "sweeps": 14,
+      "blocks": 11
+    },
+    "train": {
+      "poses": 170,
+      "sweeps": 5,
+      "blocks": 5
+    },
+    "val": {
+      "poses": 246,
+      "sweeps": 7,
+      "blocks": 6
+    }
+  },
+  "test_zones": {
+    "Far": {
+      "poses": 232,
+      "sweeps": 7,
+      "blocks": 5
+    },
+    "Mid": {
+      "poses": 144,
+      "sweeps": 4,
+      "blocks": 4
+    },
+    "Near": {
+      "poses": 107,
+      "sweeps": 3,
+      "blocks": 2
+    }
+  },
+  "height_m": 1.568,
+  "zone_abs_dx_edges_m": [
+    0.8,
+    2.0
+  ],
+  "train_stations": [
+    "R5/campaign/P002",
+    "R5/campaign/P008",
+    "R5/campaign_p012/P001",
+    "R5/campaign_p013/P004",
+    "R5/campaign_p019/P004"
+  ],
+  "validation_stations": [
+    "R5/campaign/P004",
+    "R5/campaign/P006",
+    "R5/campaign/P010",
+    "R5/campaign_p013/P002",
+    "R5/campaign_p013/P006",
+    "R5/campaign_p013/P008",
+    "R5/campaign_p019/P002"
+  ],
+  "selected_fits": {
+    "M3_global": {
+      "model": "M3_global",
+      "family": "M3_attenuation",
+      "ridge": 0.1,
+      "val_block_rmse": 0.27877770405604296,
+      "selected": true
+    },
+    "M3_radial_nophase": {
+      "model": "M3_radial_nophase",
+      "family": "M3_logit",
+      "ridge": 0.01,
+      "val_block_rmse": 0.2832047675702675,
+      "selected": true
+    },
+    "M3_radial": {
+      "model": "M3_radial",
+      "family": "M3_attenuation",
+      "ridge": 0.1,
+      "val_block_rmse": 0.25907853558828514,
+      "selected": true
+    },
+    "M3_signed": {
+      "model": "M3_signed",
+      "family": "M3_attenuation",
+      "ridge": 0.1,
+      "val_block_rmse": 0.26349786046728724,
+      "selected": true
+    }
+  },
+  "mapping": "TX0_swapped",
+  "bootstrap": {
+    "unit": "paired physical block within each reported zone",
+    "seed": 20261209,
+    "draws": 10000
+  },
+  "audit_notes": [
+    "Train measurements fit each knot; validation alone selects family and ridge. Test is scored afterward.",
+    "Radial groups fit a common representative knot at the mean of train station angles; holdout uses actual angles.",
+    "Each independent knot uses the original group-mean residual scaling and ridge penalty.",
+    "TX0_swapped was selected upstream with data from all 26 sweeps; this is a retrospective in-corridor comparison.",
+    "LUT26 uses all measurements and is an in-sample reference only."
+  ]
+}
