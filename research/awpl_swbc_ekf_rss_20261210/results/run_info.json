@@ -1,0 +1,69 @@
+{
+ "created_local": "2026-12-10T17:41:21+09:00",
+ "command": "python swbc_ekf_rss_verify.py <F6_RF_PACKAGE_20261210> results",
+ "input_package": "F6_RF_PACKAGE_20261210.zip",
+ "input_zip_sha256": "2f7456dc39dbcebc87603e82815227dac0a9f6b63487ee87311677439b433a91",
+ "input_files_sha256": {
+  "frequencies_hz.npy": "fe0bcfeb1426847ea090668845fe124482086d0510e38ebdb463609e2a1169f8",
+  "delay_s.npy": "6990da589f8ba11197de10dc100932187d67da901bf5a669980a33f4c3dd21f0",
+  "MANIFEST.json": "003891237a809e3119841de4c0296c0d163e90454c7d8958d7685d2dd8470df7",
+  "CENTERLINE_STATION_SWEEP/H_full.npy": "3b432ce1820cb456717349d7940fee97c7cf09e1bfeaf26210f05cc47f3f264c",
+  "CENTERLINE_STATION_SWEEP/RF_MEASUREMENTS.csv": "4b5e49d8d48f2b0108e8785481d23334b48f08dad36ce263327afabf37fa4f5a",
+  "A1/REPEAT/H_full.npy": "7bf3de5159acc355267a463e0c57a054365f8bf7d347b2f8256006e11811cec8",
+  "A1/REPEAT/RF_MEASUREMENTS.csv": "816712488ce14f6c7fa0478e0769eec88aee71b96781a3998e1caef1bd8ab5fa",
+  "A2/REPEAT/H_full.npy": "47590e44d4edb73167681a68c032e189c9bb4c1c0b49fce6b73eb5ef70aac7ba",
+  "A2/REPEAT/RF_MEASUREMENTS.csv": "7d5a2908016ecf6fe1b426bdfc53789501103429eda50b44310e0ccf121a9e66",
+  "B/H_full.npy": "97251cbd642f4677204642b191a33c55d68c4eb2a1b4b9e653c9943e9726c298",
+  "B/RF_MEASUREMENTS.csv": "7276962cbf85ea8c7a4fce20258b21e8d679ddb809fee49df13b1b174c0b1edb",
+  "C/H_full.npy": "66a8f8e4c0553e13f67c9511fb5d10fb185ac3cf07d93ef2cbdc0e6511bdc9ca",
+  "C/RF_MEASUREMENTS.csv": "30711a1994af706a240967851ac151aaa7796bb2fa6744829efc0fc74449c5ed",
+  "C2/H_full.npy": "b3aa9dd2ec21c626a68920c428bf8534ff3a9147c4d869c31bae643182986c2d",
+  "C2/RF_MEASUREMENTS.csv": "6263b7eef111bb72dd38120378e27193bb490b8f909eab2c0eae8ecaaf80a72d",
+  "D/H_full.npy": "ba6a4018051171f7a1a339348dbbb158c9a3b648cea2ef22defd53011d2b3813",
+  "D/RF_MEASUREMENTS.csv": "28a052de2d8e49ea946c2f9fa3a089fd00bfe8c8db341c203f0dac0f5345fff9"
+ },
+ "script_sha256": "ed7857d271b4bdf7dc5b613ddadccbfdacea1c70d5e5339855fcc4e4154a0aea",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "pandas": "3.0.5",
+ "seeds": "10-29",
+ "conditions": {
+  "B0": "gyro ARW 0.015 deg/sqrt(s)",
+  "L2_GYRO_ARW": "gyro ARW 0.060 deg/sqrt(s)"
+ },
+ "fixed_settings": {
+  "anchor_xyz_m": [
+   5.3564,
+   0.0,
+   1.8
+  ],
+  "fp_rule": "Hann, 4x zero-pad IFFT, 30% amplitude leading edge on |cA|^2+|cB|^2, TX0, s=(PB-PA)/(PA+PB)",
+  "zones_abs_dx_m": [
+   0.8,
+   2.0
+  ],
+  "packet_noise": {
+   "s": 0.12,
+   "range_m": 0.07
+  },
+  "gyro_bias_sd_dps": 0.01,
+  "wheel_scale_sd": 0.01,
+  "init_error": {
+   "xy_m": 0.1,
+   "heading_deg": 3
+  },
+  "nis_gate": 10.83,
+  "excluded_stations": [
+   "P025 (4 points)",
+   "P008 (superseded, duplicate of P008)"
+  ]
+ },
+ "outputs_sha256": {
+  "SWBC_EKF_DIAG_PERSEED.csv": "b27596200d42317605cbfac58d5eb9847a2c04c92e7b5020de246e2bcd097b94",
+  "SWBC_EKF_NIS_INFO.csv": "33970d5fcb06d8776cfe4eb2e8d0e7473bca42908d2c6e243dbedd892726cfc3",
+  "SWBC_EKF_PERSEED.csv": "9fd449f1fb694d9508a95665d5f78bb95bb9e9ada496a0118c93172379b8f5be",
+  "SWBC_EKF_SUMMARY.csv": "7b0ec2876d985202ea7ca485dd17f13315e98716c3debe5f8bd9b9dd448bf3d5",
+  "SWBC_STATION_MODEL.csv": "3228a8e083ff2a5d5871eaa6331b9bbe695af883a8a5d0b9f6eee6de4c4c19c1",
+  "SWBC_ZONE_TABLE.csv": "e8e681feeb43d856b76ebc730419906caa66d8ffa0480531a9fe47610dde9b58"
+ }
+}
