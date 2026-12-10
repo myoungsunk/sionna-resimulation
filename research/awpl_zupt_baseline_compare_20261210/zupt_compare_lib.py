@@ -7,6 +7,7 @@ Changes: vectorised RNG (process noise shared across arms -> paired), and stress
   rw        true gyro-bias random walk (deg/s/sqrt(s)); filter Q_bb matched.
   slip      wheel slip: with prob 0.05 per moving step the wheel over-reads distance by U(10,30) % (unmodelled).
   sf        gyro scale-factor error sd (fraction), per seed, unmodelled.
+  qbb_floor process-noise floor on b_g (deg/s/sqrt(s)); lets a +Z filter re-estimate the bias.
 """
 import numpy as np, pandas as pd
 from pathlib import Path
@@ -68,7 +69,7 @@ class Model:
         hx = np.interp(dx, D, self.dC0) + np.interp(dx, D, self.dA) * c2 + np.interp(dx, D, self.dB) * s2
         return np.interp(dx, D, self.C0K) + a * c2 + b * s2, np.where(inr, hx, 0.0), -2 * a * s2 + 2 * b * c2
 
-def run_route(M, R, use_r, use_s, zupt, arw_deg=0.015, psi0=3.0, psi0_fixed=True, rw=0.0, slip=False, sf=0.0, zupt_T=0.0, pseed=0):
+def run_route(M, R, use_r, use_s, zupt, arw_deg=0.015, psi0=3.0, psi0_fixed=True, rw=0.0, slip=False, sf=0.0, zupt_T=0.0, pseed=0, qbb_floor=0.0):
     R = R.sort_values("sequence_index").reset_index(drop=True)
     gp = np.random.default_rng([pseed, 1]); gm = np.random.default_rng([pseed, 2])   # process (shared across arms) / measurement
     xt, yt, pt, tt = R.x_m.values, R.y_m.values, np.deg2rad(R.yaw_deg.values), R.time_s.values
@@ -103,7 +104,7 @@ def run_route(M, R, use_r, use_s, zupt, arw_deg=0.015, psi0=3.0, psi0_fixed=True
             F = I4.copy(); F[:, 0, 2] = -dsm * s; F[:, 1, 2] = dsm * c; F[:, 2, 3] = -dtk
             Q = np.zeros((S, 4, 4)); qs = (0.01 * ds) ** 2 + 1e-6
             Q[:, 0, 0] = qs * c * c + 1e-6; Q[:, 1, 1] = qs * s * s + 1e-6; Q[:, 0, 1] = Q[:, 1, 0] = qs * c * s
-            Q[:, 2, 2] = ARW ** 2 * dtk; Q[:, 3, 3] = (K ** 2 + 1e-12) * dtk
+            Q[:, 2, 2] = ARW ** 2 * dtk; Q[:, 3, 3] = (K ** 2 + np.deg2rad(qbb_floor) ** 2 + 1e-12) * dtk
             P = F @ P @ F.transpose(0, 2, 1) + Q
             if zupt_T > 0 and int(tt[k] // zupt_T) > int(tt[k - 1] // zupt_T):
                 sb = ARW / np.sqrt(5.0); Hr = np.zeros((S, 4)); Hr[:, 3] = 1
