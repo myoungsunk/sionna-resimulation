@@ -272,3 +272,8 @@ ds_dpsi_M5_per_deg (|ds/dpsi| of the M5 model at the truth pose), and seed-media
 
 ### GT paths on the LiDAR map (`fig_paths_on_map.py`, `out/fig_paths_on_lidar_map.png`)
 B, C2 and the seven short-route drives: GT (scan-to-map ICP) paths on `REFERENCE_MAP_STATIC_20261203` in the drive (P01) frame, anchor marked. Path length in each title includes the leg from P01 before the RF window.
+
+### GT checks against the kit LiDAR fit and the raw /scan (`diag/gtcheck.py`, `diag/wallcheck.py`, `out/sr_check_gt_vs_kit.txt`, `out/sr_check_wall.csv`)
+- GT vs the kit's own LiDAR fit (`lidar_estimate`): dx median -0.3..-2.6 cm, dy within 3 cm, p95 2-5 cm except the R18 x jumps after x 4 m (S1 21 cm, kit side; B 23 cm); trajectory rotation 0.0-0.7 deg; yaw after delta within 0.34 deg except S2 (+1.6 deg, see below).
+- Raw /scan wall fits, no map (`sr_check_wall.csv`, B and C2 included): side walls y -1.0 / +0.97..0.99 m and end wall x 10.2 m in all nine runs; corridor axis in the map-ICP yaw frame +0.01..+0.13 deg; per-scan GT yaw minus wall yaw p95 0.46-0.73 deg; GT y minus wall y median -1.0..+0.7 cm (p95 dev 1.3-2.0 cm); GT x minus end-wall x median 0..-2.0 cm (p95 dev 2.2-5.2 cm).
+- The EKF truth heading is map-ICP yaw minus delta (laser mount yaw, kit reference, as for B/C2), about 2 deg from the corridor axis. S2's delta from its first metre is 0.20 deg against 1.7-2.4 deg elsewhere; `truth.py` now takes `TRUTH_DELTA=full` (whole-drive median, 1.79 deg for S2; default unchanged). S2 rerun with it (`out/ekf_sr_summary_S2_R18_deltafull.csv`): H0 3.15, H2s pose 3.49, H2 M5 kappa 5.13 deg vs 3.15 / 3.16 / 4.50.
