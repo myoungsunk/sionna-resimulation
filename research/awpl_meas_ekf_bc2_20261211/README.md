@@ -269,3 +269,6 @@ Reading: on the long drives where DR drifts (S1, B_SEAM) every s arm beats DR by
 Same settings as `exp_series.py` (ZUPT on, 20 seeds, init error 0 or 30 deg) and as `run_sr.py` (kappa_s = B/C2 mean, full drive). One row per EKF step (0.3 s txn grid).
 Columns: run, seg, init_err_deg, t_s, x_m, y_m, psi_true_deg (truth pose at that step, drive frame), dx_anchor_m (x - anchor x), range_zone (0: |dx| < 0.8 m, 1: < 2.0 m, 2: beyond; the zones of R_rr / R_ss),
 ds_dpsi_M5_per_deg (|ds/dpsi| of the M5 model at the truth pose), and seed-median |heading error| in deg for H0_deg, H2_M5_kappa_s_deg and H2s_pose_deg.
+
+### GT paths on the LiDAR map (`fig_paths_on_map.py`, `out/fig_paths_on_lidar_map.png`)
+B, C2 and the seven short-route drives: GT (scan-to-map ICP) paths on `REFERENCE_MAP_STATIC_20261203` in the drive (P01) frame, anchor marked. Path length in each title includes the leg from P01 before the RF window.
