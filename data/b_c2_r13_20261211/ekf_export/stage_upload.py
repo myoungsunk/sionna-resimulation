@@ -32,6 +32,10 @@ put(R+'/SHA256SUMS.txt', 'labpc/SHA256SUMS.txt'); put(F+'/evidence_s2_fw/anchor.
 tree(F+'/RECOVERY_B_R13_20261211', 'RECOVERY_B_R13_20261211'); tree(F+'/FLOOR_TILE_MAP_20261211', 'FLOOR_TILE_MAP_20261211')
 tree(F+'/EKF_EXPORT_B_C2_R13_20261211', 'ekf_export', skip=('README.md', 'stage_upload.py'))
 put(F+'/EKF_EXPORT_B_C2_R13_20261211/README.md', 'README.md'); put(F+'/EKF_EXPORT_B_C2_R13_20261211/stage_upload.py', 'ekf_export/stage_upload.py')
+ROOT = F+'/../..'
+tree(ROOT+'/REFERENCE_MAP_STATIC_20261203', 'maps/REFERENCE_MAP_STATIC_20261203')
+for f in ('f6_map_gap_2d.pgm', 'f6_map_gap_2d.yaml', 'f6_map_gap_2d.pbstream', 'f6_map_gap_2d_preview.png', 'f6_map_gap_2d_measure.txt', 'f6_corridor_2d.lua', 'MAP_REPORT_KO.md', 'OUTPUT_SHA256.txt'):
+    put(ROOT+'/MAP_RUN_P001_P028_20261203/map_build/'+f, 'maps/cartographer_20261203/'+f)
 put(ZIP, 'station_sweep/PAPER1_AWPL_STATION_ANALYSIS_20261207.zip')
 for f in ('rf_probes_r5.csv', 'rf_probes_r5_clock.csv', 'rf_txn_timing_r5.csv', 'yaw_points.csv', 'physical_stations.csv', 'attempts_r5.csv', 'README_KO.md', 'run_info.json', 'run_info_r5.json', 'run_info_r5_clock.json', 'SHA256SUMS'):
     if os.path.exists(DF+'/'+f): put(DF+'/'+f, 'station_sweep/DATA_FUSION_20261206/'+f)

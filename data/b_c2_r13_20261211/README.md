@@ -19,6 +19,7 @@ TurtleBot3 Waffle Pi가 복도에서 0.03 m/s로 달리며 300 ms마다 UWB(Mode
 - `RECOVERY_B_R13_20261211/` — B의 마무리 실패를 PC에서 복구한 것(위치표 포함)
 - `FLOOR_TILE_MAP_20261211/` — 바닥 타일 틈 지도, 경로 위 수신 세기, `rf_points_B.csv`, `rf_points_C2.csv`
 - `ekf_export/` — 이 문서의 확인 스크립트와 결과, **`rf_txn_B.csv`, `rf_txn_C2.csv`**
+- `maps/` — 이전에 만든 라이다 지도 두 가지(5절)
 - `station_sweep/` — 거리(range)가 들어 있는 station sweep 실측(FAFB12R5)
 
 ## 1. /imu (`ekf_export/check_imu_clock.txt`)
@@ -87,7 +88,7 @@ mono_ns = slope_ns_per_us * esp_us + intercept_mono_ns   # Tag(ESP32) 시계 →
 
 ### 기준 지도
 
-- **점유 격자 지도(pgm/yaml)나 Cartographer pbstream은 없다.** 이 주행은 SLAM 지도를 쓰지 않는다.
+- **이 주행은 점유 격자 지도나 pbstream을 기준으로 쓰지 않는다.** (비교용 지도는 아래 `maps/`.)
 - 기준은 **P01에서 정지해 찍은 스캔 한 묶음**이다: `B/collection/capture/scans/P001.npz`, `C2/.../scans/P001.npz`. 주행마다 출발 직후 새로 찍는다.
   - 원시 `ranges`(스캔 10장), `angle_min`, `angle_inc`, `range_min`, `range_max`가 들어 있다. 거르지 않은 값이다(먼 벽 10.2~10.4 m 포함).
   - 추정기는 이것을 차체 좌표로 옮기고(레이저 장착 보정 포함) 0.30 m < 거리 < 6 m만 남긴 뒤, 3 cm 칸 평균 점으로 만들고 각 점에 직선 방향(이웃 8점 PCA)을 붙여 쓴다(`rotation_track._points`, `_anchor`).
@@ -96,6 +97,22 @@ mono_ns = slope_ns_per_us * esp_us + intercept_mono_ns   # Tag(ESP32) 시계 →
 - 벽 위치(기준 점구름에서 맞춘 값): 왼쪽 벽 y ≈ +0.97 m, 오른쪽 벽 y ≈ −1.0 m, 복도 폭 1.978 m, P01 뒤 벽 x ≈ −2.05 m, 복도 길이 12.258 m(줄자 값, 키트 상수).
 - 그 밖의 `scans/*.npz`: `A01`~는 출발 정렬 때의 정지 스캔, B의 `P028.npz`는 27단계 뒤 정지 스캔이다. 같은 틀이다.
 - rosbag의 `/scan`으로 직접 다시 맞춰 볼 수 있다. `/tf_static`에 레이저 장착 자세가 있다.
+
+### 이전에 만든 라이다 지도 (`maps/`)
+
+주행이 기준으로 쓴 것은 아니지만, 경로를 실제 복도와 비교할 수 있는 지도가 두 가지 있다. 둘 다 2026-12-03에 만들었다.
+
+| 지도 | 파일 | 해상도·원점 | 만든 방법 |
+|---|---|---|---|
+| 정지 스캔 기준 지도 | `maps/REFERENCE_MAP_STATIC_20261203/reference_map_2cm.pgm` + `.yaml`, 점 목록 `reference_map_points.npz`, 설명 `REFERENCE_MAP_KO.md` | 2 cm, origin [-3.5, -3.0, 0] | 정지 스캔 51장을 한 장씩 따로 놓음(끝 벽 거리와 옆벽). 줄자 값과 길이·폭이 0~2 cm 안에서 맞음(한 항목만 4.5 cm) |
+| Cartographer 지도 | `maps/cartographer_20261203/f6_map_gap_2d.pgm` + `.yaml` + `.pbstream`, 설명 `MAP_REPORT_KO.md` | 2.5 cm, origin은 yaml | 지도 주행 rosbag 22개, 전역 최적화 |
+
+- **정지 스캔 기준 지도의 좌표**: x = 뒤쪽 끝 벽에서의 거리, y = 복도 가운데 선에서의 거리(+ 왼쪽).
+- **P01 좌표 → 이 지도 좌표**: `x_map = x + 2.0477`, `y_map = y + 0.0057` (계획 파일 `end_wall`의 `rear0_m`, `lateral0_m`). 회전은 넣지 않았다. 확인: P01 기준 점구름을 이렇게 옮기면 왼쪽 벽이 y 0.982, 지도의 벽이 0.980이다.
+- Cartographer 지도의 원점은 지도 주행의 출발 자세이고 P01 좌표로 옮기는 값은 구하지 않았다. yaml의 `image` 경로는 만든 PC의 경로라 고쳐 써야 한다.
+- **겹쳐 본 그림**: `ekf_export/map_overlay_B_C2.png`(스크립트 `map_overlay.py`). 회색 = 기준 지도, 빨강 = 라이다 맞춤(`fit`), 초록 = odom만으로 본 경로(`odom_seed`).
+  - 빨강이 앞뒤로 튀는 구간(지도 x 6.5~7.9 m)은 양쪽 벽이 밋밋하게 이어지는 곳이다. 벽의 꺾임과 들어간 자리는 지도 x 2.9~5 m에 몰려 있다.
+  - 초록(odom)은 방향이 서서히 틀어진다. C2에서는 지도 x 7.7 m에서 벽 위(y 1.0)에 놓이므로 odom 쪽이 틀린 것이다. 좌우와 방향은 라이다 쪽이 맞다.
 
 ### `lidar_estimate.jsonl` 필드
 
