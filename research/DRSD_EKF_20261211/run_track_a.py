@@ -73,6 +73,12 @@ def load_runtime(reflect):
     return legacy
 
 
+def source_range_offset():
+    # The forensic OFF convention is opposite to the observer's signed B_OLD.
+    from source_model import B_OLD
+    return B_OLD
+
+
 def expected_keys(config):
     geometry = [f'{r}_a{a}_m{m}' for r, a, m in product(config['routes'], config['anchors'], config['mounts_deg'])]
     return set(product(geometry, config['channels'], config['biases'], config['seeds']))
@@ -123,8 +129,9 @@ def source_audit(path, key, row, config):
                'R0': config['r0_source_sha']}
     for arm in arms:
         check = book['control_parity'][arm]
+        archive_or_recipe = check.get('original_trace_sha256') or check.get('verified_baseline_recipe_sha256')
         if (not sources[arm] or check['status'] != 'PASS' or check['source_sha'] != sources[arm] or
-                not check['original_trace_sha256'] or
+                not archive_or_recipe or
                 not 0 <= check['state_max_abs'] < 1e-7 or not 0 <= check['covariance_max_abs'] < 1e-8 or
                 check['mask_mismatches'] != 0 or (arm != 'DR' and not 0 <= check['nis_max_abs'] < 1e-7)):
             raise ValueError(f'unverified A0 control {arm}')
@@ -176,7 +183,7 @@ def legacy_check(D, refs, legacy, model):
 
 def fold_runs(entries, path, out, config, meta, legacy):
     model = legacy.C.base_model()
-    run = partial(run_variant, predict=legacy.C.predict_one, observer=model, offset=legacy.C.OFF,
+    run = partial(run_variant, predict=legacy.C.predict_one, observer=model, offset=source_range_offset(),
                   hand=legacy.HAND, joint_cutoff=legacy.GATE)
     rows, guards, timing, parity, decisions, invariance = [], [], [], [], [], []
     conditions = {}

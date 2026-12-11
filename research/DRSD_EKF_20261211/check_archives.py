@@ -10,7 +10,7 @@ import yaml
 
 from metrics import audit_alignment
 from replay import gate_invariance, range_observer
-from run_track_a import CONFIG, json_write, load_runtime, provenance, sha
+from run_track_a import CONFIG, json_write, load_runtime, provenance, sha, source_range_offset
 from update import UpdateConfig
 
 
@@ -70,7 +70,7 @@ def check_gates(legacy, model, case, bias):
         raise AssertionError(f'non-discriminating or failed A1 invariance test {checked}')
     # Match the fast sequential range row against the frozen physical observer over actual priors.
     xp = L['xp'][np.isfinite(L['nis'])]
-    observe = range_observer(D['spec'], legacy.C.OFF)
+    observe = range_observer(D['spec'], source_range_offset())
     errors = []
     for k in range(0, len(xp), 64):
         X = xp[k:k+64]
