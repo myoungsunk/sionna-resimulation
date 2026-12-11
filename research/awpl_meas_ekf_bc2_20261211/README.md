@@ -159,3 +159,72 @@ Heading RMSE (deg) / XY RMSE (cm), H2 M5 kappa_s (the best B arm in v2); table r
 - Two parameters in elevation replace the 26-station table with no loss on B full or C2, and B lap1 heading (2.33 deg) beats dead reckoning (2.81 deg) for the first time.
 - Best per segment with elev: B lap2 H2 M4 pose-indexed state 4.09 / 13.4; C2 H2 M4 kappa_s 3.33 / 16.5.
 - H1 (range only) on B still diverges (elev 30.8 deg full, 19.3 deg lap1). NEES of H2 stays above 10 on B, so the filter is still overconfident there.
+
+## v5 experiments (v4 geometry: h = 1.568 m, elevation range bias; ZUPT on for every arm)
+
+Shared code: `v5common.py` (run_ekf5 = run_ekf2 + settable initial heading + zero-rate update), `still.py` (standstill = odom position unchanged and no nonzero /cmd_vel within 0.5 s; B 13 s, C2 11 s).
+ZUPT: measured rate = gyro bias + white noise at standstill. The measured /imu gyro reads exactly 0 at standstill (driver), so with the measured gyro ZUPT pins the bias at 0. It changes H0 not at all, and H2s pose on B a lot (12.9 to 6.7 deg). Runs without ZUPT are kept as `*_noZUPT.csv`.
+
+### Exp 1: unknown initial heading (`exp_init.py`, `out/exp1_init_heading.csv`)
+Only the filter's initial heading changes: error +-10/30/90 deg, sign alternating over 20 seeds, initial sigma = that error. Median over seeds.
+
+| run, init error | H0 last 60 s | H2 M5 kappa last 60 s | H2s pose last 60 s | H2 M4 pose last 60 s |
+|---|---|---|---|---|
+| C2, 10 | 10.4 | 1.9 (20/20 under 10 deg after 50 s) | 1.8 | 2.8 |
+| C2, 30 | 30.3 | 1.7 (20/20 after 67 s) | 1.3 (20/20 after 69 s) | 2.1 (20/20 after 45 s) |
+| C2, 90 | 90.3 | 76.4 (10/20 converge, 10 lock 180 deg off) | 74.2 (10/20) | 31.6 (10/20) |
+| B lap1, 30 | 30.3 | 5.4 (18/20 after 39 s) | 3.7 (20/20 after 307 s) | 12.0 (9/20) |
+| B full, 30 | 30.3 | 9.2 (10/20) | 13.9 (1/20) | 4.6 (20/20 after 582 s) |
+
+- H0 keeps the initial error (no observation of absolute heading).
+- 90 deg is the worst case for s, which sees 2*psi: half the seeds converge, the other half stay near 90 or lock 180 deg off.
+- H1 (range only) does not hold heading on B (26-30 deg even at 0 init error).
+
+### Exp 2: heading error vs time (`exp_time.py`, `out/exp2_error_vs_time.csv`, `out/exp2_error_vs_time.png`)
+Median |heading error| over 20 seeds, init heading known. H0 drift = linear fit after 60 s. H2 bound = p95 of its median |e|. Crossover = H0 passes that bound for good.
+
+| run (length) | H0 drift | arm | H2 bound p95 | crossover observed (fit) |
+|---|---|---|---|---|
+| C2 (426 s) | 1.43 deg/min, 11.8 deg at end | H2s pose | 4.3 | 107 s (89 s) |
+| | | H2 M5 kappa | 5.8 | 147 s (152 s) |
+| | | H2 M4 pose | 5.7 | 146 s (151 s) |
+| B full (835 s) | 0.77 deg/min, 10.5 deg at end | H2 M5 kappa | 6.9 | 602 s (565 s) |
+| | | H2s pose | 13.0 | not in data (fit 1044 s) |
+| | | H2 M4 pose | 16.1 | not in data (fit 1283 s) |
+
+B is the longest drive here (about 14 min). The 20-30 min drive needs a new recording.
+
+### Exp 3: no gyro, wheel yaw only - not possible with this data (`diag/odom_source.py`, `out/odom_source_check.txt`)
+The bag has no wheel-encoder topic (/scan, /odom, /cmd_vel, /tf_static, /imu only).
+- /odom yaw = /imu orientation yaw + constant (std 0.0002 deg).
+- /odom angular z = about 0.49 gyro(k) + 0.45 gyro(k-1) (corr 0.96, rest 0.5 dps): a gyro-derived rate, not a wheel one.
+- /odom linear v is encoder-quantised (146-188 distinct v*dt values), so the wheels feed only translation.
+A no-gyro run needs a recording with left/right wheel speeds or ticks (e.g. /joint_states).
+
+### Exp 4: IMU grade sweep - SEMI-SYNTHETIC (`exp_imu.py`, `out/exp4_imu_grade_semisynthetic_*.csv`)
+The measured result (first row of each block) comes first. Then datasheet noise is ADDED to the measured gyro, identically for all arms:
+white rate noise at the rate noise density, plus one constant bias per realisation (4 realisations, sign alternating).
+Filter ARW = hypot(0.08, density), bias sigma0 = hypot(0.03, bias). 'cal' = bias left after a start-up zero-rate calibration = datasheet bias change over temperature x 5 K (ADIS16470: in-run bias stability). 'uncal' = datasheet initial zero-rate offset tolerance.
+
+| IMU (density dps/rtHz, cal / uncal bias dps) | source |
+|---|---|
+| ADIS16470 (0.008, 8 deg/h / -) | analog.com product page (in-run bias stability 8 deg/h, rate noise density 0.008) |
+| BMI088 (0.014, 0.075 / 1) | BMI088 datasheet: TCO +-0.015 dps/K, offset +-1 dps |
+| ICM-20948 (0.015, 0.25 / 5) | DS-000189 v1.3: ZRO TC +-0.05 dps/C, initial ZRO +-5 dps |
+| MPU-6050 (0.005, 0.8 / 20) | MPU-6000/6050 PS: ZRO over -40..85 C +-20 dps (taken as 0.16 dps/K), initial ZRO +-20 dps |
+
+Median heading RMSE (deg) over 4 realisations, ZUPT on:
+
+| IMU | B full H0 / H2 M5 kappa / H2s pose | C2 H0 / H2 M5 kappa / H2s pose |
+|---|---|---|
+| measured | 5.9 / 3.8 / 6.7 | 7.7 / 3.5 / 3.0 |
+| ADIS16470 cal | 6.0 / 3.8 / 6.6 | 7.7 / 3.5 / 3.0 |
+| BMI088 cal | 8.8 / 5.0 / 12.2 | 7.8 / 3.5 / 3.0 |
+| ICM-20948 cal | 15.8 / 5.2 / 8.1 | 7.8 / 4.3 / 3.6 |
+| MPU-6050 cal | 44.8 / 5.3 / 7.9 | 12.7 / 7.2 / 6.0 |
+| BMI088 uncal | 54.6 / 5.4 / 7.8 | 14.7 / 8.1 / 6.5 |
+| ICM-20948 uncal | 53.0 / 6.6 / 7.8 | 43.2 / 11.6 / 9.9 |
+| MPU-6050 uncal | 50.7 / 13.7 / 8.4 | 38.3 / 12.5 / 11.8 |
+
+ZUPT here uses only 11-13 s of standstill, all the drive has. Without ZUPT H0 reaches 60-115 deg for the consumer grades (raw file, zupt = False).
+The added bias is constant; real bias also walks with temperature, so these are not lab-grade predictions.
