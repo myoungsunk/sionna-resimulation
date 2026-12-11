@@ -2,9 +2,10 @@
 
 import argparse
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 from datetime import datetime, timezone
+from importlib.util import cache_from_source
 from itertools import product
 import json
 import os
@@ -216,9 +217,10 @@ def install_audit(job, sources):
     dev_packets = {resolve_file(bundle, e[k]['path']) for e in job['entries'] for k in ('data', 'a0')}
     track0 = {Path(i['path']).resolve() for i in job['inputs'].values()}
     physical = {path for _, path in sources}
+    source_caches = {Path(cache_from_source(str(p))).resolve() for p in physical if p.suffix == '.py'}
     physical.update(reflect / 'banks' / f'LP_{s}45_bank.npz' for s in ('plus', 'minus'))
     soft = Path(sys.base_prefix).resolve()
-    hits, forbidden = Counter(), []
+    hits, forbidden, cache_probes = Counter(), [], Counter()
 
     def check(event, args):
         if event not in ('open', 'os.mkdir'):
@@ -237,11 +239,14 @@ def install_audit(job, sources):
                 return
             if p == LOCK or (p.suffix == '.py' and p.parent in (HERE, LEGACY)):
                 return
+            if p in source_caches:
+                cache_probes[str(p)] += 1
+                raise PermissionError(f'use the verified source instead of cached bytecode: {p}')
         forbidden.append(str(p))
         raise PermissionError(f'fold {job["holdout"]} refused {event}: {p}')
 
     sys.addaudithook(check)
-    return hits, forbidden
+    return hits, forbidden, cache_probes
 
 
 def candidate_metrics(data, trace, ref):
@@ -254,7 +259,7 @@ def candidate_metrics(data, trace, ref):
 def fit_fold(job):
     reflect, bundle = Path(job['reflect']), Path(job['bundle'])
     sources = source_files(reflect)
-    hits, forbidden = install_audit(job, sources)
+    hits, forbidden, cache_probes = install_audit(job, sources)
     predict, model, offset = runtime(reflect, sources)
     cfg, params = job['cfg'], job['stage1']
     start = cfg['windows_s'][0]
@@ -315,6 +320,7 @@ def fit_fold(job):
                 coverage_fallback=bool(winner and not covered), candidates=candidates,
                 audit=dict(status='PASS' if not forbidden else 'FAIL', process_id=os.getpid(),
                            opened_development_assets=dict(sorted(hits.items())), denied_attempts=forbidden,
+                           denied_existing_source_bytecode=dict(sorted(cache_probes.items())),
                            development_track0_sha256=job['inputs'], holdout_file_opens=0, donor_file_opens=0))
 
 
@@ -406,7 +412,7 @@ def main():
                 config_yaml_sha256=sha(CONFIG), seeds=cfg['seeds'], paired_input_manifest_sha256=cfg['paired_input_sha256'])
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    for name in ('audits', 'calibration', 'results'):
+    for name in ('audits', 'calibration', 'results', 'fold_receipts'):
         (out / name).mkdir()
     started = datetime.now(timezone.utc)
     status, exit_code = 'FAILED', 1
@@ -429,8 +435,15 @@ def main():
         csv_write(out / 'results/a0_control_replay.csv', controls, meta)
         print(f'A0 PASS: {len(controls)} arm-windows; alignment and gate invariance PASS', flush=True)
         jobs = list(fold_protocols(cfg, track0, args.track0_csv.resolve(), ordered, manifest.parent, args.reflect.resolve()))
+        folds = {}
         with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-            folds = {result['holdout']: result for result in pool.map(worker, jobs)}
+            for future in as_completed(pool.submit(worker, job) for job in jobs):
+                record = future.result()
+                route = record['holdout']
+                json_write(out / 'fold_receipts' / f'holdout_{route}.json', record, meta)
+                print(f'{route} development ready, {record["status"]}, audit {record["audit"]["status"]}', flush=True)
+                folds[route] = record
+        folds = dict(sorted(folds.items()))
         audits = {name: f.pop('audit') for name, f in folds.items()}
         leakage = all(a['status'] == 'PASS' and not a['denied_attempts'] for a in audits.values())
         json_write(out / 'audits/loro_leakage_audit.json', dict(status='PASS' if leakage else 'FAIL', folds=audits), meta)
