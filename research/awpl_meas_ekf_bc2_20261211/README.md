@@ -75,3 +75,34 @@ Start pose aligned to truth. A = /odom pose (wheel distance + IMU yaw), B = whee
 | C2 full (426 s) | 14.3 m | 26.0 / 56.7 cm | 25.8 / 57.6 cm | 7.0 / 9.5 cm | +11.2 deg |
 
 With an exact heading the remaining error is wheel distance only, about 0.2-0.7% of the path.
+
+## EKF v2 (ekf_v2.py, run_v2.py, out/ekf_v2_summary.csv)
+Changes asked for on 2026-12-11, and what the data said for each:
+- **Range:** HZ fixed at the measured 1.568 m, rbias(dx) = station median minus geometry (0.88 to 1.16 m), plus a range-bias state (sigma0 0.1 m). The bias state settles at -0.10 to -0.14 m.
+  - Consecutive txns alternate pair legs. Leg B range is noisier and slowly varying: residual std 0.22 m (B) / 0.15 m (C2), same-leg lag-1 autocorr 0.81 / 0.60. Leg A: 0.13 / 0.07 m. v2 uses leg A only (`out/range_leg.txt`).
+  - Range-only (H1) on B full / lap1 still diverges. The same residuals shuffled in time give 4.6 deg (`out/range_synth.txt`), so the cause is a range error tied to pose, not its size.
+- **kappa_s:** set separately from range.
+  - Variant A: kappa_s = (1+rho)/(1-rho) from the lag-1 autocorr, 8.3 (B) and 6.3 (C2). These are in-sample values.
+  - Variant B: a pose-indexed s-error state instead. It is Gauss-Markov in travelled distance (L_d 0.2 m) and heading change (L_psi 10 deg), with 70% of the s variance in the state and 30% white (`out/resid_corr_len.txt`).
+- **R_ss(dx,|dy|):** zone LOSO variance times a |dy| factor of 1 / 1.68 / 1.27 for |dy| < 0.15 / 0.15-0.35 / >= 0.35 m. The factor is pooled from both drives (in-sample) and is applied to the variance only, with no mean correction.
+- **Q:** no stationary Allan variance is possible. Each bag has under 3 s standing still, and /imu wz is exactly 0 while standing still and 43% of the time while driving, i.e. a deadband.
+  - Instead, the gyro-minus-mapICP heading Allan deviation while driving was fitted as angle white noise + ARW + RRW (`out/gyro_allan.txt`).
+  - Fit: angle white noise 0.06-0.07 deg, ARW 0.065 (B) / 0.092 (C2) deg/sqrt(s), RRW <= 0.0003 deg/s/sqrt(s). Run-constant bias +0.017 / -0.028 deg/s.
+  - v2 uses ARW 0.08, gyro bias sigma0 0.03 deg/s, RRW 0.0003.
+- **Truth yaw reference (`out/yaw_ref.txt`):**
+  - Map-ICP yaw per-scan noise is 0.04 deg. The map axes match the far end wall and both side walls within 0.12 deg.
+  - The truth uses mapICP yaw minus delta (2.24 / 2.54 deg, kit yaw reference). Over B, (mapICP - kit) moves from 2.25 to 1.0 deg.
+  - A constant psi offset fitted from s at truth poses: C2 gives +0.6 deg (90% -1.0..+2.5) against the current truth and -2.1 (-3.5..0) against raw mapICP. So the sweep psi follows the kit reference, about 2 deg off the walls.
+  - B cannot resolve it (90% interval about +-4 deg along the corridor). A residual ψ0 bias of about +-1.5 deg is not pinned down.
+
+Heading RMSE deg / XY RMSE cm (median of 20 seeds); v1 numbers are from out/ekf_summary.csv:
+
+| run | H0 | v1 best H2 | v2 H2 M5 A | v2 H2 M5 B | v2 H2s M4 B (NEES) |
+|---|---|---|---|---|---|
+| B full | 5.86 / 28.4 | 4.83 / 22.6 (M5) | 3.84 / 15.8 | 8.22 / 22.7 | 12.9 / 46.9 (24) |
+| B lap1 | 2.81 / 21.9 | 6.64 / 11.9 (M5) | 3.44 / 14.7 | 4.32 / 17.2 | 13.4 / 42.9 (19) |
+| B lap2 | 2.51 / 20.1 | 3.23 / 21.1 (M4 k5) | 5.58 / 26.4 | 4.88 / 22.6 | 6.8 / 25.5 (4.9) |
+| C2 full | 7.73 / 33.0 | 3.55 / 17.2 (M4 k5) | 3.35 / 15.6 | 3.32 / 14.4 | 2.99 / 16.3 (3.6) |
+
+- Leg-A range is the largest single gain on B.
+- The pose-indexed s state makes C2 consistent (NEES 3.6). On B it is worse along the corridor: heading barely changes there, so the s-error state and psi trade against each other.
