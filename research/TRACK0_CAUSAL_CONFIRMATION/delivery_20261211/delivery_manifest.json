@@ -1,0 +1,135 @@
+{
+  "source_commit": "5cde52f219ddc6c55c8ae0980cd9dde881839d5a",
+  "package_content": "The six published outputs and three required validation gates.",
+  "csv_schema": {
+    "t0_1_bg_isolation.csv": {
+      "rows": 9,
+      "required_columns": [
+        "case",
+        "bias",
+        "seed",
+        "mode",
+        "H_rmse_deg",
+        "XY_rmse_cm",
+        "final_bg_dps",
+        "final_bg_std_dps",
+        "bg_zscore",
+        "cov95_all",
+        "cov95_last245",
+        "eta_bg",
+        "eta_s_to_bg"
+      ],
+      "additional_columns": []
+    },
+    "t0_2_flip_perturbation.csv": {
+      "rows": 500,
+      "required_columns": [
+        "case",
+        "bias",
+        "frame_idx",
+        "t_sec",
+        "e_before_deg",
+        "a_step_deg",
+        "delta_e2_deg2",
+        "delta_abs_e_deg",
+        "nis_nom",
+        "nis_mbvar",
+        "std_pol_err",
+        "prefix_H_rmse_deg"
+      ],
+      "additional_columns": []
+    },
+    "t0_3_hgb_loop_decomp.csv": {
+      "rows": 56,
+      "required_columns": [
+        "case",
+        "bias",
+        "mode",
+        "step_loss_rate",
+        "mean_delta_e2",
+        "H_rmse_deg",
+        "XY_rmse_cm",
+        "gate_mismatch_cnt",
+        "final_bg_dps"
+      ],
+      "additional_columns": []
+    },
+    "t0_4_jacobian_singularity.csv": {
+      "rows": 6201,
+      "required_columns": [
+        "case",
+        "mount_deg",
+        "frame_idx",
+        "t_sec",
+        "abs_delta_s",
+        "abs_J_theta",
+        "proj_err_deg",
+        "kalman_err_deg",
+        "actual_H_err_deg",
+        "J_decile"
+      ],
+      "additional_columns": []
+    },
+    "t0_5_s3_boundary_fix.csv": {
+      "rows": 120,
+      "required_columns": [
+        "route",
+        "bias",
+        "seed",
+        "recovered_28_flag",
+        "H_ratio_A",
+        "XY_ratio_A",
+        "H_better_cnt",
+        "H_worse_cnt",
+        "acc_escape_on",
+        "acc_escape_off"
+      ],
+      "additional_columns": [
+        "registered_history_cases",
+        "acc_eligible_cnt"
+      ]
+    }
+  },
+  "loro_folds": [
+    "holdout_R2",
+    "holdout_R4",
+    "holdout_R5"
+  ],
+  "unresolved_fields_kept_null": {
+    "holdout_R2": [
+      "J_min",
+      "alpha_corr",
+      "delta_s",
+      "use_mean_sub"
+    ],
+    "holdout_R4": [
+      "J_min",
+      "alpha_corr",
+      "delta_s",
+      "use_mean_sub"
+    ],
+    "holdout_R5": [
+      "J_min",
+      "alpha_corr",
+      "delta_s",
+      "use_mean_sub"
+    ]
+  },
+  "use_mean_sub_schema_exception": "The undecided bool was preserved as null for each fold.",
+  "validation_gates": {
+    "repro_audit.json": "PASS",
+    "time_alignment_audit.json": "PASS",
+    "loro_leakage_audit.json": "PASS"
+  },
+  "sha256": {
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/t0_1_bg_isolation.csv": "9939a14ff9d3609f8ed3b9a07390efbf02354ffc14089fbec69671f53c062960",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/t0_2_flip_perturbation.csv": "9f7e568aac40f7f47e6c6fdd8cc8a2607fa2c079d93c6b3a08787155048d8d3a",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/t0_3_hgb_loop_decomp.csv": "f3f2b8ae6e32db84657b15470ec3636242c5632cece2d0dea0d3f0eb6f813c5a",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/t0_4_jacobian_singularity.csv": "470c4a77200263f2e0c647fd29845faf93a042a5b4f98cd60dcd528f60c8345e",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/t0_5_s3_boundary_fix.csv": "95aab73d7a2968f18200ed4e42f55d5399a8244a95243704c655752aeb162bcb",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/track0_to_tracka_params.json": "36c6cb236abf6cb5f38647c78c3e167ae1cd7a2fa29798797341a40b1b006b33",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/repro_audit.json": "86322b9563629ef66a833e75acd3e4e8c4247306d04e2edb4f893e686bd0db54",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/time_alignment_audit.json": "91208ee820195411306828bc86d08662c94f426651b6f618ad261524ceda67a4",
+    "research/TRACK0_CAUSAL_CONFIRMATION/results/loro_leakage_audit.json": "8d1ee7f181e1a03731e11e7d4f7b792022dcdb958b8f9c3f0c49b0f398e38ac0"
+  }
+}
