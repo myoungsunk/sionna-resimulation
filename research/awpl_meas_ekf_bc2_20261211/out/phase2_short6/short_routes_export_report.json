@@ -1,0 +1,2133 @@
+{
+  "schema": "short_routes_export/v2",
+  "created_utc": "2026-12-11T11:38:34.898739+00:00",
+  "exporter_sha256": "c090c97cd77e55d2ff8d5a9a805bd5ac3bcfb2eee93b375ddb20b43237cdde28",
+  "source_commits": {
+    "short_routes": "93106b2f8a668c1ad2c23610fb78ccee008d9b8f",
+    "bc2": "b2438d92d12e396defb014817c4ec099623e49ab",
+    "measured_analysis": "046f949b6ab5a874afef00f70b464bb6c9e2a5b2"
+  },
+  "coordinate_frame": "Fixed corridor axes; use the fitted P01 translation if >0.05 m from default",
+  "time": "Pi monotonic seconds from native ROS header and Tag clock maps",
+  "reference_yaw": "yaw = unwrap(map ICP yaw) - delta_yaw_run; legacy median ICP minus lidar-fit yaw at x_fit < 1 m",
+  "evaluation_window": "timed Tag ok rows supported by controls and successful Map-ICP strictly before finished_mono",
+  "requested_runs": [
+    "S1_R18",
+    "S2_R18",
+    "A1_R19B",
+    "A2_R19B",
+    "A2_R20",
+    "C2S_R20"
+  ],
+  "runs": {
+    "S1_R18": {
+      "session": 2049463118,
+      "steps_completed": 15,
+      "steps_planned": 15,
+      "route_complete": true,
+      "completion_status": "COMPLETE",
+      "status": "READY",
+      "input_sha256": {
+        "S1_R18\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "e4c90e8e4e369957b1d3eb9f4d37620b82b20a6acc31af36a41eecf2e203ff76",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2049463118\\point_0001\\attempt_01\\tag_raw.rfb5": "4a23b4740d65735b959ff58b3cdb64aacbc0cbe99f1edd37b77ed27f7ddcd409",
+        "S1_R18\\labpc\\serial_20261211T020804Z.bin": "9ef3565624563b6190839bef27a0d422ef0d74017aeaf1537dd5c08afc979dc8",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "36ff3ed3b4475cabfbc9227193bc717e410345ac3ae8c485a1398508033a5a28",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "4507a919718bd86e23211f946f5d5c23ea769a34d56b9fd50243e53f6b0c0fab",
+        "S1_R18\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "829efc5f568c2a66a4299112118861cdb43c5657fafba107134bb36b2fecd2a2",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "246e63891d3e116c9945a5f20dd41314a6b3660c90da558e9bbc92a8b8057044",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "9430ae5894072539bb8ebdd9193b05740cf723ed42bc14a632b09df47dc18d65",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "e654886861d3ebc9ef4cae168df85e2f776dda33b7b741a7cc622dae9b1529e5",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\route_completion.json": "38f27cd66105bf525fbb7524fffd4b72c3af949f6db1a9dbdd475374b4201a07",
+        "S1_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2049463118\\point_0001\\attempt_01\\logical_pairs.json": "b1eb83cdba6e861262e6dc994ec6ed4b31aee488256f0132780c5c599a675d43"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "cc34ceb5c73a4d96bd6945a81bbe8e02",
+        "plan_sha256": "2c8fbf775d187967c0cc2b0f7897c529029072f3ae0015796b9f84164387c942",
+        "station_index": 15,
+        "final_sequence": 36,
+        "finished_mono": 6565.078973137,
+        "history_sha256": "5c3420f1b378db7ee0251b38bf406e3f215231f5ef9eba0f703595cc3a9a38f5",
+        "seal_sha256": "72a7b48f6ae756f51105d07f8264f1438a23342323f043611d1888497cae5e55"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780794,
+        "slope_ns_per_us": 999.9652644197026,
+        "intercept_mono_ns": 1996701669282.8306,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.998046875,
+        "clock_gate_pass": true,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": true,
+          "uncertainty_max_le_5ms": true,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 1768752,
+        "residual_abs_max_ms": 1.7687519999999999,
+        "uncertainty_ns_max": 1768752
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 193,
+            "rms_m": 0.00672598022216118,
+            "Hxx": 31.06621875798639,
+            "inlier_fraction": 0.9554455445544554,
+            "hessian_min_eigenvalue": 30.976861827136066,
+            "map_pose_m_rad": [
+              2.0313685070011025,
+              0.005077389975772645,
+              0.014137610907941757
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 191,
+            "rms_m": 0.00519876277646866,
+            "Hxx": 31.249872530222078,
+            "inlier_fraction": 0.955,
+            "hessian_min_eigenvalue": 31.00586087734952,
+            "map_pose_m_rad": [
+              2.0396833489246804,
+              0.001309087443857034,
+              0.012534263779853696
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 192,
+            "rms_m": 0.0055637065721014685,
+            "Hxx": 31.7154974540924,
+            "inlier_fraction": 0.9746192893401016,
+            "hessian_min_eigenvalue": 31.652004800656076,
+            "map_pose_m_rad": [
+              2.034614023650042,
+              0.0030308612933695523,
+              0.01533335658280121
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 199,
+            "rms_m": 0.00466494178144623,
+            "Hxx": 32.35383263781905,
+            "inlier_fraction": 0.9754901960784313,
+            "hessian_min_eigenvalue": 32.2785807418433,
+            "map_pose_m_rad": [
+              2.0399098529538895,
+              0.002719501719520832,
+              0.017837706366868874
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 196,
+            "rms_m": 0.005577491839049299,
+            "Hxx": 33.41925529494606,
+            "inlier_fraction": 0.9702970297029703,
+            "hessian_min_eigenvalue": 33.37500842390704,
+            "map_pose_m_rad": [
+              2.0361996495301,
+              0.0012696579614508371,
+              0.016802940722484692
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 192,
+            "rms_m": 0.006297230278198972,
+            "Hxx": 34.38236175634866,
+            "inlier_fraction": 0.9795918367346939,
+            "hessian_min_eigenvalue": 34.32123358668094,
+            "map_pose_m_rad": [
+              2.0319553657093103,
+              0.002507707987249212,
+              0.017862408006110175
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 188,
+            "rms_m": 0.005792360258773558,
+            "Hxx": 32.08957738048639,
+            "inlier_fraction": 0.9591836734693877,
+            "hessian_min_eigenvalue": 31.927753357884797,
+            "map_pose_m_rad": [
+              2.03186227209751,
+              0.0005252505645660811,
+              0.016483101725478674
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 191,
+            "rms_m": 0.006152576099360142,
+            "Hxx": 32.51169254478368,
+            "inlier_fraction": 0.955,
+            "hessian_min_eigenvalue": 32.39209183497735,
+            "map_pose_m_rad": [
+              2.035423413621609,
+              0.0030570036738788247,
+              0.012093674365070433
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 193,
+            "rms_m": 0.005588342534068151,
+            "Hxx": 31.931918514703483,
+            "inlier_fraction": 0.965,
+            "hessian_min_eigenvalue": 31.823740344031915,
+            "map_pose_m_rad": [
+              2.030418085472011,
+              0.004305241882531126,
+              0.01667235424863178
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 190,
+            "rms_m": 0.005877810708986675,
+            "Hxx": 30.287962338047592,
+            "inlier_fraction": 0.9547738693467337,
+            "hessian_min_eigenvalue": 30.203057587970722,
+            "map_pose_m_rad": [
+              2.03263052885127,
+              0.0032358591500035146,
+              0.01545805307050908
+            ]
+          }
+        ],
+        "REAR0_run": 2.033622276250656,
+        "LAT0_run": 0.0028751815064451923,
+        "run_p01_to_map_yaw_rad": 0.015970577397993877,
+        "run_p01_to_r13_translation_m": [
+          -0.014071386946373554,
+          -0.0028391456605294275
+        ],
+        "translation_difference_norm_m": 0.014354953106028426,
+        "run_p01_to_r13_rotation_rad": 0.015970577397993877,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.03548769972171845,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 1522,
+        "n_usable_timed_tag": 1517,
+        "n_valid_s": 1517,
+        "valid_s_fraction": 0.9967148488830486,
+        "n_valid_leg_a": 759,
+        "valid_leg_a_fraction": 0.49868593955321944,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 1522,
+        "tag_result_rows": 1522,
+        "anchor_result_rows": 1522,
+        "paired_port_rows": 1518,
+        "exports": 1522,
+        "time_only": 0,
+        "anchor_only": 0,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RESP_RX_ERROR_CAPTURED": 3
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 10810,
+        "unmatched_imu": 0,
+        "unmatched_odom": 0,
+        "median_control_dt_s": 0.04914067499976227,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 0,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 224,
+        "start_mono_s": 6023.520275532,
+        "end_mono_s": 6563.970327795
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.033622276250656,
+        "LAT0_run": 0.0028751815064451923,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.03548769972171845,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 5125,
+        "reference_successes": 5125,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 867,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 5.757156722183517,
+            "p05": 13.737804578320393,
+            "median": 21.464931683871285,
+            "p95": 34.672997391344396,
+            "max": 37.45873593119224
+          },
+          "Hyy": {
+            "min": 135.12450156864276,
+            "p05": 142.38651279728307,
+            "median": 149.99915354107625,
+            "p95": 168.41739367152763,
+            "max": 175.58791767861544
+          },
+          "n_inliers": {
+            "min": 174.0,
+            "p05": 182.0,
+            "median": 193.0,
+            "p95": 205.0,
+            "max": 212.0
+          },
+          "inlier_fraction": {
+            "min": 0.8634146341463415,
+            "p05": 0.8926829268292683,
+            "median": 0.9420289855072463,
+            "p95": 0.9757281553398058,
+            "max": 0.9900990099009901
+          },
+          "rms_m": {
+            "min": 0.0025697821254919853,
+            "p05": 0.0030546602264207353,
+            "median": 0.003890680830212818,
+            "p95": 0.005312737774398091,
+            "max": 0.00739810817190773
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.1000395747996663,
+            "median": 0.10077780800020264,
+            "p95": 0.10610318760009249,
+            "max": 0.11000107599920739
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 4502,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 10810,
+        "/odom": 10810,
+        "/scan": 5329,
+        "/cmd_vel": 3600
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 6080.710842601,
+        "end": 6537.063250351
+      },
+      "evaluation": {
+        "dur_s": 456.35240774999966,
+        "n_txn": 1517,
+        "n_valid_s": 1517,
+        "n_valid_leg_a": 759,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 6080.748659612,
+        "last_valid_txn_mono_s": 6537.040804489,
+        "stop_cutoff_mono_s": 6565.078973137
+      },
+      "file_sha256": {
+        "rf_txn_S1_R18.csv": "e4234b6671dc1c7114f1ba0968a8b366c18e90a9a75630c7c8a019fef85f4d47",
+        "controls.csv": "4b6f874358c140c34a91c191869e1db0e42505296b11ea3bbb1759b041ea4565",
+        "truth.csv": "c1734d2ff17b8c3a8385cef764fc6fdc8807385e0724f29e02e13388373277cc",
+        "scans_S1_R18.pkl": "89638bad124381409de5f57792a03f99a1f8255d93a18f6ca262e1b5a1046a69",
+        "mapicp_S1_R18.pkl": "cb77e00661f607fe8f0c88fb3bc73adba6268b82dcfeb442e4192380aedea18c"
+      }
+    },
+    "S2_R18": {
+      "session": 3998340397,
+      "steps_completed": 7,
+      "steps_planned": 55,
+      "route_complete": false,
+      "completion_status": "CONTROLLED_STOP",
+      "status": "READY_CLOCK_WARNING",
+      "input_sha256": {
+        "S2_R18\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "922da519d84ce07cf98dacf7b4af1c66bb4e4af81cfe9b034e4f54a8c6ee7e83",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_3998340397\\point_0001\\attempt_01\\tag_raw.rfb5": "4ab2ab06b083655d322bbfc4e30b5be9333f6d95a0414a57755af37328bd8df6",
+        "S2_R18\\labpc\\serial_20261211T022913Z.bin": "7d78fe7989abe2beb4d611dfc00af218567970f7395fbf130365ad54b64da621",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "633f3c7585612649e7928d123c740043532345e1345dfd97c2a0bd5f8339fd55",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "77f111f1e4556c19ffa15cd454dcbde72388f7041aa20a879f01d0d9f824c024",
+        "S2_R18\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "9aec8138d6d28404b8db03efa0037a690ba51e7643909582e207ed2be333c5f4",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "28b390e2cd80ee814ca16577b045c7f958b0714afc93730fd439ebbf89bd2f34",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "6afcefce7d9a72960507d3cf1de1e367725bc689c8876dffe336df9996eec877",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "833c3d0dcfc93d3223928e2ac7ee05a102205560a030ad8c72fac8ad8f6e3e5f",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\route_completion.json": "20dbb08ea67563d0afa8abda8f16109ae3f49fee88cf37c02b06b4fb6d4d1840",
+        "S2_R18\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_3998340397\\point_0001\\attempt_01\\logical_pairs.json": "10a9098d8ac5c40be7bf610c4c912a12c7dbb555cf974b29ae9d6160cab06f36"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "06d8b75e4cf34b40bb5bf26c8730b2a0",
+        "plan_sha256": "e1e0a3feee2f640ac5cf740d719ecbfa044db1a041c0aba198bea3729dbd9c52",
+        "station_index": 7,
+        "final_sequence": 20,
+        "finished_mono": 7513.045871,
+        "history_sha256": "47ae488bcddfc84333fd1c9ba2694a2d98f44796631947aa61e3d09a884f33cf",
+        "seal_sha256": "d17e5dfa485aa82d8ee6cc87b12f2afaf05f85c00b51a259c8b092eba7b4ab8e"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780928,
+        "slope_ns_per_us": 999.9836773047159,
+        "intercept_mono_ns": 7107675777904.788,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.998046875,
+        "clock_gate_pass": false,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": false,
+          "uncertainty_max_le_5ms": false,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 20819135,
+        "residual_abs_max_ms": 20.819135,
+        "uncertainty_ns_max": 20819135
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 199,
+            "rms_m": 0.004358822204117552,
+            "Hxx": 34.21706641374118,
+            "inlier_fraction": 0.9567307692307693,
+            "hessian_min_eigenvalue": 34.07076300195307,
+            "map_pose_m_rad": [
+              2.0341430923085593,
+              -0.00044641170363596435,
+              0.015042450413666662
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 195,
+            "rms_m": 0.006718930098727823,
+            "Hxx": 32.189593335986736,
+            "inlier_fraction": 0.9701492537313433,
+            "hessian_min_eigenvalue": 32.112820877355006,
+            "map_pose_m_rad": [
+              2.0380465728980086,
+              0.0012607652263570772,
+              0.013488712023989205
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 185,
+            "rms_m": 0.005686728353640102,
+            "Hxx": 30.26402622868902,
+            "inlier_fraction": 0.9390862944162437,
+            "hessian_min_eigenvalue": 30.163114980196873,
+            "map_pose_m_rad": [
+              2.0386125716664885,
+              0.003371395240343372,
+              0.010177874634406718
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 186,
+            "rms_m": 0.004962165903246474,
+            "Hxx": 32.202384160273915,
+            "inlier_fraction": 0.9441624365482234,
+            "hessian_min_eigenvalue": 32.08198895351692,
+            "map_pose_m_rad": [
+              2.0409323624005107,
+              0.0043786641500814134,
+              0.011133433718215048
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 196,
+            "rms_m": 0.005514065746444368,
+            "Hxx": 32.45468678782562,
+            "inlier_fraction": 0.9702970297029703,
+            "hessian_min_eigenvalue": 32.35629214588844,
+            "map_pose_m_rad": [
+              2.038343238137871,
+              0.0027687753420518745,
+              0.014157719348974439
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 196,
+            "rms_m": 0.0046499579316978375,
+            "Hxx": 32.13611239516963,
+            "inlier_fraction": 0.9751243781094527,
+            "hessian_min_eigenvalue": 32.09844795761437,
+            "map_pose_m_rad": [
+              2.0383254128111115,
+              0.00035126935089245894,
+              0.01702333731638293
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 198,
+            "rms_m": 0.0059380353309518965,
+            "Hxx": 32.77830192229827,
+            "inlier_fraction": 0.9850746268656716,
+            "hessian_min_eigenvalue": 32.71273311882546,
+            "map_pose_m_rad": [
+              2.037812621936673,
+              0.00018330090430697355,
+              0.016607624889279405
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 194,
+            "rms_m": 0.007201850426025346,
+            "Hxx": 30.46917060584995,
+            "inlier_fraction": 0.97,
+            "hessian_min_eigenvalue": 30.37217493275177,
+            "map_pose_m_rad": [
+              2.0341423046795297,
+              0.0022904583788894753,
+              0.01344877208181416
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 197,
+            "rms_m": 0.005684003341455457,
+            "Hxx": 32.929047392397074,
+            "inlier_fraction": 0.9704433497536946,
+            "hessian_min_eigenvalue": 32.867354639272776,
+            "map_pose_m_rad": [
+              2.040021864242833,
+              0.005447182269718391,
+              0.014979695809383577
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 195,
+            "rms_m": 0.00486358534498299,
+            "Hxx": 34.84428340927886,
+            "inlier_fraction": 0.9605911330049262,
+            "hessian_min_eigenvalue": 34.78518125460363,
+            "map_pose_m_rad": [
+              2.036681089562062,
+              -9.773240007082581e-05,
+              0.016491880053691045
+            ]
+          }
+        ],
+        "REAR0_run": 2.03818599285456,
+        "LAT0_run": 0.0017756118026232763,
+        "run_p01_to_map_yaw_rad": 0.014568707579179007,
+        "run_p01_to_r13_translation_m": [
+          -0.009507670342469687,
+          -0.003938715364351343
+        ],
+        "translation_difference_norm_m": 0.010291223156770772,
+        "run_p01_to_r13_rotation_rad": 0.014568707579179007,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.004806200234868625,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 448,
+        "n_usable_timed_tag": 445,
+        "n_valid_s": 445,
+        "valid_s_fraction": 0.9933035714285714,
+        "n_valid_leg_a": 224,
+        "valid_leg_a_fraction": 0.5,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 448,
+        "tag_result_rows": 448,
+        "anchor_result_rows": 448,
+        "paired_port_rows": 445,
+        "exports": 448,
+        "time_only": 0,
+        "anchor_only": 0,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RESP_RX_ERROR_CAPTURED": 2
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 4448,
+        "unmatched_imu": 0,
+        "unmatched_odom": 0,
+        "median_control_dt_s": 0.049154467999869667,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 0,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 79,
+        "start_mono_s": 7289.278082091,
+        "end_mono_s": 7511.617413462
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.03818599285456,
+        "LAT0_run": 0.0017756118026232763,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.004806200234868625,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 2070,
+        "reference_successes": 2070,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 1036,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 23.55134695533253,
+            "p05": 27.708336445552032,
+            "median": 32.44854394414093,
+            "p95": 35.56949649304784,
+            "max": 37.32379536285759
+          },
+          "Hyy": {
+            "min": 135.12159025675598,
+            "p05": 141.80355295110385,
+            "median": 147.39502101930387,
+            "p95": 152.33216649114715,
+            "max": 156.19658056684904
+          },
+          "n_inliers": {
+            "min": 186.0,
+            "p05": 190.0,
+            "median": 196.0,
+            "p95": 201.0,
+            "max": 205.0
+          },
+          "inlier_fraction": {
+            "min": 0.9090909090909091,
+            "p05": 0.9282296650717703,
+            "median": 0.9595959595959596,
+            "p95": 0.98,
+            "max": 0.9901477832512315
+          },
+          "rms_m": {
+            "min": 0.002631193604822138,
+            "p05": 0.0030349219916817414,
+            "median": 0.0037234582112024616,
+            "p95": 0.005015712833881447,
+            "max": 0.006550944010998268
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.10030651704992125,
+            "median": 0.10078121949982233,
+            "p95": 0.10607939565020388,
+            "max": 0.11059743799978605
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 1323,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 4448,
+        "/odom": 4448,
+        "/scan": 2200,
+        "/cmd_vel": 1149
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 7365.468174687,
+        "end": 7499.627634706
+      },
+      "evaluation": {
+        "dur_s": 134.1594600190001,
+        "n_txn": 445,
+        "n_valid_s": 445,
+        "n_valid_leg_a": 224,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 7365.498565473,
+        "last_valid_txn_mono_s": 7499.598828559,
+        "stop_cutoff_mono_s": 7513.045871
+      },
+      "file_sha256": {
+        "rf_txn_S2_R18.csv": "cd3ab524e2e0d685ebaa2a53e8e3c7ff9b08f3a8ad3177f948b18aa06b10dcb9",
+        "controls.csv": "4c6b4eee88298999a60ec609b1e3acff7455049299c669d397444ec60a942b1a",
+        "truth.csv": "4ed79cac362f0d7757a3b70592f7b929e13d5886c1d29452c30ed9294199122f",
+        "scans_S2_R18.pkl": "5eec364104d46094809b5df62bcf1cee256c0ca8e5b6b1bb24cb52c9fbbf1fca",
+        "mapicp_S2_R18.pkl": "2f84e6ad42602923b02faca52cacf57f9204f707a8bc0b03a9b8709fd94e22e7"
+      }
+    },
+    "A1_R19B": {
+      "session": 3320719312,
+      "steps_completed": 10,
+      "steps_planned": 10,
+      "route_complete": true,
+      "completion_status": "COMPLETE",
+      "status": "READY",
+      "input_sha256": {
+        "A1_R19B\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "7177e8394ef903fe66641f076977299c912b87a3cfa2dd5eecb07096e9a499cf",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_3320719312\\point_0001\\attempt_01\\tag_raw.rfb5": "ed06b5e8a40a0aa37cbc63bba7e5a2114e1d8745e334155baea9a1d553eca75c",
+        "A1_R19B\\labpc\\serial_20261211T032526Z.bin": "1ba53c51c74c200d988c66b73fbe56d9473825d9a942bd0078fb5adcf78b1184",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "d28949ff02bf5aad4268a0d8c273c521f040baed6fb1b43e2d83ceaec6ba4964",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "5c71a8f7efbd660ece329dc7d3230b5f0f722d2876c16421f4bfbf99f7a9db42",
+        "A1_R19B\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "2a5e91f19f5801a9b6e95232db85df1b131281f5e0f416e9840762451fa09557",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "be951418803eb882f2599edeac9d454d5e3b41a1e33ae913080de451376f0a81",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "7600b81c318dde6f621c2365b0747d722cd013a635fec724c1ffb74677674fc9",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "d9e52e5f118255b2cd0352e99fad60fa2559d965aa880ebc1573f07b19cce585",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\route_completion.json": "f56df80996d4c1b1caa86102b2e1e2a37509ec038f91dad5b0740fa765b296d2",
+        "A1_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_3320719312\\point_0001\\attempt_01\\logical_pairs.json": "08aa79887eebbaf634d8e37a00cce11360b8aee97f87406076099bd1717c1153"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "62236f33b29f48e1a160db4a8ef7b979",
+        "plan_sha256": "556d4bc303c0fe60d86b0136798ecf3b4bf6748ed5054e516754fd275dd8f0b7",
+        "station_index": 10,
+        "final_sequence": 26,
+        "finished_mono": 11096.260437065,
+        "history_sha256": "8ed9549ae35ef68ab90e6d8810877bba8d67bb550b1110d72f7c36d38db636b3",
+        "seal_sha256": "cd954f4949024a8798c4ace6aaecc7ed918c1764837dc141bb7ce7f067de40dd"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780950,
+        "slope_ns_per_us": 999.9886502809107,
+        "intercept_mono_ns": 10483187469695.57,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.998046875,
+        "clock_gate_pass": true,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": true,
+          "uncertainty_max_le_5ms": true,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 674905,
+        "residual_abs_max_ms": 0.674905,
+        "uncertainty_ns_max": 674905
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 190,
+            "rms_m": 0.006905068136499512,
+            "Hxx": 32.93708178407231,
+            "inlier_fraction": 0.9313725490196079,
+            "hessian_min_eigenvalue": 32.619024890851605,
+            "map_pose_m_rad": [
+              2.039499382492054,
+              0.0020047800044514725,
+              0.016638705611935468
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 185,
+            "rms_m": 0.005763415697102809,
+            "Hxx": 29.673139029514253,
+            "inlier_fraction": 0.925,
+            "hessian_min_eigenvalue": 29.44470012639132,
+            "map_pose_m_rad": [
+              2.0400706750217235,
+              0.0016368007931082495,
+              0.013955244960062532
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 190,
+            "rms_m": 0.007625054375261893,
+            "Hxx": 32.37504999751441,
+            "inlier_fraction": 0.9595959595959596,
+            "hessian_min_eigenvalue": 32.24957152286942,
+            "map_pose_m_rad": [
+              2.033906613179757,
+              0.002312188649034712,
+              0.018611010917862315
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 192,
+            "rms_m": 0.007613023500863151,
+            "Hxx": 31.449209763427312,
+            "inlier_fraction": 0.964824120603015,
+            "hessian_min_eigenvalue": 31.350570826032374,
+            "map_pose_m_rad": [
+              2.0335989348950467,
+              0.0016204147959624057,
+              0.020927519674369843
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 187,
+            "rms_m": 0.00809589833255205,
+            "Hxx": 30.058656339776626,
+            "inlier_fraction": 0.935,
+            "hessian_min_eigenvalue": 29.895108665622388,
+            "map_pose_m_rad": [
+              2.0337429085666483,
+              0.003970283874541936,
+              0.011929631737640556
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 187,
+            "rms_m": 0.00561671742872573,
+            "Hxx": 30.209392014035082,
+            "inlier_fraction": 0.9444444444444444,
+            "hessian_min_eigenvalue": 30.162596281753085,
+            "map_pose_m_rad": [
+              2.037761413286851,
+              0.0033490306860878595,
+              0.01975347099881019
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 191,
+            "rms_m": 0.005430677977829711,
+            "Hxx": 31.26150405752736,
+            "inlier_fraction": 0.955,
+            "hessian_min_eigenvalue": 31.18302523777805,
+            "map_pose_m_rad": [
+              2.0348838814173003,
+              0.0022728902873176238,
+              0.022496477889608173
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 190,
+            "rms_m": 0.007535825160967067,
+            "Hxx": 31.293993831424682,
+            "inlier_fraction": 0.9359605911330049,
+            "hessian_min_eigenvalue": 30.907678163151154,
+            "map_pose_m_rad": [
+              2.0383547753443896,
+              0.0010622681355644142,
+              0.016492104664276898
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 186,
+            "rms_m": 0.00758065873833403,
+            "Hxx": 29.49615234782449,
+            "inlier_fraction": 0.9346733668341709,
+            "hessian_min_eigenvalue": 29.20306038856332,
+            "map_pose_m_rad": [
+              2.038078415019806,
+              0.0025356254652062677,
+              0.012195032734638898
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 191,
+            "rms_m": 0.005576812965602022,
+            "Hxx": 32.854871787455636,
+            "inlier_fraction": 0.9597989949748744,
+            "hessian_min_eigenvalue": 32.72894817452682,
+            "map_pose_m_rad": [
+              2.0358338141219163,
+              0.00369916089017023,
+              0.01868262480053576
+            ]
+          }
+        ],
+        "REAR0_run": 2.0367976137043837,
+        "LAT0_run": 0.0022925394681761677,
+        "run_p01_to_map_yaw_rad": 0.01762485826489889,
+        "run_p01_to_r13_translation_m": [
+          -0.010896049492645776,
+          -0.003421787698798452
+        ],
+        "translation_difference_norm_m": 0.011420706002775604,
+        "run_p01_to_r13_rotation_rad": 0.01762485826489889,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.04170890842387048,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 1132,
+        "n_usable_timed_tag": 955,
+        "n_valid_s": 955,
+        "valid_s_fraction": 0.8436395759717314,
+        "n_valid_leg_a": 478,
+        "valid_leg_a_fraction": 0.42226148409893993,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 1075,
+        "tag_result_rows": 1075,
+        "anchor_result_rows": 1132,
+        "paired_port_rows": 972,
+        "exports": 1132,
+        "time_only": 0,
+        "anchor_only": 57,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RESP_RX_ERROR_CAPTURED": 24,
+          "RX_TIMEOUT_RESP": 63
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 8682,
+        "unmatched_imu": 0,
+        "unmatched_odom": 1,
+        "median_control_dt_s": 0.04931810000016412,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 1,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 220,
+        "start_mono_s": 10661.075434036,
+        "end_mono_s": 11095.127413626
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.0367976137043837,
+        "LAT0_run": 0.0022925394681761677,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.04170890842387048,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 4107,
+        "reference_successes": 4107,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 1238,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 14.564793937545613,
+            "p05": 18.7043435550402,
+            "median": 23.025724917448056,
+            "p95": 33.051871087796535,
+            "max": 36.648582064295596
+          },
+          "Hyy": {
+            "min": 136.75417246407142,
+            "p05": 144.2317087174746,
+            "median": 153.73846204593127,
+            "p95": 171.9669161720217,
+            "max": 176.5781748293548
+          },
+          "n_inliers": {
+            "min": 179.0,
+            "p05": 189.0,
+            "median": 198.0,
+            "p95": 209.0,
+            "max": 212.0
+          },
+          "inlier_fraction": {
+            "min": 0.8957345971563981,
+            "p05": 0.9310344827586207,
+            "median": 0.9620853080568721,
+            "p95": 0.9765258215962441,
+            "max": 0.9947368421052631
+          },
+          "rms_m": {
+            "min": 0.002545709179662054,
+            "p05": 0.00295435622774504,
+            "median": 0.003714232363335927,
+            "p95": 0.005167113541861145,
+            "max": 0.007183636424044168
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.10026067540020449,
+            "median": 0.10077283099963097,
+            "p95": 0.1061031560997435,
+            "max": 0.11004175599919108
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 3322,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        },
+        "evaluation_quality_x_ge_6_m": {
+          "n_scans": 351,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 8682,
+        "/odom": 8683,
+        "/scan": 4290,
+        "/cmd_vel": 2491
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 10689.97744286,
+        "end": 11026.62772743
+      },
+      "evaluation": {
+        "dur_s": 336.6502845699997,
+        "n_txn": 955,
+        "n_valid_s": 955,
+        "n_valid_leg_a": 478,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 10689.980648624,
+        "last_valid_txn_mono_s": 11026.58288724,
+        "stop_cutoff_mono_s": 11096.260437065
+      },
+      "file_sha256": {
+        "rf_txn_A1_R19B.csv": "d2058814e1a00a99a5722edb12a9514c3a61ea35c69a0f7ec1b28aadd31bfe73",
+        "controls.csv": "8e77316ea7360b4973c3fb6e16c06c5bb8b83b4336e9ddbb59123bf55764f94a",
+        "truth.csv": "c51ea2ddd9ede1c06de6b50d997e9586ab5fb1892d0d94c7bedab0caf1b7b24e",
+        "scans_A1_R19B.pkl": "4feb806d0fcc07a553c637fe4bdfce0a4a6442d53f9983b6dae189ab2b85cf00",
+        "mapicp_A1_R19B.pkl": "081fcaa23b477fbcaaecaeeb070c87fd1ba3bf71a232d819741d4544b57ecc21"
+      }
+    },
+    "A2_R19B": {
+      "session": 1032806408,
+      "steps_completed": 6,
+      "steps_planned": 10,
+      "route_complete": false,
+      "completion_status": "CONTROLLED_STOP",
+      "status": "READY_CLOCK_WARNING",
+      "input_sha256": {
+        "A2_R19B\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "38cb1fe7104f074245bef84fd7593e44f82464ae13f7f98e07e0ab40b127928c",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_1032806408\\point_0001\\attempt_01\\tag_raw.rfb5": "9eea1baf90301a2da696a894d3ae2abef63a5ae70eb511fe502fa52a6b0f7901",
+        "A2_R19B\\labpc\\serial_20261211T034916Z.bin": "ad48ede40b6b5a01c66e2c8bf6f3f2e85d7c4bd30e781dbdc003174f31df81b4",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "702de3ae34d88ab5aa4ce583895263054d63fafb1792e37dc9e60a90c6814887",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "f4ef6766d9a736b919bebad33eaf564b0a04b35d0f1c67fa5ce5584d1ed9ec3e",
+        "A2_R19B\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "eb7e919bbbd92d627ec34d742aad1e6d3733f64cd8d9e4b1237cc4b56f00e630",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "febae7705dc0bb814bc14906d8af2b95a37b200102c6ebdfcad2c0d08dec722a",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "aefda91163431eab1af2b17783ad7052ecfbcefe08611b2877c1baf9560f037a",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "70249174222a694323e59fd36737ee77e085f3da707a5ebaf4c9e7b4fd36de67",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\route_completion.json": "7baa0aad9bbaffefe462498b1c7bd46756d419bbf2751e84996e3d1efdf5f4e8",
+        "A2_R19B\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_1032806408\\point_0001\\attempt_01\\logical_pairs.json": "f66c04838f5f501ab5836245de5db7c5e765b6dc7b821e349eab80801c6dc33a"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "358a4b7424ca4421b77bb6b86069f78d",
+        "plan_sha256": "d03ac651038f4b3251e2e913f8a04eafeeeb224f75b67ac8810395cc40ed899f",
+        "station_index": 6,
+        "final_sequence": 18,
+        "finished_mono": 12312.575551205,
+        "history_sha256": "47c315a0ec8eab2b56f8066fc0dafc6f8fb6cba843fe937310b3d1572d761b0f",
+        "seal_sha256": "2b066039d408c8dd9299112a40bb8e52863e72920a024f7597f22555e21fed02"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780672,
+        "slope_ns_per_us": 999.9914152362627,
+        "intercept_mono_ns": 11992117864745.781,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.994140625,
+        "clock_gate_pass": false,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": false,
+          "uncertainty_max_le_5ms": false,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 15034138,
+        "residual_abs_max_ms": 15.034137999999999,
+        "uncertainty_ns_max": 15034138
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 197,
+            "rms_m": 0.007334887855482859,
+            "Hxx": 32.70865588471905,
+            "inlier_fraction": 0.9704433497536946,
+            "hessian_min_eigenvalue": 32.66580521178431,
+            "map_pose_m_rad": [
+              2.0403250214926842,
+              0.004438666138727006,
+              0.01950768804557668
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 193,
+            "rms_m": 0.006847762994023768,
+            "Hxx": 31.211917883353674,
+            "inlier_fraction": 0.965,
+            "hessian_min_eigenvalue": 31.166773916967657,
+            "map_pose_m_rad": [
+              2.037564145694772,
+              0.004505269335793699,
+              0.016815301517422138
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 187,
+            "rms_m": 0.006825581491275744,
+            "Hxx": 31.34944334848798,
+            "inlier_fraction": 0.9211822660098522,
+            "hessian_min_eigenvalue": 31.02769458994988,
+            "map_pose_m_rad": [
+              2.0393115948319176,
+              0.004069309184080215,
+              0.011788672843563193
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 189,
+            "rms_m": 0.006093034490454747,
+            "Hxx": 31.651896870084922,
+            "inlier_fraction": 0.945,
+            "hessian_min_eigenvalue": 31.444014558102268,
+            "map_pose_m_rad": [
+              2.0366620610074797,
+              0.008890623595887775,
+              0.016963673839427713
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 183,
+            "rms_m": 0.007495013212762042,
+            "Hxx": 31.425253865465116,
+            "inlier_fraction": 0.9289340101522843,
+            "hessian_min_eigenvalue": 31.258363979462676,
+            "map_pose_m_rad": [
+              2.035705670173683,
+              0.0026430770767721912,
+              0.014577781113970508
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 189,
+            "rms_m": 0.00715818888367505,
+            "Hxx": 30.536535472162512,
+            "inlier_fraction": 0.9356435643564357,
+            "hessian_min_eigenvalue": 30.374575089533696,
+            "map_pose_m_rad": [
+              2.034240407637589,
+              0.004221154549517214,
+              0.016341360606872326
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 189,
+            "rms_m": 0.007407541524703715,
+            "Hxx": 32.336127240796415,
+            "inlier_fraction": 0.9545454545454546,
+            "hessian_min_eigenvalue": 32.27627983993389,
+            "map_pose_m_rad": [
+              2.0335491135752313,
+              0.0038587929203997054,
+              0.01574241392592507
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 195,
+            "rms_m": 0.0069305518780450204,
+            "Hxx": 30.842879304100776,
+            "inlier_fraction": 0.9653465346534653,
+            "hessian_min_eigenvalue": 30.79575437269229,
+            "map_pose_m_rad": [
+              2.0357119522216505,
+              0.007445714908961645,
+              0.0176466466907507
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 194,
+            "rms_m": 0.006433190877514586,
+            "Hxx": 33.94742525567128,
+            "inlier_fraction": 0.9509803921568627,
+            "hessian_min_eigenvalue": 33.77908796204769,
+            "map_pose_m_rad": [
+              2.035490451227208,
+              0.005947065660991834,
+              0.01851344583849752
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 191,
+            "rms_m": 0.006782546436598427,
+            "Hxx": 31.26049554485965,
+            "inlier_fraction": 0.9455445544554455,
+            "hessian_min_eigenvalue": 31.129577776871894,
+            "map_pose_m_rad": [
+              2.036623842849996,
+              0.00329383333963085,
+              0.01668722211007838
+            ]
+          }
+        ],
+        "REAR0_run": 2.0361678975358233,
+        "LAT0_run": 0.00432991034412211,
+        "run_p01_to_map_yaw_rad": 0.016751261813750258,
+        "run_p01_to_r13_translation_m": [
+          -0.011525765661206222,
+          -0.0013844168228525095
+        ],
+        "translation_difference_norm_m": 0.011608612493163752,
+        "run_p01_to_r13_rotation_rad": 0.016751261813750258,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.039977372311677126,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 548,
+        "n_usable_timed_tag": 534,
+        "n_valid_s": 534,
+        "valid_s_fraction": 0.9744525547445255,
+        "n_valid_leg_a": 265,
+        "valid_leg_a_fraction": 0.4835766423357664,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 545,
+        "tag_result_rows": 545,
+        "anchor_result_rows": 547,
+        "paired_port_rows": 535,
+        "exports": 548,
+        "time_only": 0,
+        "anchor_only": 3,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RESP_RX_ERROR_CAPTURED": 3,
+          "RX_TIMEOUT_RESP": 3
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 4623,
+        "unmatched_imu": 0,
+        "unmatched_odom": 0,
+        "median_control_dt_s": 0.0492201914994439,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 0,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 6,
+        "start_mono_s": 12080.235328453,
+        "end_mono_s": 12311.33235494
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.0361678975358233,
+        "LAT0_run": 0.00432991034412211,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.039977372311677126,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 2171,
+        "reference_successes": 2171,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 1467,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 23.980320979209328,
+            "p05": 27.38826703619515,
+            "median": 32.25100778175023,
+            "p95": 35.72042714876054,
+            "max": 38.72370435314153
+          },
+          "Hyy": {
+            "min": 133.29269158115267,
+            "p05": 139.13735039158024,
+            "median": 145.25669324179637,
+            "p95": 150.12214345095526,
+            "max": 153.8276805055824
+          },
+          "n_inliers": {
+            "min": 182.0,
+            "p05": 188.0,
+            "median": 194.0,
+            "p95": 201.0,
+            "max": 205.0
+          },
+          "inlier_fraction": {
+            "min": 0.8995215311004785,
+            "p05": 0.9266499282639886,
+            "median": 0.9595959595959596,
+            "p95": 0.9798994974874372,
+            "max": 0.9900990099009901
+          },
+          "rms_m": {
+            "min": 0.002617324540137961,
+            "p05": 0.0029940209689566606,
+            "median": 0.003963237079272317,
+            "p95": 0.006248837655536419,
+            "max": 0.008680038383459952
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.0995990260007602,
+            "median": 0.10077042800003255,
+            "p95": 0.10607898049966025,
+            "max": 0.11257005300103629
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 1621,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 4623,
+        "/odom": 4623,
+        "/scan": 2289,
+        "/cmd_vel": 1404
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 12135.98787364,
+        "end": 12300.140570871
+      },
+      "evaluation": {
+        "dur_s": 164.15269723100027,
+        "n_txn": 534,
+        "n_valid_s": 534,
+        "n_valid_leg_a": 265,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 12136.026771311,
+        "last_valid_txn_mono_s": 12300.128247526,
+        "stop_cutoff_mono_s": 12312.575551205
+      },
+      "file_sha256": {
+        "rf_txn_A2_R19B.csv": "5eed3c210039101e0ddbfdc878ef9ee7dc0d8466d6a46924f12a0b6a3d22e386",
+        "controls.csv": "c323389afb5b090135189ab50cb89ad2cea1c066bfb03f9c611c838614d82785",
+        "truth.csv": "ea0c45c742166c1940f8718b2805aa9ddfec629a68d2d02943c9610d6eb5dca6",
+        "scans_A2_R19B.pkl": "20d060a9a6e11ce45c03984732c1578769eeaf9064c42c3932682c652031c048",
+        "mapicp_A2_R19B.pkl": "5e6a82c0b6838cffdcd5bb82271e42cac0ffd96331946cf98cd8a8fea0d19ef3"
+      }
+    },
+    "A2_R20": {
+      "session": 2536951746,
+      "steps_completed": 9,
+      "steps_planned": 10,
+      "route_complete": false,
+      "completion_status": "CONTROLLED_STOP",
+      "status": "READY",
+      "input_sha256": {
+        "A2_R20\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "6375cf429a8c803616d131efda9e0efdd02640f943cfe9e5164637445d3feb92",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2536951746\\point_0001\\attempt_01\\tag_raw.rfb5": "de97ad113cf562697b119a0c969a9817ee757ac7f06267a65c4aaf847c38ac7c",
+        "A2_R20\\labpc\\serial_20261211T041524Z.bin": "43ef6ff6347a17797bc48b3e7a0b297d845c154f8ef552fb6efa5489efe94da3",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "0403e761155d398266a3fbe2722b6eca02e730afc1e00dc568c6aa16f1698790",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "7608fa76ea9a3488889d54e4e988523e40dcbf68889e320ef62cfe7c9c476b2e",
+        "A2_R20\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "01229b3afd3d2604f92db229f20d5f665437b332ebb1f03acbc61fb847e501fe",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "d0c81bfc4479f541c9c8121b2c9ac7bf265eeb657a806b73905ea95bb82788ad",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "3ee0628895828db79c1f9743cba8f78705d50d2b42bfb5d05eee2db65f049b5b",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "69493891b0f0cc2d30443490d8df07e0100fd937b4fdbdb70907631051152a50",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\route_completion.json": "3f6c21bbb31e84fabd347befb58501c79ebb453e6ffc0f889de62c2c25e350d5",
+        "A2_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2536951746\\point_0001\\attempt_01\\logical_pairs.json": "5e9d23bacb95aa1e6b10f39697439441441bf6c21a99a9ae46b163edd1be8b77"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "d40519842c074385bff9bef59ef24a4c",
+        "plan_sha256": "d03ac651038f4b3251e2e913f8a04eafeeeb224f75b67ac8810395cc40ed899f",
+        "station_index": 9,
+        "final_sequence": 24,
+        "finished_mono": 13988.898896896,
+        "history_sha256": "815ba1412be3566b1fff9fb567d0289425ec86e184bf928dadf197398f0ab662",
+        "seal_sha256": "c49af623c776639250754995f54899a2839cde5afbe66623c1e21a3d1062a7d9"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780928,
+        "slope_ns_per_us": 999.9919820319843,
+        "intercept_mono_ns": 13524198624718.277,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.99609375,
+        "clock_gate_pass": true,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": true,
+          "uncertainty_max_le_5ms": true,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 562025,
+        "residual_abs_max_ms": 0.562025,
+        "uncertainty_ns_max": 562025
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 194,
+            "rms_m": 0.006231915322398935,
+            "Hxx": 33.60633052067068,
+            "inlier_fraction": 0.97,
+            "hessian_min_eigenvalue": 33.51436445381414,
+            "map_pose_m_rad": [
+              2.0343107014736708,
+              -0.0005080602689051632,
+              0.018074667821504093
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 194,
+            "rms_m": 0.006465644379580082,
+            "Hxx": 31.757588583301292,
+            "inlier_fraction": 0.9748743718592965,
+            "hessian_min_eigenvalue": 31.715241966081898,
+            "map_pose_m_rad": [
+              2.034886320552798,
+              -0.0002630029621530338,
+              0.020581289122538076
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 192,
+            "rms_m": 0.0072105312788590704,
+            "Hxx": 31.469251869117095,
+            "inlier_fraction": 0.9552238805970149,
+            "hessian_min_eigenvalue": 31.306046124470353,
+            "map_pose_m_rad": [
+              2.0326267896144214,
+              0.001682944754712114,
+              0.01630333331846568
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 188,
+            "rms_m": 0.0068202812273197595,
+            "Hxx": 27.798518781446518,
+            "inlier_fraction": 0.9306930693069307,
+            "hessian_min_eigenvalue": 27.736032764373498,
+            "map_pose_m_rad": [
+              2.037156425615299,
+              0.004123561480095095,
+              0.014264788828829596
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 195,
+            "rms_m": 0.005600550470586183,
+            "Hxx": 30.299067214323202,
+            "inlier_fraction": 0.9605911330049262,
+            "hessian_min_eigenvalue": 30.172880770251712,
+            "map_pose_m_rad": [
+              2.037638345351735,
+              0.002883062573082014,
+              0.01831530121119056
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 191,
+            "rms_m": 0.005664828775967866,
+            "Hxx": 32.62978321206448,
+            "inlier_fraction": 0.9646464646464646,
+            "hessian_min_eigenvalue": 32.583117439207975,
+            "map_pose_m_rad": [
+              2.0334619363855007,
+              0.000736481199013252,
+              0.020417598498615935
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 193,
+            "rms_m": 0.006416051178155277,
+            "Hxx": 33.66281295267364,
+            "inlier_fraction": 0.965,
+            "hessian_min_eigenvalue": 33.58239434147503,
+            "map_pose_m_rad": [
+              2.0361421274362215,
+              0.0010206878649107875,
+              0.02214516263416962
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 193,
+            "rms_m": 0.006519325617655835,
+            "Hxx": 30.95665242328687,
+            "inlier_fraction": 0.9507389162561576,
+            "hessian_min_eigenvalue": 30.779925458253274,
+            "map_pose_m_rad": [
+              2.029619391754358,
+              4.396839372732613e-05,
+              0.016961086748273704
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 191,
+            "rms_m": 0.007499851062643756,
+            "Hxx": 30.909483850569885,
+            "inlier_fraction": 0.9455445544554455,
+            "hessian_min_eigenvalue": 30.704822261299825,
+            "map_pose_m_rad": [
+              2.033051505267911,
+              0.0006503872337611003,
+              0.0162291075180925
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 189,
+            "rms_m": 0.005320399095529797,
+            "Hxx": 31.792553633103488,
+            "inlier_fraction": 0.949748743718593,
+            "hessian_min_eigenvalue": 31.62843190387631,
+            "map_pose_m_rad": [
+              2.035869776351191,
+              -0.00015813954028864725,
+              0.016021268387973797
+            ]
+          }
+        ],
+        "REAR0_run": 2.0345985110132343,
+        "LAT0_run": 0.0006934342163871761,
+        "run_p01_to_map_yaw_rad": 0.0175178772848889,
+        "run_p01_to_r13_translation_m": [
+          -0.0130951521837952,
+          -0.005020892950587444
+        ],
+        "translation_difference_norm_m": 0.014024705941231527,
+        "run_p01_to_r13_rotation_rad": 0.0175178772848889,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.037855153348249106,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 968,
+        "n_usable_timed_tag": 958,
+        "n_valid_s": 958,
+        "valid_s_fraction": 0.9896694214876033,
+        "n_valid_leg_a": 482,
+        "valid_leg_a_fraction": 0.49793388429752067,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 965,
+        "tag_result_rows": 965,
+        "anchor_result_rows": 968,
+        "paired_port_rows": 961,
+        "exports": 968,
+        "time_only": 0,
+        "anchor_only": 3,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RX_TIMEOUT_RESP": 3,
+          "RESP_RX_ERROR_CAPTURED": 2
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 6633,
+        "unmatched_imu": 0,
+        "unmatched_odom": 1,
+        "median_control_dt_s": 0.049206042000150774,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 1,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 372,
+        "start_mono_s": 13656.15596695,
+        "end_mono_s": 13987.748379998
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.0345985110132343,
+        "LAT0_run": 0.0006934342163871761,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.037855153348249106,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 3124,
+        "reference_successes": 3124,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 1143,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 13.518680724088423,
+            "p05": 17.684695080161422,
+            "median": 28.757282181608918,
+            "p95": 35.449175024887424,
+            "max": 40.134051635548204
+          },
+          "Hyy": {
+            "min": 130.2546841495315,
+            "p05": 139.32748036158105,
+            "median": 148.0142195927648,
+            "p95": 168.91735414291895,
+            "max": 175.60750030529354
+          },
+          "n_inliers": {
+            "min": 180.0,
+            "p05": 188.0,
+            "median": 197.0,
+            "p95": 206.0,
+            "max": 211.0
+          },
+          "inlier_fraction": {
+            "min": 0.9082125603864735,
+            "p05": 0.9327406146485094,
+            "median": 0.9571428571428572,
+            "p95": 0.9758454106280193,
+            "max": 0.985781990521327
+          },
+          "rms_m": {
+            "min": 0.0026393773149596734,
+            "p05": 0.0030956005203549423,
+            "median": 0.004027872789917819,
+            "p95": 0.006127084311173791,
+            "max": 0.008523941831190143
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.10002852050120055,
+            "median": 0.10076397600005293,
+            "p95": 0.10598919119984203,
+            "max": 0.10908767200089642
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 2870,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 6633,
+        "/odom": 6634,
+        "/scan": 3283,
+        "/cmd_vel": 2044
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 13678.306271686,
+        "end": 13968.455978578
+      },
+      "evaluation": {
+        "dur_s": 290.1497068919998,
+        "n_txn": 958,
+        "n_valid_s": 958,
+        "n_valid_leg_a": 482,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 13678.326492916,
+        "last_valid_txn_mono_s": 13968.429288862,
+        "stop_cutoff_mono_s": 13988.898896896
+      },
+      "file_sha256": {
+        "rf_txn_A2_R20.csv": "0fb982d06a39ac26e49808c3345266a691332f1a72a9bee0f6fbb8f03a0e479b",
+        "controls.csv": "e4488091cf13979f2bf18ac439eafad1a999ac5341b0f37a682c88094ceb14f9",
+        "truth.csv": "a0ae694f6cb10baaf2a0d432e762488abe8f3413ad6b5d873ef93ab1800f53c1",
+        "scans_A2_R20.pkl": "fdec141e740be35bb8901f4f1efc954016b4fa3ada9867253b147a811cb111c3",
+        "mapicp_A2_R20.pkl": "720f3364e0abc07428d34b99e0cee9d179423ac38740185afaa8ab27dd267e9f"
+      }
+    },
+    "C2S_R20": {
+      "session": 2946644877,
+      "steps_completed": 12,
+      "steps_planned": 64,
+      "route_complete": false,
+      "completion_status": "CONTROLLED_STOP",
+      "status": "READY_CLOCK_WARNING",
+      "input_sha256": {
+        "C2S_R20\\F6_execute_E1\\collection\\rosbag\\rosbag_0.db3": "e6338b9f0b1e31cefbe039377cd83cdf298dc3feb52a7e91abf768c24f444e2b",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2946644877\\point_0001\\attempt_01\\tag_raw.rfb5": "63744fcaeba5f6c86901f83f02f6c89f9c57362ca121973b5a6d16e8ba9f4254",
+        "C2S_R20\\labpc\\serial_20261211T044823Z.bin": "a85e601bc6568d6bc6a6036744c160493036c23d87a3f97d86c48948e96dab9e",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\lidar_estimate.jsonl": "052dd2dacd415d30e9d8ab6573eaccbb6ca82a970e32eec7284b98af643de8b2",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\rf_odom.jsonl": "e58a5392442c577758a41ff7e426daeeb53d9c0cc3761b63a615eda92136fd18",
+        "C2S_R20\\F6_execute_E1\\collection\\rosbag\\metadata.yaml": "f8a98bc531dd613979abf82996db0023b953c48d66ffb338fd5a96ce2eac0209",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "8241a0b03eb0c86c0958ccda57b3f9c7a6ef3083707cb46611c2e9b36129093f",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\clock_fit.json": "afc9398be6fe24a881c99d038bc71005891bf1e4467139641d7ea9e69851da91",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\scans\\P001.npz": "3f0bfd587b5baf0aa633a2257d3a63d46c37f0bcb3469a5854f592fd3d04a984",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\route_completion.json": "e1c5a964422ab2f28806aaaa6a898873cab718f54ba7108f561e938a081fa7ba",
+        "C2S_R20\\F6_execute_E1\\collection\\capture\\rf_stream\\route_001\\route_2946644877\\point_0001\\attempt_01\\logical_pairs.json": "7c1977a4ea1ddcaf5ec69a20e752fd9387cc0a061076fd28c73a31446922d895"
+      },
+      "completion_record": {
+        "schema": "f6_route_completion/v1",
+        "run_id": "f68957d7651a4b59b657dedc8046549f",
+        "plan_sha256": "c4ec55ace3a5ff72268c07f08e3d47d0e7f7371beef555c0a6d49d75b60d686c",
+        "station_index": 12,
+        "final_sequence": 30,
+        "finished_mono": 15980.92210407,
+        "history_sha256": "f735f418bb9d7b5f1bc9e85e5f2924fd042c05c5aedc5d37aab6f068166fd8a1",
+        "seal_sha256": "bb8ab4c9536c35e2cfa17b81f181bc13cfe81db1b171c3806da444a3148ff912"
+      },
+      "clock": {
+        "wall_minus_mono_ns": 1796948952214780928,
+        "slope_ns_per_us": 999.9952932323127,
+        "intercept_mono_ns": 15510527702716.986,
+        "max_wall_conversion_error_ns": 0,
+        "max_tag_conversion_error_ns": 0.99609375,
+        "clock_gate_pass": false,
+        "capture_acceptance": {
+          "residual_abs_max_le_2ms": false,
+          "uncertainty_max_le_5ms": false,
+          "no_wall_step_gt_5ms": true
+        },
+        "residual_abs_max_ns": 20533361,
+        "residual_abs_max_ms": 20.533361,
+        "uncertainty_ns_max": 20533361
+      },
+      "p01_registration": {
+        "method": "median of supported initial P001 scan-to-static-map ICP fits",
+        "scans": 10,
+        "fitted_scans": 10,
+        "fits": [
+          {
+            "scan_index": 0,
+            "n_inliers": 188,
+            "rms_m": 0.007767514585218064,
+            "Hxx": 29.323612550758114,
+            "inlier_fraction": 0.9494949494949495,
+            "hessian_min_eigenvalue": 29.20481111727268,
+            "map_pose_m_rad": [
+              2.0381791262742417,
+              0.0011642083194938972,
+              0.011368397162314683
+            ]
+          },
+          {
+            "scan_index": 1,
+            "n_inliers": 187,
+            "rms_m": 0.005855334897026324,
+            "Hxx": 31.527874491576384,
+            "inlier_fraction": 0.9444444444444444,
+            "hessian_min_eigenvalue": 31.385730218255564,
+            "map_pose_m_rad": [
+              2.033012314049119,
+              0.003129030445626099,
+              0.013264467153254073
+            ]
+          },
+          {
+            "scan_index": 2,
+            "n_inliers": 192,
+            "rms_m": 0.005398233984118957,
+            "Hxx": 33.209592817885735,
+            "inlier_fraction": 0.9552238805970149,
+            "hessian_min_eigenvalue": 33.14270370987253,
+            "map_pose_m_rad": [
+              2.0356888069562764,
+              0.00011483594224639807,
+              0.01335696540222044
+            ]
+          },
+          {
+            "scan_index": 3,
+            "n_inliers": 192,
+            "rms_m": 0.008235353086936256,
+            "Hxx": 33.873252748865106,
+            "inlier_fraction": 0.96,
+            "hessian_min_eigenvalue": 33.81769543136864,
+            "map_pose_m_rad": [
+              2.038179796267144,
+              0.002009026097966108,
+              0.01204452209437939
+            ]
+          },
+          {
+            "scan_index": 4,
+            "n_inliers": 193,
+            "rms_m": 0.005412254002700753,
+            "Hxx": 32.096507055705814,
+            "inlier_fraction": 0.9747474747474747,
+            "hessian_min_eigenvalue": 32.04432985160973,
+            "map_pose_m_rad": [
+              2.0391268548530674,
+              0.002742768205647546,
+              0.016841001228349254
+            ]
+          },
+          {
+            "scan_index": 5,
+            "n_inliers": 189,
+            "rms_m": 0.005271336888596234,
+            "Hxx": 29.602690612333298,
+            "inlier_fraction": 0.9545454545454546,
+            "hessian_min_eigenvalue": 29.520899402174695,
+            "map_pose_m_rad": [
+              2.037455803678456,
+              0.002201095084244584,
+              0.013958677521037093
+            ]
+          },
+          {
+            "scan_index": 6,
+            "n_inliers": 193,
+            "rms_m": 0.005105149798269679,
+            "Hxx": 31.783148552925397,
+            "inlier_fraction": 0.9554455445544554,
+            "hessian_min_eigenvalue": 31.71483472824075,
+            "map_pose_m_rad": [
+              2.0348220948048996,
+              0.003706177800447122,
+              0.012912480985631716
+            ]
+          },
+          {
+            "scan_index": 7,
+            "n_inliers": 190,
+            "rms_m": 0.0048972371122844435,
+            "Hxx": 33.878488155476774,
+            "inlier_fraction": 0.95,
+            "hessian_min_eigenvalue": 33.78891535288417,
+            "map_pose_m_rad": [
+              2.0397494403809637,
+              0.0002302859837708611,
+              0.01579099561728043
+            ]
+          },
+          {
+            "scan_index": 8,
+            "n_inliers": 188,
+            "rms_m": 0.005935605524093977,
+            "Hxx": 34.03743089888861,
+            "inlier_fraction": 0.9543147208121827,
+            "hessian_min_eigenvalue": 33.92876445998251,
+            "map_pose_m_rad": [
+              2.038116012678436,
+              0.0022777780634698746,
+              0.013191565153780479
+            ]
+          },
+          {
+            "scan_index": 9,
+            "n_inliers": 188,
+            "rms_m": 0.007095538055474348,
+            "Hxx": 32.96227690583821,
+            "inlier_fraction": 0.9543147208121827,
+            "hessian_min_eigenvalue": 32.79165565819836,
+            "map_pose_m_rad": [
+              2.038568649434285,
+              0.0019487161154532198,
+              0.012426345439656388
+            ]
+          }
+        ],
+        "REAR0_run": 2.038147569476339,
+        "LAT0_run": 0.002105060591105346,
+        "run_p01_to_map_yaw_rad": 0.013228016153517276,
+        "run_p01_to_r13_translation_m": [
+          -0.009546093720690596,
+          -0.003609266575869274
+        ],
+        "translation_difference_norm_m": 0.010205621516590529,
+        "run_p01_to_r13_rotation_rad": 0.013228016153517276,
+        "run_p01_to_r13_xy": "xy_R13 = rotate(xy_run_p01, rotation_rad) + translation_m",
+        "delta_yaw_run_rad": 0.035048156461755596,
+        "using_fitted_translation": false
+      },
+      "frame_transform": {
+        "REAR0": 2.0476936631970295,
+        "LAT0": 0.00571432716697462,
+        "laser_x_m": -0.064,
+        "map_to_drive_xy": "x = x_map - REAR0; y = y_map - LAT0",
+        "published_reference_yaw_to_bc2_yaw_rad": 0.0
+      },
+      "rf": {
+        "n_txn": 972,
+        "n_usable_timed_tag": 968,
+        "n_valid_s": 968,
+        "valid_s_fraction": 0.9958847736625515,
+        "n_valid_leg_a": 484,
+        "valid_leg_a_fraction": 0.49794238683127573,
+        "fraction_denominator": "all exported transaction IDs (Tag or Anchor union)",
+        "timing_rows": 971,
+        "tag_result_rows": 971,
+        "anchor_result_rows": 972,
+        "paired_port_rows": 968,
+        "exports": 972,
+        "time_only": 0,
+        "anchor_only": 1,
+        "tag_without_timing": 0,
+        "anchor_failure_counts": {
+          "RX_TIMEOUT_RESP": 1,
+          "RESP_RX_ERROR_CAPTURED": 2
+        }
+      },
+      "controls": {
+        "shared_header_stamps": 6817,
+        "unmatched_imu": 0,
+        "unmatched_odom": 0,
+        "median_control_dt_s": 0.049129612999422534,
+        "interpolated_gyro_rows": 0,
+        "odom_outside_imu_support": 0,
+        "gyro_interpolation": "linear /imu wz at each odom header stamp without extrapolation",
+        "max_nearest_imu_header_offset_ns": 0,
+        "max_imu_interpolation_bracket_ns": 0,
+        "still_rows": 182,
+        "start_mono_s": 15638.629349268,
+        "end_mono_s": 15979.434099494
+      },
+      "reference": {
+        "map_to_drive_x_offset_m": -2.0476936631970295,
+        "map_to_drive_y_offset_m": -0.00571432716697462,
+        "REAR0_run": 2.038147569476339,
+        "LAT0_run": 0.002105060591105346,
+        "yaw_ref_is_map_yaw_minus_delta_yaw_run": true,
+        "delta_yaw_run_rad": 0.035048156461755596,
+        "reference_kind": "derived_static_map_icp_not_independent_ground_truth",
+        "reference_attempts": 3211,
+        "reference_successes": 3211,
+        "reference_failures": 0,
+        "early_yaw_alignment_rows": 715,
+        "quality_of_successful_scans": {
+          "Hxx": {
+            "min": 14.463425107473077,
+            "p05": 17.574635133166545,
+            "median": 25.284965658709595,
+            "p95": 33.69847396823637,
+            "max": 36.89793294640185
+          },
+          "Hyy": {
+            "min": 136.70370839611087,
+            "p05": 142.75986257119243,
+            "median": 152.46544179311542,
+            "p95": 167.23707961184084,
+            "max": 173.14497962285674
+          },
+          "n_inliers": {
+            "min": 179.0,
+            "p05": 189.0,
+            "median": 196.0,
+            "p95": 203.0,
+            "max": 213.0
+          },
+          "inlier_fraction": {
+            "min": 0.9090909090909091,
+            "p05": 0.9285714285714286,
+            "median": 0.9565217391304348,
+            "p95": 0.9760765550239234,
+            "max": 0.9900990099009901
+          },
+          "rms_m": {
+            "min": 0.0025690926636715546,
+            "p05": 0.003046784568296017,
+            "median": 0.0038546134594346433,
+            "p95": 0.005141929691889512,
+            "max": 0.007001307583389321
+          },
+          "fit_gap_s": {
+            "min": 0.0,
+            "p05": 0.09988601699933497,
+            "median": 0.10076649399888993,
+            "p95": 0.1060174755002663,
+            "max": 0.1088403070007189
+          }
+        },
+        "fit_gap_rule": "seconds since the previous successful scan; zero at the first successful scan",
+        "evaluation_quality": {
+          "n_scans": 2882,
+          "Hxx_below_5_fraction": 0.0,
+          "low_icp_quality_fraction": 0.0
+        }
+      },
+      "bag_topics": {
+        "/imu": 6817,
+        "/odom": 6817,
+        "/scan": 3376,
+        "/cmd_vel": 2051
+      },
+      "rf_control_reference_overlap_s": {
+        "start": 15667.930090049,
+        "end": 15959.2786779
+      },
+      "evaluation": {
+        "dur_s": 291.34858785100005,
+        "n_txn": 968,
+        "n_valid_s": 968,
+        "n_valid_leg_a": 484,
+        "n_timed_ok_outside_window": 0,
+        "first_valid_txn_mono_s": 15667.971474662,
+        "last_valid_txn_mono_s": 15959.275222556,
+        "stop_cutoff_mono_s": 15980.92210407
+      },
+      "file_sha256": {
+        "rf_txn_C2S_R20.csv": "1caca44a6880f5b5f2cf17edd651e9f38e3fdb31fc78a4310eab3dba333abce8",
+        "controls.csv": "998d3e178ed905bd8ce7250ecf0ef342221b12926aab1cd77ab55a3a0256de17",
+        "truth.csv": "04e93a99c96366cad0623fa5409686364b8acb2d52e152c342bfc2ae5c8e1626",
+        "scans_C2S_R20.pkl": "9cc6cf816ce9223f45add4d6fe36733a8deecb58e0b3936790d633b37d5ab8e1",
+        "mapicp_C2S_R20.pkl": "590fd6ec7a0ac797954ec54782e45241bf1838c25548a393bd1a2f0e27391e26"
+      }
+    }
+  },
+  "command": [
+    "C:\\Users\\Myoungsun Kim\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "D:/SLAM_bot/export_short_routes.py",
+    "--short-root",
+    "D:/SLAM_bot/data/short_routes_20261211",
+    "--bc2-root",
+    "D:/SLAM_bot/meas_ffd_ekf_results/phase1_inputs/bc2",
+    "--analysis-root",
+    "D:/SLAM_bot/meas_ffd_ekf_results/phase1_inputs/analysis",
+    "--out",
+    "D:/SLAM_bot/meas_ffd_ekf_results/phase2_short_cache",
+    "--workers",
+    "8"
+  ],
+  "bc2_raw_root": "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw",
+  "workers": 8,
+  "question_id": "FAFB12R5-MEAS-FFD-TRANSFER-PHASE2",
+  "role": "IMPLEMENTER",
+  "gate_e0": {
+    "passed": true
+  },
+  "gate_e1": {
+    "passed": true,
+    "tolerance": 1e-12,
+    "rows": {
+      "B": {
+        "passed": true,
+        "input_sha256": {
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\B\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "6bbe685f9ff7ab6524c75b37518f9f003a1d6a946066f39e5f26846171474577",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\labpc\\serial_20261210T171518Z.bin": "5bfb536f8809428437b2e7fd62f94fad34d9fede836bdfe1d8a0d29dfd6e0971",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\ekf_export\\rf_txn_B.csv": "73007d243be570acc3f33ce69311c94109f74bf8c7951130546f111b344281f9",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\B\\collection\\capture\\rf_stream\\route_001\\route_207603670\\point_0001\\attempt_01\\tag_raw.rfb5": "6b010476f7c9e9c3fa06f453a5d69ef2d7343d1cc74d1d52ac4f5655d4e94b12",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\B\\collection\\capture\\rf_stream\\route_001.piece_0002\\tag_raw.rfb5": "1f186f99aba5f09e742b0ef00c39d794f1d9dfdc68ead931437ad1008ee38561"
+        },
+        "n_txn": 2786,
+        "metrics": {
+          "s": {
+            "max_abs": 0.0,
+            "n_compared": 2716,
+            "n_missing_mismatch": 0
+          },
+          "range_direct_m": {
+            "max_abs": 0.0,
+            "n_compared": 2736,
+            "n_missing_mismatch": 0
+          },
+          "fp_A_dbm": {
+            "max_abs": 0.0,
+            "n_compared": 2723,
+            "n_missing_mismatch": 0
+          },
+          "fp_B_dbm": {
+            "max_abs": 0.0,
+            "n_compared": 2729,
+            "n_missing_mismatch": 0
+          },
+          "fp_A_dbm_uncorrected": {
+            "max_abs": 0.0,
+            "n_compared": 2723,
+            "n_missing_mismatch": 0
+          },
+          "fp_B_dbm_uncorrected": {
+            "max_abs": 0.0,
+            "n_compared": 2729,
+            "n_missing_mismatch": 0
+          }
+        }
+      },
+      "C2": {
+        "passed": true,
+        "input_sha256": {
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\C2\\collection\\capture\\rf_stream\\route_001\\uwb_times.csv": "ab96f49d6fe72c3cf6e2723deb63b43719bea1713c6d1f6e9f481d21dede02aa",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\labpc\\serial_20261210T175121Z.bin": "d58dfef79fd23ed0c5e8b09a1c540d184b287a733cf9388b77b91c5b10efebc5",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\ekf_export\\rf_txn_C2.csv": "17587e1869368e061976d98d935821adf8c12128624a226ca5ec2244450ee473",
+          "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\C2\\collection\\capture\\rf_stream\\route_001\\route_1489517081\\point_0001\\attempt_01\\tag_raw.rfb5": "847238ff03ca36b8027dcc35d0f7a43e9a51d067168134665c23654b35fe5c14"
+        },
+        "n_txn": 1524,
+        "metrics": {
+          "s": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          },
+          "range_direct_m": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          },
+          "fp_A_dbm": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          },
+          "fp_B_dbm": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          },
+          "fp_A_dbm_uncorrected": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          },
+          "fp_B_dbm_uncorrected": {
+            "max_abs": 0.0,
+            "n_compared": 1411,
+            "n_missing_mismatch": 0
+          }
+        }
+      }
+    }
+  },
+  "gate_e2": {
+    "passed": true
+  },
+  "complete": true,
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "legacy_input_sha256": {
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase1_inputs\\bc2\\ekf_export\\bagread.py": "c7472d2fd14a199076f84d5b78481fe01ca154310de6f7511cc6174fac24f4d8",
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\ekf_export\\rfb5.py": "dc32edb0ff06b461ac0483fd8427884db942a97f210519a2257cd4c6dcb09e09",
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase2_inputs\\bc2_raw\\ekf_export\\rf_txn_export.py": "d3c29e2a46b3e8797cb9cf73e14b820fe5c021394344658e089d65571669b0a2",
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase1_inputs\\analysis\\load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase1_inputs\\analysis\\mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+    "D:\\SLAM_bot\\meas_ffd_ekf_results\\phase1_inputs\\bc2\\maps\\REFERENCE_MAP_STATIC_20261203\\reference_map_points.npz": "2a741c871d5ceb388857a286ad658943483bd7394fc933bc1f9e9a9b5d704215",
+    "D:\\SLAM_bot\\data\\short_routes_20261211\\plan_steps.json": "64fb4e8d97e6b08339986871b55fb9b22f8e6caa307b5dce88f1ff4562e1a58b"
+  },
+  "frame_transform": {
+    "REAR0": 2.0476936631970295,
+    "LAT0": 0.00571432716697462,
+    "laser_x_m": -0.064,
+    "map_to_bc2_drive_xy": "x_BC2 = x_map - REAR0; y_BC2 = y_map - LAT0",
+    "published_reference_yaw_to_bc2_yaw_rad": 0.0
+  },
+  "completed_utc": "2026-12-11T11:39:00.917642+00:00",
+  "exit_code": 0
+}
