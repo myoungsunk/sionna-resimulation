@@ -277,3 +277,37 @@ B, C2 and the seven short-route drives: GT (scan-to-map ICP) paths on `REFERENCE
 - GT vs the kit's own LiDAR fit (`lidar_estimate`): dx median -0.3..-2.6 cm, dy within 3 cm, p95 2-5 cm except the R18 x jumps after x 4 m (S1 21 cm, kit side; B 23 cm); trajectory rotation 0.0-0.7 deg; yaw after delta within 0.34 deg except S2 (+1.6 deg, see below).
 - Raw /scan wall fits, no map (`sr_check_wall.csv`, B and C2 included): side walls y -1.0 / +0.97..0.99 m and end wall x 10.2 m in all nine runs; corridor axis in the map-ICP yaw frame +0.01..+0.13 deg; per-scan GT yaw minus wall yaw p95 0.46-0.73 deg; GT y minus wall y median -1.0..+0.7 cm (p95 dev 1.3-2.0 cm); GT x minus end-wall x median 0..-2.0 cm (p95 dev 2.2-5.2 cm).
 - The EKF truth heading is map-ICP yaw minus delta (laser mount yaw, kit reference, as for B/C2), about 2 deg from the corridor axis. S2's delta from its first metre is 0.20 deg against 1.7-2.4 deg elsewhere; `truth.py` now takes `TRUTH_DELTA=full` (whole-drive median, 1.79 deg for S2; default unchanged). S2 rerun with it (`out/ekf_sr_summary_S2_R18_deltafull.csv`): H0 3.15, H2s pose 3.49, H2 M5 kappa 5.13 deg vs 3.15 / 3.16 / 4.50.
+
+## Rerun from the route start (R2) and far-zone s gating (`RERUN_PLAN_ROUTE_START_20261211.md`; `run_rs.py`, `exp_series_rs.py`, `rs/`)
+Run as the plan fixed it: start R2, inclusion = `route_complete` or >= 200 s after the start, v5 settings unchanged, kappa_s 7.31 for every run (B and C2 included), truth delta default (early) for every run.
+Nine runs are on the data branches (B, C2, S1, S2, A1_R19B, A2_R19B, A2_R20, C2S, B_SEAM); the other eight in the plan table are not, so they are not run.
+
+Start times (`rs/starts.py` -> `short_routes/route_start_times.csv`): step starts from `events.jsonl` ROUTE_PHASE (earliest DEPARTURE/MOTION `phase_started_mono` of the station), within 0.05 s of the plan table.
+R13 B and C2 have no `events.jsonl`: step starts from /cmd_vel (header stamp minus wall_minus_mono; steps = command blocks separated by >= 2 s; start = first command - 0.09 s). On the seven short-route runs this proxy is within 0.04 s of `events.jsonl` at every R2; on B it gives 17:20:28.39 against the plan's 17:20:28.36.
+New: C2 R2 17:54:23.41 (2026-12-10, entry 10.1 s), C2S R2 04:50:28.81 (entry 9.3 s). R1: B 17:20:01.75, A2_R20 04:17:49.82.
+EKF time = mono s (bag header stamp - wall_minus_mono), the same clock as `events.jsonl`.
+Start pose check (`out/rs_start_pose_check.csv`, truth at the start time): A2_R19B / A2_R20 R2 (x, y, psi) = (-0.02, -0.31, -0.1 deg) / (-0.02, -0.32, -0.5 deg); A1 (-0.03, +0.29, -0.1 deg); B R2 psi 0.9 deg, R1 psi 90.0 deg; A2_R20 R1 psi -89.7 deg; C2 R2 psi -26.6 deg; C2S R2 psi 12.2 deg (planned turn 12.5 deg).
+
+H2-F (`rs/common_rs.py`): H2 with the s update skipped while the seed-median estimated |x - AXd| >= 2.0 m (range zone 2); range updates kept.
+
+Heading RMSE (deg), seed median, R2 start (P01 in brackets). Included: B, C2, S1, A1, A2_R20, C2S, B_SEAM; diagnostic: S2 (56 s), A2_R19B (103 s).
+
+| run | H0 | H1 | H2 | H2-F | H2s pose |
+|---|---|---|---|---|---|
+| B | 5.02 (5.86) | 29.16 | 3.68 (3.83) | 4.62 (7.25) | 7.07 |
+| C2 | 7.47 (7.73) | 5.21 | 3.45 (3.47) | 3.53 (3.49) | 2.98 |
+| S1_R18 | 7.16 (9.48) | 4.95 | 5.13 (3.10) | 5.13 (3.25) | 5.85 |
+| A1_R19B | 5.07 (6.72) | 3.12 | 5.14 (6.63) | 3.79 (5.17) | 6.44 |
+| A2_R20 | 4.09 (5.31) | 4.39 | 6.05 (9.06) | 5.43 (7.38) | 4.80 |
+| C2S_R20 | 4.53 (4.59) | 3.92 | 4.19 (4.37) | 3.96 (3.90) | 3.52 |
+| B_SEAM055_R20 | 7.76 (8.94) | 18.28 | 7.18 (6.06) | 7.18 (5.83) | 5.00 |
+| S2_R18 (diag) | 2.91 (3.15) | 3.00 | 3.47 (4.50) | 3.47 (4.37) | 2.62 |
+| A2_R19B (diag) | 3.47 (3.89) | 3.21 | 3.17 (7.30) | 3.19 (3.84) | 3.12 |
+
+Last-60 s RMSE, P95, XY RMSE, NEES and mirror-seed counts are in `out/ekf_rs_summary.csv` (no mirror seed in H0/H2/H2-F/H2s on any run; H1 on B and B_SEAM 11-20).
+Judgements (`rs/judge_rs.py` -> `out/rs_judgement.txt`, tie = within 0.5 deg):
+- Q1: H2 worse than H0 on 1/7 included runs at R2 (A2_R20, +1.96 deg) and 1/7 at P01 (A2_R20, +3.75 deg); 4 better and 2 tied in both. Last 60 s: also 1/7 (A2_R20) at both starts. R1: A2_R20 still worse (+2.68), B better.
+  The A2_R19B loss at P01 (+3.4) is gone at R2 (-0.3); S2 stays worse (+0.56) at R2.
+- Q2: H2-F vs H2 at R2: better 2 (A1 -1.35, A2_R20 -0.62), worse 1 (B +0.94), tie 4. S1 and B_SEAM never enter the far zone after R2, so H2-F = H2 there.
+  Adoption rule: A runs not worse than H0 fails (A2_R20 H2-F +1.34 over H0), and the turning-run loss <= 0.5 fails (B +0.94; last 60 s +2.64). Far gating is not adopted under the fixed rule.
+Time series from R2 (`out/exp_series_rs_median_abs_heading_err.csv`): columns as `exp_series_sr` plus `basis` and `H2F_deg`, init error 0 and 30 deg; `t_s` is time since R2.
