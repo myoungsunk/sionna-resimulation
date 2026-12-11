@@ -45,8 +45,33 @@ NEES is well above 3 in every RF arm (consistency fails, as in the sim).
 - Real noise only, nothing injected. Measured LOSO R_ss (0.055-0.089) is larger than the sim's.
 - Per-txn s residual is time-correlated (lag-1 autocorr 0.80 B, 0.73 C2); the EKF assumes white.
 - Range in the drive is ~0.1 m shorter than the sweep model (median residual -0.108 m B, -0.078 m C2); on B this pushes heading through the lateral coupling and H1 diverges.
-- Gyro scale error ~2% (first 90 deg turn: gyro 89.5 vs LiDAR 91.3); Q uses ARW 0.06 deg/sqrt(s) + 1% scale.
+- Gyro scale fitted on the whole run against truth is 1.008 (B) / 1.012 (C2); correcting it does not reduce heading error (out/heading_attribution.csv). Q uses ARW 0.06 deg/sqrt(s) + 1% scale.
 - k5 = R x5, the sim's predefined diagnostic.
 
 ## LiDAR path check (fig1)
 The jitter in the late corridor of the kit's `lidar_estimate` is x slip in its scan fit, not robot motion: beyond drive x 4 m the kit fit has x information hxx 0.1-0.3, while map ICP has Hxx 15-34, scan-to-scan x jitter 0.3-1.4 cm (kit 4-7.5 cm), residual RMS 4 mm. Direct end-wall ranging and wheel odom agree with map ICP. y, yaw and the lap-2 lateral drift (y 0.42 to 0.58 m) are real.
+
+## Why the RF heading is poor (diag/, out/heading_attribution.csv)
+Variants of the s-only EKF (H2s, M5) at the same truth trajectory, heading RMSE deg (kappa 5 / kappa 1):
+
+| run | measured s | s = h(truth) + packet noise | s = h(truth) + measured residual, time-shuffled | measured s, gyro scale corrected |
+|---|---|---|---|---|
+| B full | 5.5 / 8.8 | 2.8 / 2.0 | 1.6 / 3.3 | 4.7 / 8.3 |
+| B lap1 | 7.6 / 11.8 | 2.4 / 2.1 | 1.7 / 2.8 | 6.8 / 11.4 |
+| C2 full | 3.4 / 4.1 | 1.9 / 1.4 | 1.9 / 1.3 | 3.5 / 4.1 |
+
+1. The s model error is a fixed function of pose, not noise. 72% (B) / 59% (C2) of the residual variance is in the slow part (15-txn mean), and the pose-binned residual repeats across laps (corr 0.85-0.90). The same residual magnitude shuffled in time gives 1.6 deg; in its real order 5.5 deg. Consecutive txns share the same error, so the filter cannot average it out and NEES runs far above 3.
+2. The error is already present at the sweep stations. The pose-mean s departs from c0 + a cos2psi + b sin2psi by 0.22 RMS in-sample (packet noise contributes about 0.02); adding 1psi and 4psi terms only reaches 0.19. The residual decorrelates within 10-20 deg of psi (lag-1 autocorr 0.37, lag-2 -0.12), a fine angular ripple a low-order model cannot hold. LOSO (0.215) is about equal to in-sample, so station spacing is not the limit. (out/station_harmonics.txt)
+3. Geometry of B. a >> b, so s is near its extremum at psi = 0/180 deg, the corridor direction. Along the corridor |ds/dpsi| has median 0.30 vs 0.60 across (C2 median 1.40). B drives along the corridor 72% of the time, so the same s error becomes a median heading bias of 16 deg along vs 9 deg otherwise (C2 8 / 5). This is why B is worse than C2.
+4. Lateral offset contributes in B only. The drive runs at |dy| 0.35-0.6 m while the sweep line is at |dy| < 0.03 m. B residual RMS rises 0.15 -> 0.23 with |dy|, but a dy correction fitted on one run does not transfer to the other (B -> C2: 0.232 -> 0.266).
+
+## Dead reckoning vs absolute heading (diag/odom_traj.py, out/odom_traj_summary.csv, out/fig3)
+Start pose aligned to truth. A = /odom pose (wheel distance + IMU yaw), B = wheel distance + integrated /odom angular rate, C = wheel distance + truth heading.
+
+| run | path | A XY RMSE / final | B XY RMSE / final | C XY RMSE / final | A heading final |
+|---|---|---|---|---|---|
+| B full (835 s) | 28.5 m | 21.9 / 50.5 cm | 17.5 / 40.9 cm | 4.9 / 4.9 cm | -11.6 deg |
+| B lap1 (460 s) | 16.3 m | 10.7 / 19.4 cm | 10.0 / 17.3 cm | 3.5 / 0.3 cm | -6.4 deg |
+| C2 full (426 s) | 14.3 m | 26.0 / 56.7 cm | 25.8 / 57.6 cm | 7.0 / 9.5 cm | +11.2 deg |
+
+With an exact heading the remaining error is wheel distance only, about 0.2-0.7% of the path.
