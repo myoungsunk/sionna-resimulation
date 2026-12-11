@@ -1,6 +1,6 @@
 # RA-SWFG · Track B core
 
-Question `RA-SWFG-20261211`. The code and input pins are in [track_b.yaml](track_b.yaml). The supplied manifest contains seed 0, so the diagnostic gate table and final five-seed adoption are separate.
+Question `RA-SWFG-20261211`. The code and input pins are in [track_b.yaml](track_b.yaml). The original input bundle contains seed 0. The certified extension adds four DR draws to each of the same RF and ground-truth tracks.
 
 | File | Interface |
 | --- | --- |
@@ -60,3 +60,18 @@ Use `--condition-list` with a JSON list of condition keys
 The supplemental run emits traces and a manifest without campaign-level scores or a gate decision.
 Pass each closed shard directory and its lock as another `--reuse-graph` / `--reuse-graph-lock` pair
 when assembling the full matrix.
+
+## Five-seed evaluation
+
+```powershell
+python -B -m research.RA_SWFG_20261211.extend_inputs --inputs SEED0_INPUTS_JSON --reflect REFLECT_ROOT --s4 S4_ARCHIVE_ROOT --out NEW_PAIRED_DIR --workers 12
+python -B -m research.RA_SWFG_20261211.run --inputs EXTENDED_INPUTS_JSON --seed-zero-inputs SEED0_INPUTS_JSON --reflect REFLECT_ROOT --track-a TRACK_A_OUT --preflight SEED0_PREFLIGHT_JSON --out NEW_RESULT_DIR --source-lock SOURCE_LOCK --b0-certificate SEED0_B0_CERTIFICATE --reuse-graph SEED0_RESULT_DIR --reuse-graph-lock SEED0_SOURCE_LOCK --workers 24
+```
+
+The builder regenerates seed-0 controls and checks them against the reference
+archive before admitting new DR draws. Seed-0 packets remain byte-identical.
+The solver reuses the seed-0 LORO fits and checks that the RF, ground truth and
+timestamps are identical across seeds. B0 uses the applicable frozen algorithms
+on each draw. The five-seed decision uses matched, per-condition metric medians,
+tracks late zero coverage across all draws, and retains per-seed diagnostics
+and the worst observed individual pairs in the output tables.

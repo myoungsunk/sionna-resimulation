@@ -1,4 +1,4 @@
-"""Matched seed-0 scores, distributions and diagnostic acceptance gates."""
+"""Matched scores, distributions and acceptance gates."""
 
 from collections import defaultdict
 from itertools import product
@@ -176,6 +176,8 @@ def _known(value, *, limit):
 
 
 def _risk(row, ref):
+    if 'median_joint_risk' in row:
+        return row['median_joint_risk']
     h, xy = row[f'h_ratio_{ref}'], row[f'xy_ratio_{ref}']
     return max(h, xy) if h is not None and xy is not None else None
 
@@ -188,7 +190,7 @@ def _median_or_none(values):
     return median(values) if all(value is not None for value in values) else None
 
 
-def _gates(rows, guards):
+def _gates(rows, guards, *, late_zero=None, guard_by_seed=None):
     full = [row for row in rows if row['channel'] == 'Full']
     mount0 = [row for row in full if row['case'].endswith('_m0')]
     mount45 = [row for row in full if row['case'].endswith('_m45')]
@@ -210,19 +212,28 @@ def _gates(rows, guards):
     coverage = sum(row['pose_coverage95'] for row in rows) / len(rows)
     nees = [row['pose_nees'] for row in rows]
     nees_mean, nees_median = sum(nees) / len(nees), median(nees)
-    late_zero = sum(row['late_pose_coverage95'] == 0 for row in rows)
-    b0_passed = sum(abs(row['final_bias_deg_s']) <= min(.005, 2 * row['final_bias_sigma_deg_s']) for row in b0)
+    if late_zero is None:
+        late_zero = sum(row['late_pose_coverage95'] == 0 for row in rows)
+    b0_passed = sum(
+        row['median_bias_risk'] <= 1. if 'median_bias_risk' in row
+        else abs(row['final_bias_deg_s']) <= min(.005, 2 * row['final_bias_sigma_deg_s'])
+        for row in b0)
     b0_worst = max(abs(row['final_bias_deg_s']) for row in b0)
     departures = _departures_totals([row for row in guards if row['control'] == 'BB_ORIG' and row['channel'] == 'Full'])
     candidate, baseline = departures['candidate_own_departure_rate'], departures['baseline_own_departure_rate']
+    departure_difference = candidate - baseline if candidate is not None and baseline is not None else None
+    aggregation = 'equal-weight condition means'
+    if guard_by_seed is not None:
+        departure_difference = _median_or_none([row['own_departure_rate_difference'] for row in guard_by_seed])
+        departures.update(own_departure_rate_difference_seed_median=departure_difference, by_seed=guard_by_seed)
+        aggregation = 'equal-weight condition means of seed medians, late-zero counts all seeds'
 
     gates = dict(
         condition1=simultaneous >= 18 and _known(max_h0, limit=1.10),
         condition2=over45 <= 3 and _known(max_45, limit=1.15) and _known(max_r5b, limit=1.05),
         condition3=los_over <= 4 and _known(los_median, limit=1.05) and _known(l2_median, limit=1.25),
         condition4=coverage >= .70 and nees_mean <= 3.5 and nees_median <= 3. and late_zero == 0,
-        condition5=b0_passed >= 10 and b0_worst <= .01 and candidate is not None and baseline is not None
-        and candidate <= baseline + TOL,
+        condition5=b0_passed >= 10 and b0_worst <= .01 and _known(departure_difference, limit=TOL),
     )
     failed_protected = {
         (row['case'], row['bias'], row['seed']) for row in (*mount45, *protected)
@@ -236,7 +247,7 @@ def _gates(rows, guards):
                 native_los=dict(conditions=len(los), heading_ratio_gt_1p10=los_over, median_heading_ratio=los_median,
                                 l2_bias_rmse_ratio_median=l2_median,
                                 undefined_heading_ratios=sum(value is None for value in los_h)),
-                consistency=dict(aggregation='equal-weight condition means', conditions=len(rows),
+                consistency=dict(aggregation=aggregation, conditions=len(rows),
                                  pose_coverage95_mean=coverage, pose_nees_mean=nees_mean,
                                  pose_nees_median=nees_median, late_zero_coverage=late_zero),
                 full_b0=dict(conditions=len(b0), passed=b0_passed, worst_abs_final_bias_deg_s=b0_worst),
@@ -244,14 +255,61 @@ def _gates(rows, guards):
                 residual_diagnostic_conditions=sorted(failed_protected) if diagnostics_due else [])
 
 
+def _bias_risk(row):
+    error = abs(row['final_bias_deg_s'])
+    limit = min(.005, 2 * row['final_bias_sigma_deg_s'])
+    return error / limit if limit > 0 else (float('inf') if error else 0.)
+
+
+def _five_seed_gates(rows, guards, seeds):
+    by_condition = defaultdict(list)
+    for row in rows:
+        by_condition[row['case'], row['channel'], row['bias']].append(row)
+    collapsed = []
+    for group in by_condition.values():
+        first = group[0]
+        combined = {**first, 'seed': 'median'}
+        for field in ('pose_coverage95', 'pose_nees', 'h_ratio_BB_ORIG', 'h_ratio_R0', 'bias_rmse_ratio_R0'):
+            if field in first:
+                combined[field] = _median_or_none([row[field] for row in group])
+        if first['channel'] == 'Full':
+            combined['median_joint_risk'] = _median_or_none([_risk(row, 'BB_ORIG') for row in group])
+        if first['bias'] == 'B0':
+            combined['final_bias_deg_s'] = median(abs(row['final_bias_deg_s']) for row in group)
+            combined['median_bias_risk'] = median(_bias_risk(row) for row in group)
+        collapsed.append(combined)
+
+    protection = [row for row in guards if row['control'] == 'BB_ORIG' and row['channel'] == 'Full']
+    departure_by_seed = []
+    for seed in seeds:
+        totals = _departures_totals([row for row in protection if row['seed'] == seed])
+        candidate, baseline = totals['candidate_own_departure_rate'], totals['baseline_own_departure_rate']
+        difference = candidate - baseline if candidate is not None and baseline is not None else None
+        departure_by_seed.append(dict(seed=seed, **totals, own_departure_rate_difference=difference))
+    late_zero = sum(row['late_pose_coverage95'] == 0 for row in rows)
+    result = _gates(collapsed, guards, late_zero=late_zero, guard_by_seed=departure_by_seed)
+    diagnostic_keys = {(case, 'Full', bias) for case, bias, _ in result['residual_diagnostic_conditions']}
+    result['residual_diagnostic_conditions'] = sorted(
+        (row['case'], row['bias'], row['seed'])
+        for key in diagnostic_keys for row in by_condition[key]
+        if not _known(_risk(row, 'BB_ORIG'), limit=1.05))
+    return result
+
+
 def summarize(rows, guards, config):
-    """Reduce the matched seed-0 matrix, without making a five-seed adoption claim."""
+    """Require the complete frozen seed-0 or five-seed matrix before aggregation."""
     starts = sorted({int(row['start_s']) for row in rows})
+    final_seeds = config['final_seeds']
+    seeds = sorted({int(row['seed']) for row in rows})
+    if seeds != [0] and seeds != final_seeds:
+        raise ValueError(f'incomplete execution seeds: {seeds}')
+    multiseed = seeds == final_seeds
     expected = set(product((f'{r}_a{a}_m{m}' for r, a, m in product(('R2', 'R4', 'R5'), 'AB', (0, 45))),
-                           ('Full', 'Native LoS'), ('B0', 'L0', 'L1', 'L2'), (0,)))
+                           ('Full', 'Native LoS'), ('B0', 'L0', 'L1', 'L2'), seeds))
     by_window = {}
+    by_seed = {str(seed): {str(start): {} for start in starts} for seed in seeds}
     if starts != [30, 40, 140]:
-        raise ValueError(f'incomplete seed-0 score windows: {starts}')
+        raise ValueError(f'incomplete score windows: {starts}')
     for start in starts:
         by_window[str(start)] = {}
         for stage in GRAPH_STAGES:
@@ -262,12 +320,26 @@ def summarize(rows, guards, config):
                     for control in (*_controls(key[1]), *((PREVIOUS[stage],) if stage in PREVIOUS else ()))}
             paired_keys = {(*_condition(row).values(), row['control']) for row in paired}
             if len(trials) != len(observed) or observed != expected or len(paired) != len(paired_keys) or paired_keys != refs:
-                raise ValueError(f'incomplete or duplicate seed-0 scores or guards: {stage}, {start}')
-            by_window[str(start)][stage] = _gates(trials, paired)
+                raise ValueError(f'incomplete or duplicate scores or guards: {stage}, {start}')
+            if multiseed:
+                for seed in seeds:
+                    by_seed[str(seed)][str(start)][stage] = _gates(
+                        [row for row in trials if row['seed'] == seed],
+                        [row for row in paired if row['seed'] == seed])
+                by_window[str(start)][stage] = _five_seed_gates(trials, paired, seeds)
+            else:
+                by_window[str(start)][stage] = _gates(trials, paired)
     scores, departures = _distributions(rows, guards)
-    provisional = [stage for stage in ('B2', 'B3') if by_window['30'][stage]['passed']]
-    final_seeds = config['final_seeds']
+    candidates = ('B2', 'B3')
+    seed0 = by_seed['0'] if multiseed else by_window
+    provisional = [stage for stage in candidates if seed0['30'][stage]['passed']]
     decision = dict(track_transition='PENDING_FIVE_SEED_ADOPTION', primary_start_s=30, diagnostics_by_start_s=by_window,
                     seed0_candidates_passing_all=provisional, required_final_seeds=final_seeds,
-                    missing_final_seeds=sorted(set(final_seeds) - {0}))
+                    missing_final_seeds=sorted(set(final_seeds) - set(seeds)))
+    if multiseed:
+        passing = [stage for stage in candidates if by_window['30'][stage]['passed']]
+        decision.update(track_transition='ADOPT_TRACK_B' if passing else 'STOP_TRACK_B_NOT_ADOPTED',
+                        five_seed_candidates_passing_all=passing, diagnostics_by_seed=by_seed,
+                        aggregation='matched-seed condition medians; mean and worst across conditions; '
+                                    'all seed-condition late-zero counts; median paired own departure-rate difference')
     return dict(paired_distribution=scores, accurate_state_distribution=departures, decision=decision)

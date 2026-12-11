@@ -1,4 +1,4 @@
-"""Run the frozen 96-condition seed-0 RA-SWFG ablation and write evidence."""
+"""Run the frozen RA-SWFG ablation on the original or extended seed matrix."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -18,14 +18,14 @@ import yaml
 
 from research.RA_SWFG_20261211.calibrate import fit_loro
 from research.RA_SWFG_20261211.preflight import (
-    TRACK_A_CONFIG, bind_condition, git, json_write, load_runtime, manifest_check,
+    TRACK_A_CONFIG, audit_motion, bind_condition, git, json_write, load_runtime, manifest_check,
     sha, source_range_offset,
 )
 from research.RA_SWFG_20261211.recovery import (
     admit_b0, admit_graph, condition_name, load_b0, load_graph,
 )
 from research.RA_SWFG_20261211.report import score_condition, summarize
-from research.RA_SWFG_20261211.sliding import replay
+from research.RA_SWFG_20261211.sliding import SolverConfig, replay
 from run_track_a import audit_alignment, csv_write
 from replay import run_variant
 from update import UpdateConfig
@@ -133,7 +133,7 @@ def evaluate(key, entry):
     route = key[0].split('_')[0]
     observer = WORK['observer']
     certified_controls = None
-    if WORK.get('b0_root') is not None:
+    if key in WORK.get('b0_receipts', {}):
         certificate = WORK['b0_receipts'][key]
         estimates.update(load_b0(WORK['b0_root'], certificate, D))
         certified_controls = {(row['start_s'], row['arm']): row for row in certificate['rows']}
@@ -142,7 +142,11 @@ def evaluate(key, entry):
             estimates[arm] = WORK['a_replay'](D, arm, WORK['a_fits'][route], observer=observer)
     stages = dict.fromkeys(estimates, 'B0')
     controls, _ = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
-    parity = b0_parity(controls, key, WORK['reference'])
+    if key[3] == 0:
+        parity = {**b0_parity(controls, key, WORK['reference']), 'scope': 'archived_seed0_scores'}
+    else:
+        parity = dict(scope='regenerated_controls_on_same_seed', score_checks=len(controls),
+                      source_audit_sha256=entry['source_audit']['sha256'])
     base = condition_name(key)
     cached, graph_sha, cache_receipt = None, WORK['meta']['git_sha'], None
     for cache in WORK.get('graph_caches', ()):
@@ -206,11 +210,60 @@ def write_results(out, complete, metadata, settings, preflight, preflight_path):
     return reports['decision'], gate_pass and schur_pass
 
 
+def admit_extended(path, original, settings, config):
+    pinned_hash = settings['paired_input_manifest_sha256']
+    if sha(original) != pinned_hash:
+        raise ValueError('original seed-0 input lineage mismatch')
+    header = read(path)
+    receipt_path = path.parent / 'reproduction_receipt.json'
+    if (header['original_input_manifest_sha256'] != pinned_hash or
+            header['generation_receipt_sha256'] != sha(receipt_path)):
+        raise ValueError('extended input receipt lineage mismatch')
+    receipt = read(receipt_path)
+    if receipt['status'] != 'PASS' or receipt.get('original_input_manifest_sha256') != pinned_hash:
+        raise ValueError('missing passed seeded generation proof')
+    seeds = settings['final_seeds']
+    entries, report = manifest_check(path, {**config, 'seeds': seeds})
+    if report['status'] != 'PASS' or header['seeds'] != seeds:
+        raise ValueError(f'invalid extended input matrix {report}')
+    seed0 = {tuple(row[k] for k in ('case', 'channel', 'bias', 'seed')): row
+             for row in read(original)['conditions']}
+    if any(entries[k] != row for k, row in seed0.items()):
+        raise ValueError('extended input bundle changed frozen seed-0 rows')
+    return entries, seed0, receipt_path
+
+
+def fixed_input_preflight(entries, path, preflight, settings, transition):
+    frozen = {(r['case'], r['seed']): r for r in preflight['conditions']}
+    fields = ('t', 'pose_id', 'rf_t', 'rf_pose_id', 'gt', 'z', 'R', 'mu_bb', 'mu_mb', 'P0',
+              'anchor_xyz', 'robot_z_m')
+    for key, entry in sorted(entries.items()):
+        case, channel, bias, seed = key
+        if seed == 0:
+            continue
+        base = entries[case, channel, bias, 0]
+        with np.load(path.parent / entry['data']['path'], allow_pickle=False) as actual, np.load(
+                path.parent / base['data']['path'], allow_pickle=False) as expected:
+            if any(not np.array_equal(actual[name], expected[name]) for name in fields):
+                raise ValueError(f'changed seed-independent input {key}')
+            if channel == 'Native LoS' and bias == 'B0':
+                settings_jac = settings['jacobian']
+                dr_error = audit_motion(actual, transition, settings_jac['step_rad'])
+                if not dr_error < settings_jac['max_abs_error']:
+                    raise ValueError(f'DR Jacobian check failed {key}: {dr_error}')
+                frozen[case, seed] = {**frozen[case, 0], 'seed': seed,
+                                      'heading_jacobian_reused_identical_pose_and_model': True,
+                                      'dr_factor_jacobian_max_abs_error': dr_error}
+    return {**preflight, 'conditions': [row for _, row in sorted(frozen.items())]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('inputs', 'reflect', 'track-a', 'preflight', 'out'):
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--source-lock', type=Path)
+    parser.add_argument('--seed-zero-inputs', type=Path,
+                        help='Original pinned manifest for a certified five-seed extension')
     parser.add_argument('--b0-certificate', type=Path)
     parser.add_argument('--reuse-graph', type=Path, action='append', default=[])
     parser.add_argument('--reuse-graph-lock', type=Path, action='append', default=[])
@@ -223,22 +276,36 @@ def main():
     if len(args.reuse_graph) != len(args.reuse_graph_lock) or (
             args.reuse_graph and (args.source_lock is None or args.b0_certificate is None)):
         parser.error('reusing graph shards requires both locks and a checked B0 certificate')
+    if args.seed_zero_inputs is not None and (not args.reuse_graph or args.condition_list is not None):
+        parser.error('five-seed evaluation requires the frozen seed-0 graph receipts')
     settings = yaml.safe_load(CONFIG.read_text(encoding='utf-8'))
     source_sha, source_digest = provenance(args.source_lock)
     input_hash = sha(args.inputs)
-    if input_hash != settings['paired_input_manifest_sha256'] or sha(TRACK_A_CONFIG) != settings['track_a_config_yaml_sha256']:
+    if sha(TRACK_A_CONFIG) != settings['track_a_config_yaml_sha256']:
         raise ValueError('changed campaign inputs')
-    metadata = dict(git_sha=source_sha, config_yaml_sha256=sha(CONFIG), seeds=settings['preflight_seeds'],
+    a_settings = yaml.safe_load(TRACK_A_CONFIG.read_text(encoding='utf-8'))
+    generation_receipt = None
+    if args.seed_zero_inputs is None:
+        if input_hash != settings['paired_input_manifest_sha256']:
+            raise ValueError('changed seed-0 campaign inputs')
+        entries, admission = manifest_check(args.inputs, a_settings)
+        if admission['status'] != 'PASS':
+            raise ValueError(f'input preflight failed {admission}')
+        seed0, seeds = entries, settings['preflight_seeds']
+    else:
+        entries, seed0, generation_receipt = admit_extended(args.inputs, args.seed_zero_inputs, settings, a_settings)
+        seeds = settings['final_seeds']
+    metadata = dict(git_sha=source_sha, config_yaml_sha256=sha(CONFIG), seeds=seeds,
                     paired_input_manifest_sha256=input_hash)
+    seed0_meta = {**metadata, 'seeds': settings['preflight_seeds'],
+                  'paired_input_manifest_sha256': settings['paired_input_manifest_sha256']}
     reference, a_fits = read_baseline(args.track_a, settings)
     preflight = read(args.preflight)
-    if (preflight['status'] != 'PASS_CORE_PREFLIGHT' or preflight['paired_input_manifest_sha256'] != input_hash or
-            preflight['seeds'] != metadata['seeds'] or preflight['step_rad'] != settings['jacobian']['step_rad'] or
+    if (preflight['status'] != 'PASS_CORE_PREFLIGHT' or
+            preflight['paired_input_manifest_sha256'] != seed0_meta['paired_input_manifest_sha256'] or
+            preflight['seeds'] != seed0_meta['seeds'] or preflight['step_rad'] != settings['jacobian']['step_rad'] or
             preflight['error_threshold'] != settings['jacobian']['max_abs_error']):
         raise ValueError('mounted observation preflight does not bind to the input')
-    entries, admission = manifest_check(args.inputs, yaml.safe_load(TRACK_A_CONFIG.read_text(encoding='utf-8')))
-    if admission['status'] != 'PASS' or sorted({k[3] for k in entries}) != metadata['seeds']:
-        raise ValueError(f'input preflight failed {admission}')
     jobs = entries
     if args.condition_list is not None:
         keys = [tuple(key) for key in read(args.condition_list)]
@@ -257,21 +324,37 @@ def main():
         context = dict(reflect=args.reflect, reference=reference, a_fits=a_fits, input_path=args.inputs,
                        starts=settings['score_start_s'], meta=metadata, out=args.out)
         if args.b0_certificate is not None:
-            receipts, b0_receipt = admit_b0(args.b0_certificate, entries, metadata, args.track_a,
+            receipts, b0_receipt = admit_b0(args.b0_certificate, seed0, seed0_meta, args.track_a,
                                            context['starts'], b0_parity, reference)
             context.update(b0_root=args.b0_certificate, b0_receipts=receipts)
         worker_init(context)
-        calibration_data = {k: bind_condition(args.inputs, k, e)[0] for k, e in entries.items() if k[2] == 'B0'}
+        if generation_receipt is not None:
+            preflight = fixed_input_preflight(entries, args.inputs, preflight, settings, WORK['transition'])
+        else:
+            calibration_data = {k: bind_condition(args.inputs, k, e)[0] for k, e in entries.items() if k[2] == 'B0'}
         fits, selected = {}, {}
         for route in settings['routes']:
-            development = [data for k, data in calibration_data.items() if k[0].split('_')[0] != route]
-            fits[route], audit = fit_loro(route, development, WORK['observer'], WORK['transition'],
-                                         settings, source_range_offset())
+            if generation_receipt is None:
+                development = [data for k, data in calibration_data.items() if k[0].split('_')[0] != route]
+                fits[route], audit = fit_loro(route, development, WORK['observer'], WORK['transition'],
+                                             settings, source_range_offset())
+            else:
+                # Validate all cached sources and frozen fold hashes below before launching workers.
+                fold_name = f'loro_{route}.json'
+                fold_path = args.reuse_graph[0] / fold_name
+                previous = read(args.reuse_graph[0] / 'delivery_manifest.json')
+                if sha(fold_path) != previous['output_sha256'][fold_name]:
+                    raise ValueError(f'changed frozen fold {route}')
+                audit = read(fold_path)
+                audit = {k: v for k, v in audit.items() if k not in metadata}
+                audit['frozen_fold_sha256'] = sha(fold_path)
+                fit = audit['selected']
+                fits[route] = SolverConfig(**{**fit, 'dr_covariance': np.asarray(fit['dr_covariance'])})
             json_write(args.out / f'loro_{route}.json', audit, metadata)
             selected[route] = audit['selected']
             print(f'{route} LORO frozen: {audit["selected"]}', flush=True)
         WORK['fits'] = context['fits'] = fits
-        graph_caches = [admit_graph(root, lock, args.source_lock, metadata, selected)
+        graph_caches = [admit_graph(root, lock, args.source_lock, seed0_meta, selected)
                         for root, lock in zip(args.reuse_graph, args.reuse_graph_lock, strict=True)]
         context['graph_caches'] = graph_caches
         WORK.update(context)
@@ -314,6 +397,8 @@ def main():
             numpy=np.__version__, scipy=scipy.__version__, started_utc=start,
             finished_utc=datetime.now(timezone.utc).isoformat(), exit_code=exit_code,
             expected_conditions=len(jobs), completed_conditions=len(complete), matrix_conditions=len(entries),
+            seed_extension_receipt_sha256=sha(generation_receipt) if generation_receipt else None,
+            original_input_manifest_sha256=seed0_meta['paired_input_manifest_sha256'],
             canonical_b0=b0_receipt,
             reused_graph=[dict(receipt_sha256=cache['receipt_sha256'], git_sha=cache['git_sha'],
                                conditions=sum(result['reused_graph_receipt_sha256'] == cache['receipt_sha256']

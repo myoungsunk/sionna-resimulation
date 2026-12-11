@@ -83,7 +83,7 @@ def admit_graph(root, old_lock_path, current_lock_path, metadata, fits):
     old_lock, new_lock = read(old_lock_path), read(current_lock_path)
     if receipt['source_lock_sha256'] != sha(old_lock_path) or receipt['git_sha'] != old_lock['git_sha']:
         raise ValueError('unverified prior graph source')
-    admin = {'run.py', 'report.py', 'recovery.py', 'certify_b0.py'}
+    admin = {'run.py', 'report.py', 'recovery.py', 'certify_b0.py', 'extend_inputs.py', 'test_report.py'}
     def solver_sources(lock):
         return {name: value for name, value in lock['files'].items()
                 if not (name.startswith('research/RA_SWFG_20261211/') and Path(name).name in admin)}
