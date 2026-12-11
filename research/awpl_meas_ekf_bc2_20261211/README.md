@@ -133,3 +133,29 @@ Heading RMSE (deg) / XY RMSE (cm), h = 1.335 m:
 - With the per-station table, h between 1.27 and 1.40 m changes heading by 0.1 deg or less; the table absorbs the height.
 - With one P012 bias the result depends on h: B lap1 H2 M5 is 2.52 deg at h = 1.27 and 4.97 deg at 1.40.
 - H1 (range only) on B still diverges for every h and bias model (25-50 deg).
+
+## EKF v4: h = 1.568 m with a range-bias model instead of the per-station table (run_v4.py, out/ekf_v4_summary.csv, out/range_geometry_v4.csv)
+Geometry: anchor 1.8 m, tag antenna 0.232 m, h = 1.568 m (confirmed). With h fixed, the sweep range minus geometry grows from 0.91 m at nadir to 1.13 m at 25 deg elevation.
+Range-bias models (fit to all 26 sweep stations, leg A range in the EKF as before):
+
+| Model | Parameters | Sweep station rms | Mean residual, abs(dx) > 2.5 m |
+|---|---|---|---|
+| table (v2) | rbias per station | 0 (in-sample) | 0 |
+| const (P012) | b = 0.881 m | 17.9 cm | +24.6 cm |
+| elev | b = 0.843 + 0.305 cos(el) m, el = elevation angle | 3.1 cm | +1.6 cm |
+| scale | r = 1.119 d + 0.750 m | 3.8 cm | -1.8 cm |
+
+Elevation model and range scale cannot be told apart with one anchor height.
+
+Heading RMSE (deg) / XY RMSE (cm), H2 M5 kappa_s (the best B arm in v2); table reproduces v2 exactly:
+
+| Segment | table (v2) | const | elev | scale | H0 |
+|---|---|---|---|---|---|
+| B full | 3.84 / 15.8 | 5.75 / 19.3 | 3.88 / 14.5 | 4.41 / 14.8 | 5.86 / 28.4 |
+| B lap1 | 3.44 / 14.7 | 9.01 / 22.8 | 2.33 / 12.1 | 2.42 / 13.5 | 2.81 / 21.9 |
+| B lap2 | 5.58 / 26.4 | 10.02 / 45.9 | 5.26 / 18.5 | 5.91 / 24.2 | 2.51 / 20.1 |
+| C2 | 3.35 / 15.6 | 3.24 / 18.1 | 3.51 / 16.5 | 3.43 / 19.0 | 7.73 / 33.0 |
+
+- Two parameters in elevation replace the 26-station table with no loss on B full or C2, and B lap1 heading (2.33 deg) beats dead reckoning (2.81 deg) for the first time.
+- Best per segment with elev: B lap2 H2 M4 pose-indexed state 4.09 / 13.4; C2 H2 M4 kappa_s 3.33 / 16.5.
+- H1 (range only) on B still diverges (elev 30.8 deg full, 19.3 deg lap1). NEES of H2 stays above 10 on B, so the filter is still overconfident there.
