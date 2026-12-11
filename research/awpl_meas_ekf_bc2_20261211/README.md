@@ -106,3 +106,27 @@ Heading RMSE deg / XY RMSE cm (median of 20 seeds); v1 numbers are from out/ekf_
 
 - Leg-A range is the largest single gain on B.
 - The pose-indexed s state makes C2 consistent (NEES 3.6). On B it is worse along the corridor: heading barely changes there, so the s-error state and psi trade against each other.
+
+## EKF v3: range geometry from measured heights (run_v3.py, out/ekf_v3_summary.csv, out/range_geometry_v3.csv)
+Heights given on 2026-12-11: anchor 1.8 m above the floor, tag antenna 0.40-0.53 m, so the anchor-tag vertical gap h is 1.27-1.40 m (mid 1.335 m).
+These do not agree with the 1.568 m measured at P012: 1.8 - 1.568 = 0.232 m, which is the tag height (z_m) in the RT comparison file.
+If h is 1.27-1.40 m, a 1.568 m straight-line distance at P012 needs a 0.66-0.92 m horizontal offset. The heights or the 1.568 m need checking.
+
+Two range-bias models, everything else as v2 (H0 and H2s use no range and are unchanged):
+- `table`: rbias(dx) = sweep median range - sqrt(dx^2 + dy^2 + h^2), per station (an elevation-dependent antenna delay).
+- `const`: one bias from P012, b = r_med(P012) - h (1.18 / 1.11 / 1.05 m for h = 1.27 / 1.335 / 1.40).
+
+With one bias from P012, the sweep range beyond |dx| = 2.5 m is still +8 / +12 / +15 cm long (+25 cm at h = 1.568), so the delay grows as elevation drops.
+
+Heading RMSE (deg) / XY RMSE (cm), h = 1.335 m:
+
+| Segment | Best arm | table | const (P012) | v2 (h 1.568, table) | H0 |
+|---|---|---|---|---|---|
+| B full | H2 M5 kappa_s | 3.46 / 15.0 | 3.96 / 14.9 | 3.84 / 15.8 | 5.86 / 28.4 |
+| B lap1 | H2 M5 kappa_s | 3.39 / 14.2 | 3.80 / 14.4 | 3.44 / 14.7 | 2.81 / 21.9 |
+| B lap2 | H2 M4 pose state | 4.02 / 17.9 | 4.07 / 20.9 | 4.06 / 20.6 | 2.51 / 20.1 |
+| C2 | H2 M4 kappa_s | 3.16 / 15.7 | 3.06 / 15.6 | 3.15 / 16.1 | 7.73 / 33.0 |
+
+- With the per-station table, h between 1.27 and 1.40 m changes heading by 0.1 deg or less; the table absorbs the height.
+- With one P012 bias the result depends on h: B lap1 H2 M5 is 2.52 deg at h = 1.27 and 4.97 deg at 1.40.
+- H1 (range only) on B still diverges for every h and bias model (25-50 deg).
