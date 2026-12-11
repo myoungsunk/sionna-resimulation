@@ -12,6 +12,10 @@ def inputs(run):
     ti=np.array([d['stamp_ns'] for d in I])*1e-9-w*1e-9; wz=np.array([d['w'][2] for d in I])
     to=np.array([d['stamp_ns'] for d in O])*1e-9-w*1e-9; px=np.array([d['p'][0] for d in O]); py=np.array([d['p'][1] for d in O])
     vx=np.array([d['v'][0] for d in O])
+    if len(ti)!=len(to) or not np.allclose(ti,to):  # short-route runs: one extra /imu or /odom message; keep stamps present in both
+        ki=np.isin(I_ns:=np.array([d['stamp_ns'] for d in I]),O_ns:=np.array([d['stamp_ns'] for d in O])); ko=np.isin(O_ns,I_ns)
+        assert ki.sum()>=len(ti)-3 and ko.sum()>=len(to)-3, (len(ti),len(to),ki.sum(),ko.sum())
+        ti,wz=ti[ki],wz[ki]; to,px,py,vx=to[ko],px[ko],py[ko],vx[ko]
     assert np.allclose(ti,to)
     dp=np.r_[0,np.hypot(np.diff(px),np.diff(py))]*np.sign(np.r_[0,vx[1:]+vx[:-1]]+1e-12)
     return pd.DataFrame(dict(t=ti,wz=wz,ds=dp))

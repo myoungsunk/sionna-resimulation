@@ -10,6 +10,10 @@ def still_flags(run,n_odom,ds):
     to=np.array([r[0] for r in c.execute('select timestamp from messages where topic_id=? order by timestamp',(tid('/odom'),))])*1e-9
     C=[(r[0]*1e-9,_tw(bytes(r[1]))) for r in c.execute('select timestamp,data from messages where topic_id=? order by timestamp',(tid('/cmd_vel'),))]
     tc=np.array([x[0] for x in C]); act=np.array([abs(x[1][0])>1e-4 or abs(x[1][5])>1e-4 for x in C])
+    if len(to)!=n_odom:  # match inputs(): keep /odom messages whose header stamp is also an /imu stamp
+        import load
+        Os=np.array([d['stamp_ns'] for d in load.bag(run,'/odom')]); Is=np.array([d['stamp_ns'] for d in load.bag(run,'/imu')])
+        to=to[np.isin(Os,Is)]
     assert len(to)==n_odom
     ta=tc[act]; j=np.searchsorted(ta,to); near=np.zeros(len(to),bool)
     for jj in (j-1,j):

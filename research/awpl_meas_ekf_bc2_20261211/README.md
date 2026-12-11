@@ -231,3 +231,31 @@ The added bias is constant; real bias also walks with temperature, so these are 
 
 ### Time series for plotting (`exp_series.py`, `out/exp_series_median_abs_heading_err.csv`)
 Seed-median |heading error| (deg) vs time, same settings as Exp 1/2 (ZUPT on, 20 seeds). Columns: run, seg, init_err_deg (0 or 30), t_s, H0_deg, H2_M5_kappa_s_deg. B full 2699 rows (835 s), C2 full 1406 rows (426 s) per initial error. The 0 deg rows are the curves in `exp2_error_vs_time.png`.
+
+## Short-route drives, 2026-12-11 afternoon (`run_sr.py`, `truth_sr.py`, `short_routes/`, `out/ekf_sr_summary.csv`, `out/truth_sr_quality.csv`)
+Data: branch `data/short-routes-20261211`, folder `data/short_routes_20261211/` (S1_R18, S2_R18, A1_R19B, A2_R19B, A2_R20, C2S_R20, B_SEAM055_R20). C2_NARROW and C2_STEEP were not on the branch.
+Latest EKF as in v5: v4 geometry (h = 1.568 m, elevation range bias), ZUPT on every arm, 20 seeds, full drive (truth ∩ txn window).
+All observation-model constants (station table, R_ss, R_rr, |dy| factor) are the station-sweep / B / C2 values; kappa_s = mean of the B and C2 values (7.31). Nothing was tuned on these runs.
+The new drives are hardware revisions R18 / R19B / R20, while the station sweep and B/C2 are R13, so the s model is carried across revisions untested.
+Truth: same scan-to-reference-map ICP. All 7 runs: no NaN, median rms 3.7-4.2 mm, inliers 0.94-0.96. Yaw offset delta 1.7-2.4 deg except S2_R18 at 0.20 deg, so S2 heading numbers may carry a ~2 deg truth offset.
+RF tables: `short_routes/rf_txn_export_sr.py` (same columns as the B/C2 export, x_m/y_m blank). Scans: `short_routes/mkscans.py`, then `mapicp.py`.
+Loader fix: A1_R19B and A2_R20 have one more /imu than /odom message; `ekf_meas.inputs` and `still.still_flags` now keep only stamps present in both (at most 3 dropped). B/C2 are unchanged (identical stamps).
+A2_R20 kit y stays in -0.32..0 m, i.e. the y -0.3 plan, not y -0.5.
+
+Heading RMSE (deg), seed median:
+
+| run | path m | H0 DR | H1 range | H2s pose | H2 M5 kappa | H2 M4 pose |
+|---|---|---|---|---|---|---|
+| S1_R18 | 16.6 | 9.48 | 8.90 | 4.00 | 3.10 | 3.10 |
+| S2_R18 | 4.3 | 3.15 | 4.11 | 3.16 | 4.50 | 4.27 |
+| A1_R19B | 11.4 | 6.72 | 3.78 | 9.94 | 6.63 | 5.59 |
+| A2_R19B | 5.1 | 3.89 | 3.97 | 6.05 | 7.30 | 6.12 |
+| A2_R20 | 9.9 | 5.31 | 5.22 | 8.13 | 9.06 | 8.62 |
+| C2S_R20 | 9.9 | 4.59 | 3.80 | 3.53 | 4.37 | 3.74 |
+| B_SEAM055_R20 | 22.1 | 8.94 | 17.69 | 4.86 | 6.06 | 7.72 |
+| (ref) B full, R13 | | 5.86 | | 6.75 | 3.77 | |
+| (ref) C2 full, R13 | | 7.73 | | 2.97 | 3.50 | |
+
+XY RMSE (cm): S1 24.2 / 21.5 / 17.8 / 16.7 / 16.5; S2 17.4 / 20.7 / 15.9 / 23.3 / 21.0; A1 34.8 / 16.5 / 51.6 / 26.4 / 20.0; A2_R19B 14.8 / 15.4 / 15.7 / 17.8 / 17.3; A2_R20 26.3 / 20.3 / 41.9 / 48.8 / 47.6; C2S 20.5 / 20.3 / 18.3 / 21.0 / 19.6; B_SEAM 34.6 / 44.4 / 28.3 / 17.0 / 20.9 (same arm order).
+NEES (3-state, expected 3): H0 2.7-3.6 and H2s pose 2.7-6.4 on every run; H2 M5 kappa 7-63 and H1 up to 162 (B_SEAM) are overconfident.
+Reading: on the long drives where DR drifts (S1, B_SEAM) every s arm beats DR by 4-6 deg, as on B/C2. On the A runs (straight lines along x through the anchor's x, |y| <= 0.35 m) every s arm is worse than DR by 1-4 deg. S2 and C2S are within ~1 deg of DR.
