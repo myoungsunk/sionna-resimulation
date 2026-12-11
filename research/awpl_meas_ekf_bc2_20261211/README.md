@@ -259,3 +259,8 @@ Heading RMSE (deg), seed median:
 XY RMSE (cm): S1 24.2 / 21.5 / 17.8 / 16.7 / 16.5; S2 17.4 / 20.7 / 15.9 / 23.3 / 21.0; A1 34.8 / 16.5 / 51.6 / 26.4 / 20.0; A2_R19B 14.8 / 15.4 / 15.7 / 17.8 / 17.3; A2_R20 26.3 / 20.3 / 41.9 / 48.8 / 47.6; C2S 20.5 / 20.3 / 18.3 / 21.0 / 19.6; B_SEAM 34.6 / 44.4 / 28.3 / 17.0 / 20.9 (same arm order).
 NEES (3-state, expected 3): H0 2.7-3.6 and H2s pose 2.7-6.4 on every run; H2 M5 kappa 7-63 and H1 up to 162 (B_SEAM) are overconfident.
 Reading: on the long drives where DR drifts (S1, B_SEAM) every s arm beats DR by 4-6 deg, as on B/C2. On the A runs (straight lines along x through the anchor's x, |y| <= 0.35 m) every s arm is worse than DR by 1-4 deg. S2 and C2S are within ~1 deg of DR.
+
+### Checks on the short-route results (`diag/lagcheck.py`, `diag/scheck.py`, `out/sr_check_*.txt`)
+- Same code on B/C2 (`run_sr.py` with the B/C2 data, `out/sr_check_repro_bc2.txt`): B H0 5.86 / H2s 6.75 / H2 M5 kappa 3.83, C2 7.73 / 2.97 / 3.47 deg. This matches v5 Exp 4 (ZUPT, measured gyro); M5 kappa differs by < 0.06 deg because kappa_s is the B/C2 mean here.
+- Range residual vs truth geometry (`sr_check_range.txt`): bias +0.83..+0.97 m and MAD 5-11 cm on the new runs, vs +0.93 / +0.95 m and 9-12 cm on B / C2, so anchor position and frame match. The residual is nearly flat in time lag (+-2 s), so it does not pin the clock offset.
+- s vs M5 model at the truth pose, |dx| < 2.5 m (`sr_check_s.txt`): corr 0.70-0.99, bias within +-0.07, slope 0.71-0.99 on the new runs, vs corr 0.95 / 0.74 on B / C2, so the s sign and scale carry over from R13 to R18-R20. Model |ds/dpsi| is also listed per run.
