@@ -1,0 +1,121 @@
+{
+ "created_local": "2026-12-09T11:36:00+0900",
+ "python": "3.13.15",
+ "numpy": "2.2.4",
+ "matplotlib": "3.11.1",
+ "commands": [
+  "python -I scripts/extract_r5.py <ART> <DATA_FUSION>",
+  "python -I scripts/old_wall.py <ART> <DATA_FUSION>",
+  "python -I scripts/fuse.py <ART> <DATA_FUSION>  (stdout in fuse_stdout.txt)",
+  "python -I scripts/wall_position.py <ART> <DATA_FUSION>",
+  "python -I scripts/fuse.py <ART> <DATA_FUSION> 4 <DATA_FUSION>/grouping_wall_lateral <DATA_FUSION>/wall_position.csv",
+  "python -I scripts/station_map_plot.py <ART> <DATA_FUSION>/grouping_wall_lateral <DATA_FUSION>/wall_position.csv",
+  "python -I scripts/overview.py <DATA_FUSION>/grouping_wall_lateral fp|early",
+  "python -I scripts/compare_cases.py <DATA_FUSION> <DATA_FUSION>/grouping_wall_lateral fp|early",
+  "grouping_hybrid_lateral/positions_hybrid.csv from wall_position.csv (END_WALL if end-wall width within 2 cm of 197.8 or 180.0 cm, else FLAT_WALL)",
+  "python -I scripts/fuse.py <ART> <DATA_FUSION> 4 <DATA_FUSION>/grouping_hybrid_lateral <DATA_FUSION>/grouping_hybrid_lateral/positions_hybrid.csv",
+  "python -I scripts/station_map_plot.py <ART> <DATA_FUSION>/grouping_hybrid_lateral <DATA_FUSION>/grouping_hybrid_lateral/positions_hybrid.csv",
+  "python -I scripts/overview.py <DATA_FUSION>/grouping_hybrid_lateral fp|early",
+  "python -I scripts/power_extremes.py <DATA_FUSION>",
+  "python -I scripts/heading_shift.py <DATA_FUSION>",
+  "python -I scripts/power_compression.py <ART> <DATA_FUSION>",
+  "python -I scripts/extract_r5.py <ART> <DATA_FUSION> clock  (writes only rf_probes_r5_clock.csv, run_info_r5_clock.json)",
+  "python -I scripts/clock_range_compare.py <DATA_FUSION>",
+  "python -I paper1_fig4a_eq5/fig4a_eq5.py <Downloads>/PAPER1_AWPL_STATION_ANALYSIS_20261207.zip  (zip sha256 in fig4a_eq5_run.json)",
+  "python -I scripts/run_info.py <ART> <DATA_FUSION>"
+ ],
+ "inputs": {
+  "HANDOFF_DATA_FUSION_YAW_CURVES_20261206_KO.md": "f92f6961c9289fd3eb0cbee632b750418ce8cb6c4a16c54f6e5a339bcff31c10",
+  "run3_fafb_20261128/F6_Left_Sweep_Shadow_Pi_Source_FAFB12R5_20261204.zip": "971e34ab0138b806cd5d6befcddfd131c5e8d72fd914dbd7231482aca1b1f283",
+  "run3_fafb_20261128/F6_Left_Sweep_Shadow_Pi_Source_FAFB11R2_20261201.zip": "e3b326f59b869cb63da840a80fa3ce011df88635dfb69099de4f9b5000333e5a",
+  "pi_rf_retrieval_P001_P024_20261206/RF_SHA256.txt": "1d52aff9e6641a718a6c9ca8752a2fb46152c58ecd7fbbf51f60f187715a7588",
+  "pi_rf_retrieval_P025_static2_20261206/RF_SHA256.txt": "d2458b273496987a2bec3e9f4752961c5ea2cab83823b3b0759b0f70658ce4a7",
+  "DATA_REORG_20261203/station_angle_map.csv": "25ed6b1699e9c4f2578acf5f40dd435727dbc0ad40b34d10abfe5af02a6f6f26",
+  "DATA_REORG_20261203/rf_probes.csv": "2ae3339019278fe55158aa20b988b508467a2244d7ce7e15bfb9bf4fa5f75a45",
+  "DATA_REORG_20261203/stations_summary.csv": "b5b57954627aa0fdeb59c9f0786114393c598495fab0df60ba867fb129a3c5a2",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/centre_match.csv": "39348bd6fe2247beb57715516c4aadb6d32e8df6517195480429034731356a6b",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/p012_curve.csv": "6c660c599212b490c868f5c8db29d747fc2b9256dfc9efc621e0fecdd35f7a15",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/p019_curve.csv": "b0d9b6ded1f5f7286a68af14662401a47a9af9c8e979be726708a63927aeaed5",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/p022_curve.csv": "1f5d227ff927068f03148a4f004530431ae1ecf57e19486a520172df264229ce",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/p023_curve.csv": "0f28b53da6b64148a51b0f0573ec29ef10aae2fe2b1459217dad12c49465af7c",
+  "run3_fafb_20261128/evidence_fusion_example_20261206/SHA256SUMS_EXAMPLE.txt": "d24a9c32c30de09931b1e4982002a43b4579b3da23a864fda77520bc72c2343e",
+  "pi_full_F6_RUN3_FAFB12R5_ND_20261206/F6_RUN3_FAFB12R5_ND_20261204T072922Z.FULLCOPY_20261206.SHA256": "8eb2b0c6a147e123fbf40f0ec69137e891f005c32bf3d09399e1f280d9d761cd"
+ },
+ "scripts": {
+  "clock_range_compare.py": "240cfc9b1883827eceaff002a78514b25ec84656bee9b7f6f4a2f9687b74c95c",
+  "compare_cases.py": "eb5da9407f8a9d0acd3071eb520ba85ddefe37aed386d0ba836c7725b5031294",
+  "extract_r5.py": "d259c09bda1b47aa49bd1ee4875bafdad4885304bbe4314ade53abeab997a892",
+  "fuse.py": "47b99524fb84f927c4adc569ad45fac67afd835040bf59367650eb7553605fb0",
+  "heading_shift.py": "50cd4a19e8998a7cafdefe0e0fc9735ca1dc0673d2b15827c42f68b08df05137",
+  "old_wall.py": "de375c0a78f15eb2c83c8ac673c77afe5c3468df2280b58703c4df90d82f8918",
+  "overview.py": "847979407807ffdd14eb803215351e242772e6c2c9a1462335ec4bfc009803dd",
+  "power_compression.py": "6c7caf88471becb5298fcad8b8ca3b0ae9e66c5a2f67c9a1e1053420934ecc3d",
+  "power_extremes.py": "0d0a63f0f6bdf7c628d0059862d4907b2266e724ad270988f1b8f73be5b4f149",
+  "rfcore.py": "14de867e0342bc1c7c0e05c87d6da515823553d41fac0ba06c267b692e61b03e",
+  "run_info.py": "4e688d4117649f6a0d0bc7faa72a79ce4d9356e2b50a02d4491f10799300634d",
+  "station_map_plot.py": "1fcd847856ad5ec9ca564c890ecc9c4e9502e7cc86a02574fe174d646d9a7008",
+  "wall_position.py": "02dd1a7e1666c56cf1b1bdb1647d9d7fb47cbe9c9a85b25ad9a06a054aff9118"
+ },
+ "extract_r5": {
+  "created_local": "2026-12-06T21:42:33+0900",
+  "elapsed_s": 15.2,
+  "script": "scripts/extract_r5.py",
+  "script_sha256": "58364496d5659df1c8cf6670e5c0c76f740165658a2c5d439299d9316aa86231",
+  "rfcore_sha256": "14de867e0342bc1c7c0e05c87d6da515823553d41fac0ba06c267b692e61b03e",
+  "python": "3.13.15",
+  "numpy": "2.2.4",
+  "inputs": {
+   "r5_zip": {
+    "path": "run3_fafb_20261128\\F6_Left_Sweep_Shadow_Pi_Source_FAFB12R5_20261204.zip",
+    "sha256": "971e34ab0138b806cd5d6befcddfd131c5e8d72fd914dbd7231482aca1b1f283"
+   },
+   "rf_sha256_lists": {
+    "pi_rf_retrieval_P001_P024_20261206/RF_SHA256.txt": "1d52aff9e6641a718a6c9ca8752a2fb46152c58ecd7fbbf51f60f187715a7588",
+    "pi_rf_retrieval_P025_static2_20261206/RF_SHA256.txt": "d2458b273496987a2bec3e9f4752961c5ea2cab83823b3b0759b0f70658ce4a7"
+   }
+  },
+  "counters": {
+   "ctrl_route_checked": 84882,
+   "cir_crc_ok": 84882
+  },
+  "heading_status_to_yaw_source": {
+   "ANCHOR->ANCHOR": 32,
+   "UNCONFIRMED->ODOM": 10,
+   "LIDAR->LIDAR": 1032
+  },
+  "checks": {
+   "delta_rx_minus_fw_m": {
+    "n": 28037,
+    "median": -0.0,
+    "p01": -3e-06,
+    "p99": 3e-06,
+    "min": -2.4e-05,
+    "max": 5e-06
+   },
+   "fp_dbm_formula_minus_record": {
+    "n": 114044,
+    "median": 0.0,
+    "p01": -0.0,
+    "p99": 0.0,
+    "min": -0.0,
+    "max": 0.0
+   },
+   "raw_stamp_index": {
+    "n": 114044,
+    "median": 985.1875,
+    "p01": 984.8125,
+    "p99": 985.5625,
+    "min": 983.9375,
+    "max": 991.8125
+   },
+   "fp_dbm_cir3_own_minus_record": {
+    "n": 84882,
+    "median": 0.055753,
+    "p01": -0.841199,
+    "p99": 1.609341,
+    "min": -5.946563,
+    "max": 5.348392
+   }
+  }
+ }
+}
