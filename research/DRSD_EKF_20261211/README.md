@@ -34,3 +34,9 @@ Use a committed checkout. Fetch the legacy runtime with the historical `reflect_
 - `source_audit` binds the `condition`, `data_sha256` and `a0_sha256`, records per-arm `control_parity`, `donor_training_routes` and `alignment` to verified original observation and control rows. A control case with no historical trace can use the pinned baseline recipe with a verified reference replay. The required fields are enforced in `run_track_a.source_audit`. R0 is the archived J4 with the original Native LoS observations, fixed measurement covariance, and frozen LUT. Track A uses zero donor means for Native LoS and the fixed J4 covariance as the source covariance in A1.
 
 Execution refuses incomplete input matrices. Fit choices, comparators, seeds, and prior checks are recorded before the adoption decision. Track B begins only under one of the handoff's eligible Track A outcomes.
+
+### Verify a completed Track A handoff
+
+`python research/DRSD_EKF_20261211/verify_delivery.py --source RUN_DIR --inputs PAIRED_MANIFEST --raw-timing ORIGINAL_TIMING_JSON --recovered-decision DECISION_JSON --out NEW_DIR`
+
+The verifier checks the four required outputs against the run manifest and tests RF pose ID and timestamp offsets on every paired condition. It packages the original metric and departure rows with the checked gate and timing results. The paired distributions report median, worst case and counts by mount, route and seed. Ratios compare matched scores, and departure differences compare counts on the shared reference-accurate frames. Undefined ratios and groups without eligible frames are counted explicitly. The delivery manifest pins both the experiment and reporting commits and retains the source run's exit status.
