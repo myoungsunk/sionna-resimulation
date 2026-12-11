@@ -1,6 +1,6 @@
 # RA-SWFG · Track B core
 
-Question `RA-SWFG-20261211`. The code and input pins are in [track_b.yaml](track_b.yaml). This checkout provides factor linearizations, the fixed-prior frontend, the adaptive correlation calculation and Schur/covariance primitives. This is the core-preflight stage. The production graph loop, LORO fit, B0–B3 evaluation and adoption report are pending. The supplied manifest has seed 0 only.
+Question `RA-SWFG-20261211`. The code and input pins are in [track_b.yaml](track_b.yaml). The supplied manifest contains seed 0, so the diagnostic gate table and final five-seed adoption are separate.
 
 | File | Interface |
 | --- | --- |
@@ -8,6 +8,9 @@ Question `RA-SWFG-20261211`. The code and input pins are in [track_b.yaml](track
 | [weighting.py](weighting.py) | Range+DR callback and degeneracy fallback, adjacent-frame correlation and energy gate, Huber/Cauchy/GNC-GM derivatives |
 | [marginal.py](marginal.py) | Frozen boundary quadratic, Schur elimination, inverse block of the undamped information matrix |
 | [preflight.py](preflight.py) | Input receipt checks, Native LoS derivatives at both mounts, DR and slant-range checks, synthetic Schur audit |
+| [sliding.py](sliding.py) | Sparse LM with independent Range+DR and full boundary priors, online gates and latest pose/bias covariance |
+| [calibrate.py](calibrate.py) | Route-excluded physical RF/DR covariance, window geometry, observability and alpha/relinearization selection |
+| [run.py](run.py) and [report.py](report.py) | B0 replay parity, 96-condition B1–B3 evaluation, evidence, and paired summaries |
 
 Use the frozen transition for DR. The packet's `gy` is an angle increment in radians and the bias is in rad/s. The source's arc includes its sinc correction. Mount angle is applied once by the SourceFFD observation model.
 
@@ -32,13 +35,18 @@ for each of {Range+DR, full MAP}:
 
 The Schur convention is `H delta + g = 0`. The retained information is `H_rr - H_ro solve(H_oo, H_or)`, with gradient `g_r - H_ro solve(H_oo, g_o)`. Use the current prior gradient `g_ref + H delta` with wrapped heading differences. The helper reports rank deficiency without adding information. The preflight's positive-definite result applies to its synthetic fixture. A live prior and the final Hessian still require their own conditioning and consistency checks.
 
-LORO calibration must pin the DR noise model, including cross-track uncertainty if using a full 3D Cholesky factor, nominal RF variances and the degeneracy threshold. The implementation needs four additional paired seed inputs with a documented perturbation recipe before the five-seed adoption evaluation.
+LORO calibration uses B0 Native LoS physical RF and SE(2) DR residuals for the empirical covariance, including cross-track uncertainty. Candidate window sizes are scored by geometric support on development paths. The alpha grid minimizes the combined Native LoS inflation and residual energy mismatch in positively correlated Full development windows. The information threshold is the recorded low quantile of position-profiled Range+DR information on development windows. The RF cache grid is screened against the exact observer at development poses, including detector branch stability. Online candidate replays receive observation, motion and starting prior fields only. The five-seed adoption evaluation requires four additional paired input sets.
 
 ## Verify
 
 ```powershell
 python -B -m unittest discover -s research/RA_SWFG_20261211 -p 'test_*.py'
 python -B -m research.RA_SWFG_20261211.preflight --inputs PAIRED_INPUTS_JSON --reflect REFLECT_ROOT --out NEW_DIR
+python -B -m research.RA_SWFG_20261211.run --inputs PAIRED_INPUTS_JSON --reflect REFLECT_ROOT --track-a TRACK_A_OUT --preflight PREFLIGHT_JSON --out NEW_DIR --workers 4
 ```
 
 The preflight uses the twelve Native LoS B0 trajectories at seed 0. It compares analytic and centered heading differences against the pinned threshold at every sample. It checks tap/strong-port changes and writes the results and synthetic Schur diagnostics with the input and code hashes to `jacobian_and_marg_audit.json`.
+
+Nonzero development-approved motion budgets reuse a local affine polarization model inside LM. At each window end, the exact SourceFFD objective and undamped weighted Hessian are recomputed. An increase in the exact final-kernel objective rolls the window back to its warm start. The alpha pilot also uses the exact observer. The all-zero budget selects exact relinearization throughout.
+
+Set the BLAS thread count to one when running multiple conditions concurrently. A staged execution can use `--source-lock` with SHA-256 of every tracked Python, YAML and lock file in both research directories from the exact Git archive. Seed 0 output includes per-condition graph traces and the three LORO records. The delivery manifest records completed conditions, the actual run status and output hashes.
