@@ -5,9 +5,10 @@ import unittest
 
 import numpy as np
 
-from research.DRSD_EKF_20261211.update import polarization_gate
 from research.RA_SWFG_20261211.factors import frontend, pol_factor, range_factor
-from research.RA_SWFG_20261211.weighting import correlation_scale, estimate_from_anchor, huber_loss, pol_loss
+from research.RA_SWFG_20261211.weighting import (
+    correlation_scale, estimate_from_anchor, huber_loss, pol_loss, polarization_scale,
+)
 
 
 class CoreTests(unittest.TestCase):
@@ -26,18 +27,29 @@ class CoreTests(unittest.TestCase):
         self.assertAlmostEqual(pol_jac[2], -np.cos(.4 + np.pi / 4))
 
     def test_frontend_independence_and_bitwise_invariance(self):
-        covariance = np.diag([.1, .1, .01, .00001])
         r = (4., np.array([1., 0., 0.]))
         s = (.3, np.array([0., 0., -1.]))
-        expected = np.float64(.3 * .3 / .05).tobytes()
+        expected = np.float64(.3).tobytes()
         for alpha in (1., 2., 4.):
             for mu in (1., 20.):
-                pol_loss(s[0] ** 2 / (alpha * .04), 1.5, kernel='gnc_gm', mu=mu)
-                range_result, pol_result = frontend(r, s, covariance, .1, .04)
+                pol_loss(s[0] ** 2 / (alpha * (.04 * alpha) ** 2), 2 * alpha, kernel='gnc_gm', mu=mu)
+                range_result, pol_result = frontend(r, s)
                 self.assertFalse(range_result.accepted)
                 self.assertTrue(pol_result.accepted)
                 self.assertEqual(np.float64(pol_result.nis).tobytes(), expected)
-        self.assertEqual(polarization_gate(*s, covariance[:3, :3], .04, 6.6349), (pol_result.nis, True))
+        range_result, pol_result = frontend((-1.5, r[1]), (-1., s[1] * .001))
+        self.assertTrue(range_result.accepted and pol_result.accepted)
+        _, pol_result = frontend(r, (0., np.zeros(3)))
+        self.assertFalse(pol_result.accepted)
+
+    def test_mad_active_even_before_correlation_has_enough_pairs(self):
+        ids = np.arange(8)
+        residual = np.full(8, .2)
+        mad, stat, variance = polarization_scale(
+            ids, residual, np.ones(8, dtype=bool), nominal=.01, tau_v=2.5, alpha_max=15., rho_max=.90)
+        self.assertEqual((stat.alpha, stat.pairs), (1., 7))
+        self.assertAlmostEqual(mad, 1.4826 * .2)
+        self.assertAlmostEqual(variance, mad ** 2)
 
     def test_range_dr_reference_and_degenerate_fallback(self):
         frames = np.arange(31)

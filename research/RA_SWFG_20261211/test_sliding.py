@@ -82,9 +82,9 @@ class SlidingTests(unittest.TestCase):
         D = dict(t=t, pose_id=np.arange(n), ds=ds, gy=gy, dt=dt, z=z, spec=spec,
                  x0=truth[0], P0=np.diag([.03, .03, .03, .005]))
         config = SolverConfig(12, .01, .005, np.diag([1e-4, 1e-4, 1e-5]), 1., max_iter=6)
-        baseline = replay(D, model, _transition, config, 'B1')
-        for stage in ('B1', 'B2', 'B3'):
-            result = baseline if stage == 'B1' else replay(D, model, _transition, config, stage)
+        baseline = replay(D, model, _transition, config, 'B1_v2')
+        for stage in ('B1_v2', 'B2_v2', 'B3_v2'):
+            result = baseline if stage == 'B1_v2' else replay(D, model, _transition, config, stage)
             np.testing.assert_allclose(result.X, truth, atol=1e-10)
             np.linalg.cholesky(result.P)
             self.assertTrue(result.range_used.all() and result.pol_used.all())
@@ -97,7 +97,7 @@ class SlidingTests(unittest.TestCase):
         through = 11
         partial = {key: value[:through] if isinstance(value, np.ndarray) and value.shape[0] == n else value
                    for key, value in D.items()}
-        early = replay(partial, model, _transition, config, 'B1')
+        early = replay(partial, model, _transition, config, 'B1_v2')
         np.testing.assert_array_equal(early.X, baseline.X[:through])
         np.testing.assert_array_equal(early.P, baseline.P[:through])
 

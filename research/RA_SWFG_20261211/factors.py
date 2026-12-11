@@ -61,10 +61,17 @@ def gate(residual, jacobian, covariance, nominal_variance, cutoff, *, j_eps=0.0)
     return GateDecision(nis, accepted, 'accepted' if accepted else 'nis')
 
 
-def frontend(range_row, pol_row, prior_covariance, range_nominal, pol_nominal, *,
-             gamma_range=10.8276, gamma_pol=6.6349, j_eps=0.0):
-    """Evaluate separate nominal-variance decisions on the same DR prediction."""
-    covariance = prior_covariance[:3, :3]
-    distance = gate(*range_row, covariance, range_nominal, gamma_range)
-    polarization = gate(*pol_row, covariance, pol_nominal, gamma_pol, j_eps=j_eps)
-    return distance, polarization
+def _physical_guard(row, limit, j_eps=0.):
+    residual, jacobian = row
+    if not (np.isfinite(residual) and np.isfinite(jacobian).all()):
+        return GateDecision(None, False, 'missing_or_nonfinite_observation')
+    magnitude = abs(float(residual))
+    if abs(jacobian[2]) < j_eps:
+        return GateDecision(magnitude, False, 'zero_heading_sensitivity')
+    accepted = magnitude <= limit
+    return GateDecision(magnitude, accepted, 'accepted' if accepted else 'physical_residual_limit')
+
+
+def frontend(range_row, pol_row, *, range_limit=1.5, pol_limit=1., j_eps=1e-3):
+    """Admit finite factors using geometry and residual bounds only."""
+    return _physical_guard(range_row, range_limit), _physical_guard(pol_row, pol_limit, j_eps)

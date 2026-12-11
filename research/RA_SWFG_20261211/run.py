@@ -25,7 +25,7 @@ from research.RA_SWFG_20261211.recovery import (
     admit_b0, admit_graph, condition_name, load_b0, load_graph,
 )
 from research.RA_SWFG_20261211.report import score_condition, summarize
-from research.RA_SWFG_20261211.sliding import replay
+from research.RA_SWFG_20261211.sliding import STAGES, replay
 from run_track_a import audit_alignment, csv_write
 from replay import run_variant
 from update import UpdateConfig
@@ -33,7 +33,6 @@ from update import UpdateConfig
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / 'track_b.yaml'
-STAGES = ('B1', 'B2', 'B3')
 WORK = {}
 
 
@@ -96,6 +95,21 @@ def read_baseline(source, settings):
     fits = {route: UpdateConfig(**read(source / f'loro_{route}.json')['fold']['a2'])
             for route in settings['routes']}
     return by_key, fits
+
+
+def read_physical_variances(path, settings):
+    if sha(path) != settings['physical_variance_sha256']:
+        raise ValueError('changed physical-variance source')
+    data = read(path)
+    if (data['git_sha'] != settings['physical_variance_git_sha'] or
+            data['paired_input_manifest_sha256'] != settings['paired_input_manifest_sha256'] or
+            data['seeds'] != settings['preflight_seeds']):
+        raise ValueError('unexpected physical-variance lineage')
+    for route in settings['routes']:
+        fold = data['folds'][route]
+        if fold['holdout'] != route or set(fold['development_routes']) != set(settings['routes']) - {route}:
+            raise ValueError(f'incorrect physical-variance development routes for {route}')
+    return {route: data['folds'][route]['values'] for route in settings['routes']}
 
 
 def worker_init(context):
@@ -177,12 +191,6 @@ def evaluate(key, entry):
 def write_results(out, complete, metadata, settings, preflight, preflight_path):
     rows = [row for result in complete for row in result['rows']]
     guards = [row for result in complete for row in result['guards']]
-    reports = summarize(rows, guards, settings)
-    csv_write(out / 'ablation_summary.csv', rows, metadata)
-    csv_write(out / 'accurate_state_guard.csv', guards, metadata)
-    for name in ('paired_distribution', 'accurate_state_distribution'):
-        csv_write(out / f'{name}.csv', reports[name], metadata)
-    json_write(out / 'track_b_decision.json', reports['decision'], metadata)
     audits = [{**{k: r[k] for k in ('case', 'channel', 'bias', 'seed')}, **a}
               for r in complete for a in r['audits']]
     gates = [{k: v for k, v in row.items() if k not in ('marg', 'observer')} for row in audits]
@@ -191,6 +199,12 @@ def write_results(out, complete, metadata, settings, preflight, preflight_path):
     schur_pass = all(row['marg']['count'] > 0 and row['marg']['min_eigenvalue'] > 0 and
                      row['marg']['count'] == row['marg']['positive_definite'] and
                      row['marg']['nonfinite'] == 0 and row['marg']['asymmetry_max_abs'] <= 1e-12 for row in marginal)
+    reports = summarize(rows, guards, settings, numerical_audits_passed=gate_pass and schur_pass)
+    csv_write(out / 'ablation_summary.csv', rows, metadata)
+    csv_write(out / 'accurate_state_guard.csv', guards, metadata)
+    for name in ('paired_distribution', 'accurate_state_distribution'):
+        csv_write(out / f'{name}.csv', reports[name], metadata)
+    json_write(out / 'track_b_decision.json', reports['decision'], metadata)
     json_write(out / 'gate_invariance_test.json',
                dict(status='PASS' if gate_pass else 'FAIL', fixed_prior_only=True,
                     conditions=gates, comparisons=sum(row['gate']['comparisons'] for row in gates),
@@ -208,10 +222,9 @@ def write_results(out, complete, metadata, settings, preflight, preflight_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('inputs', 'reflect', 'track-a', 'preflight', 'out'):
+    for name in ('inputs', 'reflect', 'track-a', 'preflight', 'physical-variances', 'out', 'b0-certificate'):
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--source-lock', type=Path)
-    parser.add_argument('--b0-certificate', type=Path)
     parser.add_argument('--reuse-graph', type=Path, action='append', default=[])
     parser.add_argument('--reuse-graph-lock', type=Path, action='append', default=[])
     parser.add_argument('--condition-list', type=Path,
@@ -231,9 +244,12 @@ def main():
     metadata = dict(git_sha=source_sha, config_yaml_sha256=sha(CONFIG), seeds=settings['preflight_seeds'],
                     paired_input_manifest_sha256=input_hash)
     reference, a_fits = read_baseline(args.track_a, settings)
+    physical = read_physical_variances(args.physical_variances, settings)
     preflight = read(args.preflight)
     if (preflight['status'] != 'PASS_CORE_PREFLIGHT' or preflight['paired_input_manifest_sha256'] != input_hash or
-            preflight['seeds'] != metadata['seeds'] or preflight['step_rad'] != settings['jacobian']['step_rad'] or
+            preflight['seeds'] != metadata['seeds'] or preflight['git_sha'] != metadata['git_sha'] or
+            preflight['config_yaml_sha256'] != metadata['config_yaml_sha256'] or
+            preflight['step_rad'] != settings['jacobian']['step_rad'] or
             preflight['error_threshold'] != settings['jacobian']['max_abs_error']):
         raise ValueError('mounted observation preflight does not bind to the input')
     entries, admission = manifest_check(args.inputs, yaml.safe_load(TRACK_A_CONFIG.read_text(encoding='utf-8')))
@@ -256,17 +272,19 @@ def main():
         json_write(args.out / 'time_alignment_audit.json', check_alignment(entries, args.inputs), metadata)
         context = dict(reflect=args.reflect, reference=reference, a_fits=a_fits, input_path=args.inputs,
                        starts=settings['score_start_s'], meta=metadata, out=args.out)
-        if args.b0_certificate is not None:
-            receipts, b0_receipt = admit_b0(args.b0_certificate, entries, metadata, args.track_a,
-                                           context['starts'], b0_parity, reference)
-            context.update(b0_root=args.b0_certificate, b0_receipts=receipts)
+        if sha(args.b0_certificate / 'b0_certificate.json') != settings['b0_certificate_sha256']:
+            raise ValueError('changed canonical B0 certificate')
+        b0_metadata = {**metadata, 'config_yaml_sha256': settings['v1_config_yaml_sha256']}
+        receipts, b0_receipt = admit_b0(args.b0_certificate, entries, b0_metadata, args.track_a,
+                                       context['starts'], b0_parity, reference)
+        context.update(b0_root=args.b0_certificate, b0_receipts=receipts)
         worker_init(context)
-        calibration_data = {k: bind_condition(args.inputs, k, e)[0] for k, e in entries.items() if k[2] == 'B0'}
         fits, selected = {}, {}
         for route in settings['routes']:
-            development = [data for k, data in calibration_data.items() if k[0].split('_')[0] != route]
+            development = [bind_condition(args.inputs, key, entry)[0] for key, entry in entries.items()
+                           if key[0].split('_')[0] != route and key[1:3] == ('Native LoS', 'B0')]
             fits[route], audit = fit_loro(route, development, WORK['observer'], WORK['transition'],
-                                         settings, source_range_offset())
+                                         settings, source_range_offset(), physical[route])
             json_write(args.out / f'loro_{route}.json', audit, metadata)
             selected[route] = audit['selected']
             print(f'{route} LORO frozen: {audit["selected"]}', flush=True)
@@ -307,7 +325,7 @@ def main():
         errors.append(dict(error=traceback.format_exc()))
         raise
     finally:
-        transition = ('SEED0_COMPLETE_AWAITING_SEEDS_1_TO_4' if exit_code == 0 else 'INCOMPLETE_EVALUATION')
+        transition = 'STOP_TRACK_B_V2_DIAGNOSE'
         json_write(args.out / 'delivery_manifest.json', dict(
             question=settings['question'], role='IMPLEMENTER_SELF_CHECK', governance=settings['governance'],
             command=sys.argv, source_lock_sha256=source_digest, python=platform.python_version(),
@@ -315,6 +333,8 @@ def main():
             finished_utc=datetime.now(timezone.utc).isoformat(), exit_code=exit_code,
             expected_conditions=len(jobs), completed_conditions=len(complete), matrix_conditions=len(entries),
             canonical_b0=b0_receipt,
+            v1_execution_git_sha=settings['v1_execution_git_sha'],
+            physical_variance_source_sha256=settings['physical_variance_sha256'],
             reused_graph=[dict(receipt_sha256=cache['receipt_sha256'], git_sha=cache['git_sha'],
                                conditions=sum(result['reused_graph_receipt_sha256'] == cache['receipt_sha256']
                                               for result in complete))

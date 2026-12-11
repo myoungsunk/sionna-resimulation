@@ -10,7 +10,10 @@ from scipy.sparse.linalg import LinearOperator, eigsh, splu
 
 from research.RA_SWFG_20261211.factors import frontend
 from research.RA_SWFG_20261211.marginal import marginalize
-from research.RA_SWFG_20261211.weighting import correlation_scale, pol_loss
+from research.RA_SWFG_20261211.weighting import pol_loss, polarization_scale
+
+
+STAGES = ('B1_v2', 'B2_v2', 'B3_v2')
 
 
 @dataclass(frozen=True)
@@ -21,15 +24,17 @@ class SolverConfig:
     dr_covariance: object
     lambda_threshold: float
     range_offset: float = 0.
-    delta_s: float = 1.5
-    tau_v: float = 2.
-    alpha_max: float = 10.
+    delta_s: float = 2.
+    tau_v: float = 2.5
+    alpha_max: float = 15.
     rho_max: float = .90
     max_iter: int = 10
     anchor_iter: int = 3
-    gamma_r: float = 10.8276
-    gamma_s: float = 6.6349
-    j_eps: float = 0.
+    range_limit: float = 1.5
+    pol_limit: float = 1.
+    range_sigma_floor: float = .10
+    delta_r: float = 2.
+    j_eps: float = 1e-3
     weight_floor: float = .05
     pol_relinearize_m: float = 0.
     pol_relinearize_rad: float = 0.
@@ -37,7 +42,7 @@ class SolverConfig:
 
     def __post_init__(self):
         positive = (self.r_nom, self.s_nom, self.lambda_threshold, self.delta_s,
-                    self.gamma_r, self.gamma_s, self.bias_scale)
+                    self.range_limit, self.pol_limit, self.range_sigma_floor, self.delta_r, self.bias_scale)
         nonnegative = (self.j_eps, self.pol_relinearize_m, self.pol_relinearize_rad)
         if (not np.isfinite((*positive, *nonnegative, self.range_offset, self.tau_v, self.alpha_max,
                              self.rho_max, self.weight_floor)).all() or min(positive) <= 0 or min(nonnegative) < 0 or
@@ -48,6 +53,10 @@ class SolverConfig:
         if cov.shape != (3, 3) or not np.isfinite(cov).all() or not np.allclose(cov, cov.T):
             raise ValueError('DR covariance must be a finite symmetric 3x3 body-frame matrix')
         np.linalg.cholesky(cov)
+
+    @property
+    def range_variance(self):
+        return max(self.r_nom, self.range_sigma_floor ** 2)
 
 
 @dataclass
@@ -70,6 +79,8 @@ class Replay:
     lm_iterations: np.ndarray
     observer_evaluations: dict
     pol_posterior_residual: np.ndarray
+    sigma_mad: np.ndarray
+    pol_effective_variance: np.ndarray
 
 
 def _wrap(values):
@@ -260,11 +271,12 @@ def _normal(window, poses, bias, prior, *, alpha=1., mu=None, floor=0., use_pol=
 
     rn, Jr = window.range(poses)
     mask = window.range_mask
-    rv = window.config.r_nom
+    rv = window.config.range_variance
     u = rn[mask] / np.sqrt(rv)
     mag = np.abs(u)
-    weight = 2.5 / np.maximum(2.5, mag)
-    costs += float(np.sum(np.where(mag <= 2.5, u ** 2, 5 * mag - 6.25)))
+    delta = window.config.delta_r
+    weight = delta / np.maximum(delta, mag)
+    costs += float(np.sum(np.where(mag <= delta, u ** 2, 2 * delta * mag - delta ** 2)))
     row = Jr[mask]
     diagonal[mask] += (weight / rv)[:, None, None] * row[:, :, None] * row[:, None, :]
     gradient[mask, :, 0] += (weight * rn[mask] / rv)[:, None] * row
@@ -416,8 +428,9 @@ def _depart(window, poses, bias, prior, first_poses, first_bias, first_pol_h, fi
         args = observed, window.anchor, window.height, window.config.range_offset
         r0, jac = _range_rows(old_ref[:1], *args)
         rf, _ = _range_rows(poses[:1], *args)
-        variance = window.config.r_nom
-        weight = 2.5 / max(2.5, abs(rf[0]) / np.sqrt(variance))
+        variance = window.config.range_variance
+        huber_cutoff = window.config.delta_r
+        weight = huber_cutoff / max(huber_cutoff, abs(rf[0]) / np.sqrt(variance))
         whitening = np.sqrt(weight / variance)
         vec = np.zeros((1, 7))
         vec[0, :3] = jac[0]
@@ -455,8 +468,10 @@ def replay(D, observer, transition, config, stage):
     objective and covariance and the alpha reference predictions are exact.
     Zero budgets also use exact SourceFFD at every changed LM trial pose.
     """
-    if stage not in ('B1', 'B2', 'B3'):
+    if stage not in STAGES:
         raise ValueError(f'invalid graph stage {stage}')
+    adaptive = stage != 'B1_v2'
+    gnc = stage == 'B3_v2'
     n = len(D['t'])
     if n < 1 or not np.all(D['dt'][1:] > 0):
         raise ValueError('graph inputs must have positive time increments')
@@ -467,6 +482,7 @@ def replay(D, observer, transition, config, stage):
     r_used, p_used, degenerate = (np.zeros(n, bool) for _ in range(3))
     nis, residual, posterior_residual, rho, energy = (np.full(n, np.nan) for _ in range(5))
     alpha_series, lambda_series, elapsed = np.empty(n), np.empty(n), np.empty(n)
+    mad_series, variance_series = np.zeros(n), np.empty(n)
     pair_counts, lm_iterations = np.zeros(n, int), np.zeros(n, int)
     fejp, fejb, fejh, fejj = np.empty((n, 3)), np.empty(n), np.empty(n), np.empty((n, 3))
     anchor_fejp, anchor_fejb = np.empty((n, 3)), np.empty(n)
@@ -481,13 +497,13 @@ def replay(D, observer, transition, config, stage):
     exact_rollbacks = 0
     marg = dict(count=0, positive_definite=0, min_eigenvalue=None, asymmetry_max_abs=0., nonfinite=0)
     gate_checks = dict(priors=0, comparisons=0, mask_differences=0, bit_differences=0,
-                       update_variance_multipliers=[1, 2, 4])
+                       backend_multipliers=[1, 2, 4], guard_statistic='absolute_residual')
     for k in range(n):
         tick = perf_counter()
         if len(poses_full) == config.window_nodes:
             previous = _make_window(D, lo, k - 1, r_used, p_used, W, full_cache, config)
             prior_full, f_info, f_asym = _depart(previous, poses_full, bias_full, prior_full, fejp, fejb, fejh, fejj,
-                                                use_pol=True, alpha=alpha, mu=1. if stage == 'B3' else None, floor=floor)
+                                                use_pol=True, alpha=variance_scale, mu=1. if gnc else None, floor=floor)
             prior_anchor, a_info, a_asym = _depart(previous, poses_anchor, bias_anchor, prior_anchor,
                                                    anchor_fejp, anchor_fejb, fejh, fejj,
                                                    use_pol=False, alpha=1., mu=None, floor=0.)
@@ -519,49 +535,54 @@ def replay(D, observer, transition, config, stage):
             pol_row = (D['z'][k, 1] - fejh[k], -fejj[k])
         else:
             pol_row = (np.nan, np.zeros(3))
-        args = (range_row[0], range_j[0]), pol_row, p_pred, config.r_nom, config.s_nom
-        kwargs = dict(gamma_range=config.gamma_r, gamma_pol=config.gamma_s, j_eps=config.j_eps)
+        args = (range_row[0], range_j[0]), pol_row
+        kwargs = dict(range_limit=config.range_limit, pol_limit=config.pol_limit, j_eps=config.j_eps)
         rd, pd = frontend(*args, **kwargs)
         r_used[k], p_used[k] = rd.accepted, pd.accepted
         residual[k] = pol_row[0]
         if pd.nis is not None:
-            nis[k] = pd.nis
+            # Keep the historical NIS trace as a diagnostic, independent of admission.
+            nis[k] = pol_row[0] ** 2 / (pol_row[1] @ p_pred[:3, :3] @ pol_row[1] + config.s_nom)
             gate_checks['priors'] += 1
             for scale, kernel in ((2., 'cauchy'), (4., 'gnc_gm')):
-                pol_loss(float(pol_row[0] ** 2 / (config.s_nom * scale)), config.delta_s, kernel=kernel)
-                _, match = frontend(*args, **kwargs)
+                backend_variance = max(config.s_nom, (scale * pd.nis) ** 2) * scale
+                pol_loss(float(pol_row[0] ** 2 / backend_variance), config.delta_s * scale, kernel=kernel)
+                range_match, match = frontend(*args, **kwargs)
                 gate_checks['comparisons'] += 1
                 gate_checks['mask_differences'] += int(match.accepted != pd.accepted)
+                gate_checks['mask_differences'] += int(range_match.accepted != rd.accepted)
                 gate_checks['bit_differences'] += int(np.float64(pd.nis).tobytes() != np.float64(match.nis).tobytes())
         window = _make_window(D, lo, k, r_used, p_used, W, full_cache, config)
         poses_anchor, bias_anchor, h_anchor, _ = _optimize(window, poses_anchor, bias_anchor, prior_anchor,
                                                           iterations=config.anchor_iter, use_pol=False)
         lam = _profile_minimum(splu(h_anchor, permc_spec='MMD_AT_PLUS_A'), len(window.ids), config.bias_scale)
         is_degenerate = lam < config.lambda_threshold
-        floor = config.weight_floor if is_degenerate else 0.
-        alpha = 1.
-        if stage != 'B1':
+        floor = config.weight_floor if gnc and is_degenerate else 0.
+        alpha, variance = 1., config.s_nom
+        if adaptive:
             mask = window.pol_mask
             frame_ids = D['pose_id'][lo:k + 1]
-            pair_counts[k] = np.count_nonzero(mask[1:] & mask[:-1] & (np.diff(frame_ids) == 1))
-            if pair_counts[k] >= 10:
+            if mask.any():
                 admitted_ids = window.ids[mask]
                 pilot = poses_full if is_degenerate else poses_anchor
                 pred = anchor_cache.anchor_prediction(admitted_ids, pilot[mask])
-                normalized = np.full(len(mask), np.nan)
-                normalized[mask] = (window.z[mask, 1] - pred) / np.sqrt(config.s_nom)
-                estimate = correlation_scale(frame_ids, normalized, mask, tau_v=config.tau_v,
-                                             alpha_max=config.alpha_max, rho_max=config.rho_max)
+                pilot_residual = np.full(len(mask), np.nan)
+                pilot_residual[mask] = window.z[mask, 1] - pred
+                mad_series[k], estimate, variance = polarization_scale(
+                    frame_ids, pilot_residual, mask, nominal=config.s_nom, tau_v=config.tau_v,
+                    alpha_max=config.alpha_max, rho_max=config.rho_max)
                 alpha, pair_counts[k] = estimate.alpha, estimate.pairs
                 if estimate.rho is not None:
                     rho[k], energy[k] = estimate.rho, estimate.energy
         initial_poses, initial_bias = poses_full, float(x_pred[3])
-        final_opts = dict(use_pol=True, alpha=alpha, mu=1. if stage == 'B3' else None, floor=floor, exact_pol=True)
+        variance_scale = variance / config.s_nom
+        variance_series[k] = variance
+        final_opts = dict(use_pol=True, alpha=variance_scale, mu=1. if gnc else None, floor=floor, exact_pol=True)
         if incremental:
             initial_cost, initial_H, _ = _normal(window, initial_poses, initial_bias, prior_full, **final_opts)
         poses_full, bias_full, H, iterations = _optimize(window, initial_poses, initial_bias, prior_full,
-                                                        iterations=config.max_iter, use_pol=True, alpha=alpha,
-                                                        gnc=stage == 'B3', floor=floor)
+                                                        iterations=config.max_iter, use_pol=True, alpha=variance_scale,
+                                                        gnc=gnc, floor=floor)
         if incremental:
             exact_cost, H, _ = _normal(window, poses_full, bias_full, prior_full, **final_opts)
             if exact_cost - initial_cost > 1e-12 * max(1., abs(initial_cost)):
@@ -582,4 +603,4 @@ def replay(D, observer, transition, config, stage):
                                 exact_objective_rollbacks=exact_rollbacks)
     return Replay(X, P, r_used, p_used, nis, residual, alpha_series, lambda_series, elapsed, degenerate,
                   marg, gate_checks, rho, energy, pair_counts, lm_iterations,
-                  observer_evaluations, posterior_residual)
+                  observer_evaluations, posterior_residual, mad_series, variance_series)

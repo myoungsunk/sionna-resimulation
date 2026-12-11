@@ -1,4 +1,9 @@
-question: RA-SWFG-20261211
+question: RA-SWFG-V2-20261211
+v1_execution_git_sha: 35a25807cb828ea5ce4fcbaeac6ea4604789d3fb
+v1_config_yaml_sha256: 10985a27df74b4243a67a3fb40f78a91b87b103e32677b9a04846a16c615cc81
+b0_certificate_sha256: e4c5129e190fbb0629a8805dfe34b293a3fb45adb315b2bac25ed7d6ede37f47
+physical_variance_git_sha: 4e56688235fdea6d2f2eff61c6e5d5811e274e14
+physical_variance_sha256: a0553eecfdcee432f98c1036b6341d06fe345d6b6d92fdb5a52a7596298bdb91
 track_a_execution_git_sha: dd9f31fb579a98be2414835024c5664fcf1740d2
 track_a_reporting_git_sha: 1d11c5efbe784b62d4b58ddc3a14bc6b2e69195b
 track_a_config_yaml_sha256: 1036d161ae6161a8ecb68f619d1bbd95f886ce307617df524241ae9158edbff1
@@ -9,9 +14,17 @@ routes: [R2, R4, R5]
 score_start_s: [30, 40, 140]
 window_nodes: [75, 150]
 min_baseline_m: 3.0
-delta_s_grid: [1.5, 2.0]
-tau_v_grid: [2.0, 3.0]
-alpha_max_grid: [10.0, 15.0]
+soft_frontend:
+  range_limit: 1.5
+  pol_limit: 1.0
+  j_eps: 0.001
+  range_sigma_floor: 0.10
+  delta_r: 2.0
+  delta_s: 2.0
+  rho_max: 0.90
+  alpha_max: 15.0
+  tau_v: 2.5
+  weight_floor: 0.05
 lm_max_iterations: 10
 lambda_quantile: 0.10
 bias_scale_rad_s: 0.017453292519943295

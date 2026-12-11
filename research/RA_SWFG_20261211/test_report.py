@@ -12,7 +12,9 @@ def trace(n, bias, *, dx, heading, estimated_bias):
     X = np.tile([dx, 0., np.radians(heading), np.radians(BIAS_DEG_S[bias] + estimated_bias)], (n, 1))
     P = np.tile(np.eye(4) * .01, (n, 1, 1))
     return SimpleNamespace(X=X, P=P, pol_used=np.ones(n, dtype=bool), pol_residual=np.arange(n, dtype=float),
-                           alpha_corr=np.ones(n), lambda_min_rdr=np.arange(n, dtype=float), solve_time_ms=np.ones(n))
+                           range_used=np.ones(n, dtype=bool), sigma_mad=np.zeros(n),
+                           observer_evaluations={'anchor': {'exact_rows': n}},
+                           alpha_corr=np.full(n, 2.), lambda_min_rdr=np.arange(n, dtype=float), solve_time_ms=np.ones(n))
 
 
 class ReportTests(unittest.TestCase):
@@ -23,9 +25,9 @@ class ReportTests(unittest.TestCase):
         faulty = trace(3, 'B0', dx=0., heading=0., estimated_bias=.001)
         faulty.X[1:, 0] = .2
         baseline = {arm: perfect for arm in ('BB_ORIG', 'S4', 'DR', 'A1')}
-        rows, guards = score_condition(D, {**baseline, 'B1': faulty},
-                                       {**dict.fromkeys(baseline, 'B0'), 'B1': 'B1'}, [30])
-        row = next(row for row in rows if row['arm'] == 'B1')
+        rows, guards = score_condition(D, {**baseline, 'B1_v2': faulty},
+                                       {**dict.fromkeys(baseline, 'B0'), 'B1_v2': 'B1_v2'}, [30])
+        row = next(row for row in rows if row['arm'] == 'B1_v2')
         self.assertIsNone(row['xy_ratio_BB_ORIG'])
         guard = next(guard for guard in guards if guard['control'] == 'BB_ORIG')
         self.assertEqual((guard['eligible'], guard['candidate_previously_accurate']), (2, 1))
@@ -45,18 +47,20 @@ class ReportTests(unittest.TestCase):
             ablation, guard = score_condition(D, estimates, stages, (30, 40, 140))
             rows.extend(ablation)
             guards.extend(guard)
-        report = summarize(rows, guards, {'final_seeds': [0, 1, 2, 3, 4]})
+        report = summarize(rows, guards, {'final_seeds': [0, 1, 2, 3, 4]}, numerical_audits_passed=True)
         decision = report['decision']
-        self.assertEqual(decision['seed0_candidates_passing_all'], ['B2', 'B3'])
-        self.assertEqual(decision['track_transition'], 'PENDING_FIVE_SEED_ADOPTION')
+        self.assertEqual(decision['seed0_candidates_passing_all'], list(GRAPH_STAGES))
+        self.assertEqual(decision['track_transition'], 'READY_FOR_FIVE_SEED_EXPANSION')
         chosen = next(row for row in rows if row['case'] == 'R2_aA_m45' and row['channel'] == 'Full'
-                      and row['start_s'] == 30 and row['stage'] == 'B2' and row['bias'] == 'B0')
+                      and row['start_s'] == 30 and row['stage'] == 'B2_v2' and row['bias'] == 'B0')
         chosen['xy_ratio_BB_ORIG'] = 1.16
-        updated = summarize(rows, guards, {'final_seeds': [0, 1, 2, 3, 4]})
-        result = updated['decision']['diagnostics_by_start_s']['30']['B2']
+        updated = summarize(rows, guards, {'final_seeds': [0, 1, 2, 3, 4]}, numerical_audits_passed=True)
+        result = updated['decision']['diagnostics_by_start_s']['30']['B2_v2']
         self.assertEqual(result['full_45']['either_ratio_gt_1p05'], 1)
         self.assertEqual(result['residual_diagnostic_conditions'], [('R2_aA_m45', 'B0', 0)])
-        self.assertEqual(updated['decision']['seed0_candidates_passing_all'], ['B3'])
+        self.assertEqual(updated['decision']['seed0_candidates_passing_all'], ['B1_v2', 'B3_v2'])
+        blocked = summarize(rows, guards, {'final_seeds': [0, 1, 2, 3, 4]}, numerical_audits_passed=False)
+        self.assertEqual(blocked['decision']['track_transition'], 'STOP_TRACK_B_V2_DIAGNOSE')
 
 
 if __name__ == '__main__':

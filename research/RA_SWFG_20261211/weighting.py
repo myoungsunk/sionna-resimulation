@@ -14,6 +14,14 @@ class CorrelationEstimate:
     pairs: int
 
 
+def polarization_scale(frame_ids, residual, mask, *, nominal, tau_v, alpha_max, rho_max):
+    """Return the zero-centred MAD scale, correlation statistics and update variance."""
+    sigma_mad = 1.4826 * float(np.median(np.abs(residual[mask]))) if mask.any() else 0.
+    estimate = correlation_scale(frame_ids, residual / sqrt(nominal), mask, tau_v=tau_v,
+                                 alpha_max=alpha_max, rho_max=rho_max)
+    return sigma_mad, estimate, estimate.alpha * max(nominal, sigma_mad ** 2)
+
+
 def correlation_scale(frame_ids, normalized_residuals, admitted, *, tau_v, alpha_max, rho_max=0.90):
     """Use normalized residuals from the solved Range+DR reference trajectory."""
     ids, z, mask = np.asarray(frame_ids), np.asarray(normalized_residuals, float), np.asarray(admitted, bool)

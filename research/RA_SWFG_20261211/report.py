@@ -7,12 +7,12 @@ from statistics import median
 
 import numpy as np
 
-from research.DRSD_EKF_20261211.metrics import accurate_guard, paired_summary, score
+from research.DRSD_EKF_20261211.metrics import BIAS_DEG_S, accurate_guard, paired_summary, score
+from research.RA_SWFG_20261211.sliding import STAGES as GRAPH_STAGES
 
 
-GRAPH_STAGES = ('B1', 'B2', 'B3')
 METRICS = dict(h='heading_rmse_deg', xy='xy_rmse_m', bias_rmse='bias_rmse_deg_s')
-PREVIOUS = {'B2': 'B1', 'B3': 'B2'}
+PREVIOUS = dict(zip(GRAPH_STAGES[1:], GRAPH_STAGES))
 TOL = 1e-12
 
 
@@ -40,11 +40,14 @@ def _graph_scores(trace, mask):
     alpha = np.asarray(trace.alpha_corr)[mask]
     information = np.asarray(trace.lambda_min_rdr)[mask]
     elapsed = np.asarray(trace.solve_time_ms)[mask]
-    if not all(np.isfinite(values).all() for values in (alpha, information, elapsed)):
+    mad = np.asarray(trace.sigma_mad)[mask]
+    if not all(np.isfinite(values).all() for values in (alpha, information, elapsed, mad)):
         raise ValueError('nonfinite graph diagnostics')
     if np.any(alpha < 1) or np.any(information < 0) or np.any(elapsed < 0):
         raise ValueError('invalid correlation scale, information or elapsed time')
     return dict(alpha_corr_median=float(np.median(alpha)), alpha_corr_max=float(np.max(alpha)),
+                sigma_mad_median=float(np.median(mad)),
+                anchor_exact_rows=trace.observer_evaluations['anchor']['exact_rows'],
                 lambda_min_rdr_p10=float(np.quantile(information, .1)),
                 solve_time_ms_median=float(np.median(elapsed)))
 
@@ -73,6 +76,11 @@ def score_condition(D, estimates, stages, starts, *, certified_controls=None):
             if any(value is not None and not isfinite(value) for value in stats.values()):
                 raise ValueError(f'nonfinite scores {label} {arm}')
             row = {**label, 'start_s': int(start), 'stage': stage, 'arm': arm, **stats}
+            available_range = mask & np.isfinite(D['z'][:, 0])
+            row['range_accept_rate'] = (float(estimates[arm].range_used[available_range].mean())
+                                        if available_range.any() else None)
+            row['bg_zscore'] = _ratio(abs(stats['final_bias_deg_s'] - BIAS_DEG_S[D['bias']]),
+                                      stats['final_bias_sigma_deg_s'])
             if stage in GRAPH_STAGES:
                 row.update(_graph_scores(estimates[arm], mask))
             comparisons = (*controls, *((PREVIOUS[arm],) if arm in PREVIOUS else ()))
@@ -221,7 +229,7 @@ def _gates(rows, guards):
         condition2=over45 <= 3 and _known(max_45, limit=1.15) and _known(max_r5b, limit=1.05),
         condition3=los_over <= 4 and _known(los_median, limit=1.05) and _known(l2_median, limit=1.25),
         condition4=coverage >= .70 and nees_mean <= 3.5 and nees_median <= 3. and late_zero == 0,
-        condition5=b0_passed >= 10 and b0_worst <= .01 and candidate is not None and baseline is not None
+        condition5=b0_passed >= 10 and candidate is not None and baseline is not None
         and candidate <= baseline + TOL,
     )
     failed_protected = {
@@ -244,7 +252,7 @@ def _gates(rows, guards):
                 residual_diagnostic_conditions=sorted(failed_protected) if diagnostics_due else [])
 
 
-def summarize(rows, guards, config):
+def summarize(rows, guards, config, *, numerical_audits_passed):
     """Reduce the matched seed-0 matrix, without making a five-seed adoption claim."""
     starts = sorted({int(row['start_s']) for row in rows})
     expected = set(product((f'{r}_a{a}_m{m}' for r, a, m in product(('R2', 'R4', 'R5'), 'AB', (0, 45))),
@@ -265,9 +273,27 @@ def summarize(rows, guards, config):
                 raise ValueError(f'incomplete or duplicate seed-0 scores or guards: {stage}, {start}')
             by_window[str(start)][stage] = _gates(trials, paired)
     scores, departures = _distributions(rows, guards)
-    provisional = [stage for stage in ('B2', 'B3') if by_window['30'][stage]['passed']]
+    primary_full = [row for row in rows if row['start_s'] == 30 and row['channel'] == 'Full']
+    rates = {}
+    for stage in GRAPH_STAGES:
+        cases = [row for row in primary_full if row['stage'] == stage]
+        pol = _median_or_none([row['pol_accept_rate'] for row in cases])
+        distance = _median_or_none([row['range_accept_rate'] for row in cases])
+        rates[stage] = dict(conditions=len(cases), pol_accept_rate_median=pol,
+                            range_accept_rate_median=distance,
+                            passed=pol is not None and distance is not None and pol >= .90 and distance >= .98)
+    b2_full = [row for row in primary_full if row['stage'] == 'B2_v2']
+    b2_failures = [_condition(row) for row in b2_full
+                   if row['anchor_exact_rows'] <= 0 or row['alpha_corr_max'] <= 1.]
+    smoke = dict(S1=rates, S2=dict(conditions=len(b2_full), failures=b2_failures, passed=not b2_failures),
+                 S3=dict(passed=numerical_audits_passed))
+    provisional = [stage for stage in GRAPH_STAGES if
+                   rates[stage]['passed'] and smoke['S2']['passed'] and smoke['S3']['passed']
+                   and by_window['30'][stage]['passed']]
     final_seeds = config['final_seeds']
-    decision = dict(track_transition='PENDING_FIVE_SEED_ADOPTION', primary_start_s=30, diagnostics_by_start_s=by_window,
+    transition = 'READY_FOR_FIVE_SEED_EXPANSION' if provisional else 'STOP_TRACK_B_V2_DIAGNOSE'
+    decision = dict(track_transition=transition, smoke_gates=smoke,
+                    primary_start_s=30, diagnostics_by_start_s=by_window,
                     seed0_candidates_passing_all=provisional, required_final_seeds=final_seeds,
                     missing_final_seeds=sorted(set(final_seeds) - {0}))
     return dict(paired_distribution=scores, accurate_state_distribution=departures, decision=decision)

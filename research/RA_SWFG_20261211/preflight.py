@@ -79,15 +79,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ('inputs', 'reflect', 'out'):
         parser.add_argument(f'--{option}', required=True, type=Path)
+    parser.add_argument('--source-lock', type=Path)
     args = parser.parse_args()
     config_path = HERE / 'track_b.yaml'
     config = yaml.safe_load(config_path.read_text(encoding='utf-8'))
-    git_sha = git(['rev-parse', 'HEAD'])
+    from research.RA_SWFG_20261211.run import provenance
+
+    git_sha, lock_hash = provenance(args.source_lock)
     started = datetime.now(timezone.utc).isoformat()
-    if git(['status', '--porcelain', '--', '../RA_SWFG_20261211', '.']):
-        raise ValueError('preflight requires committed Track A and Track B sources')
-    for pin in ('track_a_execution_git_sha', 'track_a_reporting_git_sha'):
-        subprocess.run(['git', '-C', HERE, 'merge-base', '--is-ancestor', config[pin], git_sha], check=True)
+    if args.source_lock is None:
+        for pin in ('track_a_execution_git_sha', 'track_a_reporting_git_sha'):
+            subprocess.run(['git', '-C', HERE, 'merge-base', '--is-ancestor', config[pin], git_sha], check=True)
     manifest_hash = sha(args.inputs)
     if manifest_hash != config['paired_input_manifest_sha256'] or sha(TRACK_A_CONFIG) != config['track_a_config_yaml_sha256']:
         raise ValueError('input or Track A configuration differs from the pinned SHA-256')
@@ -130,6 +132,7 @@ def main():
         track_a_reporting_git_sha=config['track_a_reporting_git_sha'],
         exit_code=0 if passed else 1, started_utc=started, finished_utc=datetime.now(timezone.utc).isoformat(),
         command=sys.argv, input_conditions=len(entries), jacobian_channel='Native LoS', jacobian_bias='B0',
+        source_lock_sha256=lock_hash,
         step_rad=eps, error_threshold=threshold, conditions=rows, synthetic_marginalization=marginal,
         missing_final_seeds=sorted(set(config['final_seeds']) - set(seeds))), meta)
     print(f'{result}  passed={passed}  conditions={len(rows)}')
