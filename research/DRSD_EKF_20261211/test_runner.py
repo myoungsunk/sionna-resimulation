@@ -44,7 +44,9 @@ class RunnerTests(unittest.TestCase):
                              h_ratio_R0=1., xy_ratio_R0=1., bias_rmse_ratio_R0=1.,
                              pose_coverage95=.8, late_pose_coverage95=.7, pose_nees=2.5,
                              final_bias_deg_s=.001, final_bias_sigma_deg_s=.001))
-        self.assertTrue(all(acceptance(rows)['gates'].values()))
+        passed = acceptance(rows)
+        self.assertTrue(all(passed['gates'].values()))
+        self.assertEqual(json.loads(json.dumps(passed)), passed)
         chosen = next(row for row in rows if row['case'] == 'R5_aB_m45' and row['channel'] == 'Native LoS' and row['bias'] == 'B0')
         chosen['xy_ratio_R0'] = 1.06
         chosen['final_bias_deg_s'] = .004

@@ -114,8 +114,8 @@ def acceptance(conditions):
     checks = {}
     for ref in ('BB_ORIG', 'S4'):
         h, xy = f'h_ratio_{ref}', f'xy_ratio_{ref}'
-        wins = sum(np.median([row[h] for row in rows]) < 1 - 1e-12 and
-                   np.median([row[xy] for row in rows]) < 1 - 1e-12 for rows in m0)
+        wins = sum(bool(np.median([row[h] for row in rows]) < 1 - 1e-12 and
+                        np.median([row[xy] for row in rows]) < 1 - 1e-12) for rows in m0)
         worst = max(row[h] for rows in m0 for row in rows)
         checks[ref] = dict(simultaneous_improved=int(wins), denominator=len(m0), worst_heading=worst,
                            condition1=len(m0) == 24 and wins >= 18 and worst <= 1.10,
