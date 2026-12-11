@@ -1,0 +1,85 @@
+{
+  "status": "PASS_SELF_CHECK",
+  "question": "T0-5",
+  "per_seed_rows": 120,
+  "verified_trace_rows": 404,
+  "registered_recoveries": 28,
+  "native_recoveries": 4,
+  "r2_baseline_A_uses_preserved_same_seed_frozen_reference": true,
+  "r2_acc_exact_state_denominator": "20-second complete starts accurate immediately before C_CP or D_CP",
+  "r4_r5_A_basis": "paired patched S3 A with unchanged published per-seed states, primary t>=30 s",
+  "r5_protection_limit": 1.05,
+  "r5_protected": false,
+  "s3_disposition": "PROTECTION_FAILED",
+  "R4_R5_Full": [
+    {
+      "route": "R4",
+      "bias": "B0",
+      "H_median_ratio_A": 0.8114990039205938,
+      "old_H_median_ratio_A": 0.8219530266973674,
+      "XY_median_ratio_A": 0.7491357989065486,
+      "H_better_A": 20,
+      "H_worse_A": 0,
+      "H_better_B": 20,
+      "H_worse_B": 0
+    },
+    {
+      "route": "R4",
+      "bias": "L2",
+      "H_median_ratio_A": 0.7756043907375958,
+      "old_H_median_ratio_A": 0.7827194144080726,
+      "XY_median_ratio_A": 0.7510089214582731,
+      "H_better_A": 20,
+      "H_worse_A": 0,
+      "H_better_B": 20,
+      "H_worse_B": 0
+    },
+    {
+      "route": "R5",
+      "bias": "B0",
+      "H_median_ratio_A": 1.0734740138642198,
+      "old_H_median_ratio_A": 1.0734740138642198,
+      "XY_median_ratio_A": 1.010288942157364,
+      "H_better_A": 3,
+      "H_worse_A": 17,
+      "H_better_B": 2,
+      "H_worse_B": 18
+    },
+    {
+      "route": "R5",
+      "bias": "L2",
+      "H_median_ratio_A": 1.0716199355472322,
+      "old_H_median_ratio_A": 1.0716199355472322,
+      "XY_median_ratio_A": 1.0078578841004031,
+      "H_better_A": 5,
+      "H_worse_A": 15,
+      "H_better_B": 1,
+      "H_worse_B": 19
+    }
+  ],
+  "R2_B_exact_state": {
+    "conditions": 80,
+    "events": 160,
+    "accurate_starts": 128,
+    "escape_on": 63,
+    "escape_off": 42
+  },
+  "old_run_adapter_issue": "R4/R5 completed. R2 natural-to-pair handoff lacked pose_id metadata and exited 1 before any pair was executed.",
+  "R2_recovery": "Only pending pair work was resumed with B059 archived natural reference x/P. B059 runner recomputed and checked the patched natural prefix through the final event.",
+  "R2_null_csv_fields_normalized_at_finalization": 64,
+  "recovered_suffix_counts": {
+    "Full": 301,
+    "Native_LoS": 300
+  },
+  "max_recovered_cold_candidate_error": 5.329070518200751e-15,
+  "pins": {
+    "B042": "6b70e8d5a66d91a1f0325b9d354af7d499b1d1d7",
+    "B064": "cc21c58bcbc0dd11320ee1b11b600bbd1e3da49e",
+    "B059": "aac6fe8d4dba2bdaea3d531f3cf4fd196a773ce6"
+  },
+  "hashes": {
+    "t0_5_s3_boundary_fix.csv": "95aab73d7a2968f18200ed4e42f55d5399a8244a95243704c655752aeb162bcb",
+    "replay_audit_sha256": "3ae0f57f0cf2a6d47e989863ed0856c8bcb8758bbd2949c8bfda274836bd44ad",
+    "post_verifier_sha256": "46f9958b21f91f183153ef7ce64672352d564602b1ab37bd78bc878497e2496c"
+  }
+}
