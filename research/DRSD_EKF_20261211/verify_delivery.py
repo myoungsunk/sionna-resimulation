@@ -162,14 +162,18 @@ def check_gate(gate, entries):
 def check_time(timing, entries, path, raw_path, index, starts):
     raw = read_json(raw_path)
     raw_keys = {(key[0], key[2]) for key in entries}
-    require(raw['status'] == 'PASS' and len(raw['alignment']) == len(raw_keys) and
-            {(row['case'], row['bias']) for row in raw['alignment']} == raw_keys and
+    raw_rows = {(row['case'], row['bias']): row for row in raw['alignment']}
+    require(raw['status'] == 'PASS_RAW_RF_AND_MOTION' and raw['condition_count'] == len(entries) and
+            len(raw['alignment']) == len(raw_keys) and raw_rows.keys() == raw_keys and
             all(row['shifted_pose_ids_detected'] for row in raw['alignment']), 'Original offset audit failed')
     expected = {condition(row): row for row in timing['conditions']}
     require(timing['status'] == 'PASS' and len(timing['conditions']) == len(entries) and
             expected.keys() == entries.keys(), 'Incomplete timing audit')
     results = []
     for key, entry in sorted(entries.items()):
+        receipt = read_json(path.parent / entry['source_audit']['path'])
+        require(receipt['alignment']['persisted_alignment'] == raw_rows[key[0], key[2]],
+                f'Original timing receipt mismatch {key}')
         data, _, positive = bind_condition(path, key, entry)
         label = dict(zip(('case', 'channel', 'bias', 'seed'), key))
         require(expected[key] == {**label, **positive}, f'Timing receipt mismatch {key}')
