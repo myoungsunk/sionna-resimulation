@@ -1,0 +1,818 @@
+{
+  "schema": "f6_result_commit_intent/v1",
+  "phase": "execute",
+  "app_manifest_sha256": "b39f59e2fecbe2f7a50308c21acdbd9e0956c8ce7accdaf8b8f68c9cbcbf2acd",
+  "route_request_sha256": "6a41a6ce04bdb3b75f840f3d1031a0a744d350a064b223c6e2c407916c5c3fc5",
+  "body": {
+    "phase": "execute",
+    "result": "ROUTE_CONTROLLED_STOP",
+    "arm_calls": 1,
+    "observer_velocity_publishers": 0,
+    "physical_observation": "PENDING",
+    "started_utc": "2026-12-11T04:16:22.808013+00:00",
+    "recording_storage": {
+      "identity": {
+        "mount_id": "112",
+        "device": "8:1",
+        "mount_root": "/",
+        "mountpoint": "/mnt/experiment",
+        "options": [
+          "rw",
+          "relatime"
+        ],
+        "filesystem": "exfat",
+        "source": "/dev/sda1",
+        "super_options": [
+          "rw",
+          "uid=1000",
+          "gid=1000",
+          "fmask=0022",
+          "dmask=0022",
+          "iocharset=utf8",
+          "errors=remount-ro"
+        ],
+        "st_dev": 2049,
+        "resolved_path": "/mnt/experiment/F6_RUN5_FAFB13C7_07R20_20261211T041340Z/RUNS/run_a2_stream"
+      },
+      "free_bytes": 43529666560,
+      "reserve_bytes": 536870912,
+      "max_sample_age_s": 1.0,
+      "post_stop_sample_gaps": 0,
+      "probe": "WRITE_FILE_FSYNC_UNLINK_DIRECTORY_FSYNC",
+      "monitored": true,
+      "physical_removal_tested": false
+    },
+    "timing_contract": {
+      "policy_id": "F6_TIMING_V1_20261127",
+      "command_contract": "F6_MONO_V1",
+      "clock": "monotonic",
+      "workflow_seconds": {
+        "RF_CAPTURE_S": 40.0,
+        "RF_CONNECT_S": 3.0,
+        "RF_READY_S": 30.0,
+        "RF_HOLD_POLL_S": 0.02,
+        "RF_STOP_GRACE_S": 90.0,
+        "RF_PHASE_S": 300.0,
+        "BAG_DRAIN_S": 30.0,
+        "BAG_CLOSE_S": 30.0,
+        "BAG_UNCONFIRMED_CLOSE_S": 2.0,
+        "BAG_PROGRESS_S": 1.0,
+        "CAPTURE_SCAN_S": 30.0,
+        "CAPTURE_QUALITY_S": 10.0,
+        "CAPTURE_PERSIST_S": 30.0,
+        "CAPTURE_PHASE_S": 300.0,
+        "PROBE_SCAN_S": 4.0,
+        "FIT_S": 8.0,
+        "STATION_POSE_S": 30.0,
+        "HEADING_STATION_S": 45.0,
+        "HEADING_PHASE_S": 90.0,
+        "COMPUTE_CANCEL_S": 0.5,
+        "ROS_SHUTDOWN_S": 3.0,
+        "FINALIZE_S": 900.0,
+        "BRINGUP_S": 60.0,
+        "BOOT_S": 1800.0,
+        "PREFLIGHT_S": 300.0,
+        "COLLECTOR_READY_S": 240.0,
+        "STAGE_RELEASE_S": 30.0,
+        "READONLY_READY_S": 30.0,
+        "SERVICE_DISCOVERY_S": 5.0,
+        "SERVICE_RESPONSE_S": 2.0,
+        "DISARM_SERVICE_S": 2.0,
+        "PREARM_STORAGE_S": 60.0,
+        "PREARM_COMMAND_S": 120.0,
+        "PORT_QUERY_S": 10.0,
+        "PROGRESS_IO_S": 5.0,
+        "PROGRESS_IO_FINAL_S": 30.0,
+        "SUPERVISOR_LOG_CLOSE_S": 30.0,
+        "SUPERVISOR_CLEANUP_S": 1500.0,
+        "ARTIFACT_IO_S": 60.0,
+        "ARCHIVE_TOTAL_S": 600.0,
+        "ARCHIVE_NO_PROGRESS_S": 60.0
+      },
+      "rf_capture_scope": "WORKER_START_THROUGH_VERIFIED_ARCHIVE_END",
+      "driver_limits_unchanged_ms": {
+        "input_and_monitor": 200,
+        "command": 350,
+        "period": 50,
+        "rearm_quiet": 500
+      }
+    },
+    "rf_stream_preflight": {
+      "schema": "f6_rf_stream_prestart/v1",
+      "segments": null,
+      "segment_samples": 30,
+      "required_capacity_records": 0,
+      "status": "READY",
+      "motion_commands": 0,
+      "rf_measurements": 0,
+      "route_segments": 1,
+      "anchor_storage": {
+        "started_mono_ns": 13632240315610,
+        "ended_mono_ns": 13632339726584,
+        "ack": {
+          "event": "ACK",
+          "request": 365484309,
+          "op": "FSINFO",
+          "ok": true,
+          "role": "anchor",
+          "fs_total_bytes": 1441792,
+          "fs_used_bytes": 16384,
+          "fs_free_bytes": 1425408,
+          "capacity_records": 2941,
+          "reserve_bytes": 16384,
+          "record_bytes": 479,
+          "files": 1,
+          "r03_files": 1,
+          "r03_bytes": 64,
+          "r03_routes": 0,
+          "r03_route_ids": "",
+          "other_files": 0,
+          "other_bytes": 0,
+          "manifest_valid": true,
+          "manifest_route": 1032806408,
+          "manifest_finalized": true,
+          "legacy_run_exists": false
+        },
+        "fs_free_bytes": 1425408,
+        "capacity_records": 2941,
+        "r03_routes": 0
+      }
+    },
+    "mode": "teach",
+    "plan_sha256": "d03ac651038f4b3251e2e913f8a04eafeeeb224f75b67ac8810395cc40ed899f",
+    "route_request_sha256": "6a41a6ce04bdb3b75f840f3d1031a0a744d350a064b223c6e2c407916c5c3fc5",
+    "teach_capture_sha256": null,
+    "lidar_drive": {
+      "cap_sum": "net",
+      "cap_xy_m": 0.1,
+      "cap_xy_per_m": 0.2,
+      "cap_yaw_deg": 3.0,
+      "cap_yaw_deg_per_m": 3.0,
+      "gain": 0.35,
+      "max_age_s": 1.0,
+      "max_xy_innovation_m": 0.8,
+      "max_xy_update_m": 0.005,
+      "max_yaw_innovation_deg": 20.0,
+      "max_yaw_update_deg": 0.2,
+      "self_stop": true
+    },
+    "preflight_exit_code": 0,
+    "app_exit_code": 0,
+    "capture_seal_sha256": "c49af623c776639250754995f54899a2839cde5afbe66623c1e21a3d1062a7d9",
+    "run_id": "d40519842c074385bff9bef59ef24a4c",
+    "station_count": 2,
+    "segment_count": 9,
+    "segment_results": [
+      {
+        "kind": "turn",
+        "requested_deg": -90.0,
+        "motion_elapsed_s": 23.030504686999848,
+        "motion_budget_s": 81.17993877991495,
+        "actual_turn_deg": -89.99136587662268,
+        "before": [
+          -2.448960620726649e-05,
+          -3.171057780495143e-09,
+          0.00015209698308860098
+        ],
+        "after": [
+          0.00035190003158280705,
+          0.00042321908346997254,
+          -1.5704935359308503
+        ],
+        "turn_retry": {
+          "schema": "f6_turn_retry/v1",
+          "window": "T001",
+          "debt_w0_rad": 0.0,
+          "level_w_rad": 0.07,
+          "retries": 0,
+          "confirmed_lidar_deg": 0.0,
+          "attempts": []
+        },
+        "step_index": 1,
+        "raw_odom": [
+          0.0003819985357954771,
+          0.0004630581152627757,
+          -1.5582036902707195
+        ],
+        "corrected_odom": [
+          0.0003889592018878369,
+          0.0004627914782070884,
+          -1.570429588814053
+        ],
+        "correction_xy_m": 0.0,
+        "correction_yaw_rad": 0.0,
+        "command_target": [
+          0.0,
+          0.0,
+          -1.5707963267948966
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 0.3,
+        "drive_result": {
+          "along_remaining_m": -0.0018646576888419247,
+          "lateral_m": -0.0007828784541078129,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 13.608316429001206,
+        "motion_budget_s": 45.0,
+        "actual_along_m": 0.30226338716700474,
+        "before": [
+          0.0003519110721105713,
+          0.00039872947816283047,
+          -1.5702187328183796
+        ],
+        "after": [
+          -0.0007828784541077944,
+          -0.3018646576888419,
+          -1.5631336288158026
+        ],
+        "step_index": 2,
+        "raw_odom": [
+          0.00844904902988728,
+          -0.31234583592494425,
+          -1.5451198389902485
+        ],
+        "corrected_odom": [
+          -0.0007575396796462647,
+          -0.31193487323757396,
+          -1.5632288728544317
+        ],
+        "correction_xy_m": 0.08668892072594138,
+        "correction_yaw_rad": 0.060883216299355995,
+        "command_target": [
+          1.8369701987210297e-17,
+          -0.3,
+          -1.5707963267948966
+        ]
+      },
+      {
+        "kind": "turn",
+        "requested_deg": 90.0,
+        "motion_elapsed_s": 22.530878980000125,
+        "motion_budget_s": 81.17993877991495,
+        "actual_turn_deg": 89.53640851835138,
+        "before": [
+          -0.0007830641604630948,
+          -0.3018401687854003,
+          -1.5634016526574492
+        ],
+        "after": [
+          -0.0004842421089060235,
+          -0.3016442787374583,
+          -0.0006965236015199494
+        ],
+        "turn_retry": {
+          "schema": "f6_turn_retry/v1",
+          "window": "T003",
+          "debt_w0_rad": 0.0,
+          "level_w_rad": 0.07,
+          "retries": 0,
+          "confirmed_lidar_deg": 0.0,
+          "attempts": []
+        },
+        "step_index": 3,
+        "raw_odom": [
+          0.00875517373844815,
+          -0.3121621882092329,
+          0.020752952119266862
+        ],
+        "corrected_odom": [
+          -0.0004485230418247247,
+          -0.31175769102694795,
+          -0.0005271972809239855
+        ],
+        "correction_xy_m": 0.0,
+        "correction_yaw_rad": 0.0,
+        "command_target": [
+          1.8369701987210297e-17,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 1.0,
+        "drive_result": {
+          "along_remaining_m": -0.001868711747422987,
+          "lateral_m": 0.0029288179946286995,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 37.237334352999824,
+        "motion_budget_s": 91.66666666666667,
+        "actual_along_m": 1.0023774434501902,
+        "before": [
+          -0.0005087317027677068,
+          -0.30164425053496263,
+          -0.000707127142301367
+        ],
+        "after": [
+          1.0018687117474225,
+          -0.29707118200537136,
+          -0.009685478121729485
+        ],
+        "step_index": 4,
+        "raw_odom": [
+          1.0317768033464205,
+          -0.2690128163099153,
+          0.033850801111373174
+        ],
+        "corrected_odom": [
+          1.0355105485996445,
+          -0.3069427406628471,
+          -0.009909314750719656
+        ],
+        "correction_xy_m": 0.27419491249470523,
+        "correction_yaw_rad": 0.21582705921358422,
+        "command_target": [
+          1.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 1.0,
+        "drive_result": {
+          "along_remaining_m": -0.00277296158720283,
+          "lateral_m": -0.000938487236014845,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 37.33173572600026,
+        "motion_budget_s": 91.66666666666667,
+        "actual_along_m": 1.0009287381674652,
+        "before": [
+          1.0018442234197378,
+          -0.297070931447214,
+          -0.010107461123628259
+        ],
+        "after": [
+          2.002772961587203,
+          -0.30093848723601446,
+          0.011320852320773955
+        ],
+        "step_index": 5,
+        "raw_odom": [
+          2.0529171120273983,
+          -0.20255109920808947,
+          0.08027550989378705
+        ],
+        "corrected_odom": [
+          2.0699730902239772,
+          -0.31085130541864575,
+          0.011153265238403876
+        ],
+        "correction_xy_m": 0.38380287277822817,
+        "correction_yaw_rad": 0.23360433138346123,
+        "command_target": [
+          2.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 1.0,
+        "drive_result": {
+          "along_remaining_m": -0.0033390205172723485,
+          "lateral_m": 0.001008949308382714,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 37.69714314899829,
+        "motion_budget_s": 91.66666666666667,
+        "actual_along_m": 1.000566058918042,
+        "before": [
+          2.0027729615992302,
+          -0.30093848816389074,
+          0.011447113383639795
+        ],
+        "after": [
+          3.0033390205172723,
+          -0.29899105069161674,
+          0.01030976774048753
+        ],
+        "step_index": 6,
+        "raw_odom": [
+          3.082420308954509,
+          -0.11514600904822478,
+          0.09803463980434568
+        ],
+        "corrected_odom": [
+          3.104085588483462,
+          -0.30875019549723837,
+          0.010468232194805527
+        ],
+        "correction_xy_m": 0.47263841345168806,
+        "correction_yaw_rad": 0.23789414210627594,
+        "command_target": [
+          3.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 1.0,
+        "drive_result": {
+          "along_remaining_m": -0.002141308156105125,
+          "lateral_m": -0.0019264479435156597,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 36.71508618900043,
+        "motion_budget_s": 91.66666666666667,
+        "actual_along_m": 0.9988022875895797,
+        "before": [
+          3.0033390205665254,
+          -0.29899105555385586,
+          0.009734019954306117
+        ],
+        "after": [
+          4.002141308156105,
+          -0.30192644794351575,
+          0.010139415850635825
+        ],
+        "step_index": 7,
+        "raw_odom": [
+          4.094565308952698,
+          -0.010024451567209767,
+          0.11863826522203746
+        ],
+        "corrected_odom": [
+          4.1363756117069315,
+          -0.31169578765957406,
+          0.010026925405915321
+        ],
+        "correction_xy_m": 0.3659832732484626,
+        "correction_yaw_rad": 0.15027052359419824,
+        "command_target": [
+          4.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "requested_m": 1.0,
+        "drive_result": {
+          "along_remaining_m": -0.003739261307235967,
+          "lateral_m": -0.005406088401721777,
+          "overshoot_policy": "STOP_RECORD_NO_REVERSE",
+          "stalled": false
+        },
+        "motion_elapsed_s": 37.13929794899923,
+        "motion_budget_s": 91.66666666666667,
+        "actual_along_m": 1.0015734647873575,
+        "before": [
+          4.002165796519878,
+          -0.30192620119089675,
+          0.009966279237095588
+        ],
+        "after": [
+          5.003739261307236,
+          -0.3054060884017228,
+          0.013424910451284244
+        ],
+        "step_index": 8,
+        "raw_odom": [
+          5.099645849059752,
+          0.1137828581602966,
+          0.13976757007586382
+        ],
+        "corrected_odom": [
+          5.171555080489888,
+          -0.31520361629918714,
+          0.013418271972112095
+        ],
+        "correction_xy_m": 0.4236425717781562,
+        "correction_yaw_rad": 0.20780268236495894,
+        "command_target": [
+          5.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "kind": "drive",
+        "stop_reason": "LIDAR_LINE_SELF_STOP_TWICE",
+        "outcome": "CONTROLLED_STOP",
+        "step_index": 9,
+        "raw_odom": [
+          5.447220973824916,
+          0.17584190702970237,
+          0.1770085958022931
+        ],
+        "corrected_odom": [
+          5.511734179500787,
+          -0.29962276570848845,
+          0.04121750548570491
+        ],
+        "correction_xy_m": 0.08471790278893497,
+        "correction_yaw_rad": 0.03870465853969377,
+        "command_target": [
+          6.0,
+          -0.3,
+          0.0
+        ]
+      }
+    ],
+    "route_complete": false,
+    "lidar_complete": true,
+    "guidance": "LIDAR_ROUTE_V4",
+    "keyframe_count": 36,
+    "rf_stream": {
+      "rows": 965,
+      "odom_unavailable": 0,
+      "lidar_observed": 917,
+      "clock_verdict": "PASS",
+      "rf_complete": true,
+      "release_confirmed": false,
+      "real_rf": true,
+      "scope": "real_rf",
+      "anchor_finalization_confirmed": true,
+      "storage_retained": false,
+      "anchor_offload": "LAB_PC",
+      "routes": 1,
+      "rf_failure": null,
+      "times_status": "PRESENT",
+      "times_reason": null
+    },
+    "stop_reason": "LIDAR_LINE_SELF_STOP_TWICE",
+    "metadata_status": "ROUTE_CONTROLLED_STOP",
+    "collection_lifecycle": {
+      "failure": null,
+      "cleanup": {
+        "command_guard": {
+          "revision": "CP2A_S2_20261119",
+          "state": "DISARMED",
+          "snapshot_valid": "1",
+          "fault": "0",
+          "odom_ready": "1",
+          "heartbeat_allowed": "1",
+          "encoder_interface": "E1",
+          "encoder_fault": "0",
+          "worker_fault": "0",
+          "publishers": "1",
+          "cmd_age_ms": "27293",
+          "monitor_age_ms": "12",
+          "reason": "DISARMED_BY_OPERATOR",
+          "monitor_period_config_ms": "50",
+          "monitor_limit_ms": "200",
+          "monitor_gap_last_ms": "49.987427",
+          "monitor_gap_max_ms": "59.082395",
+          "monitor_stall_gap_ms": "0.000000",
+          "first_fault": "",
+          "latest_fault": "",
+          "first_command_reject_reason": "none",
+          "first_command_reject_seq": "0",
+          "first_command_reject_at_ns": "0",
+          "first_command_reject_tick_ns": "0",
+          "first_command_reject_prev_seq": "0",
+          "first_command_reject_prev_at_ns": "0",
+          "fault_mask": "0",
+          "zero_requested": "27",
+          "zero_ack": "27",
+          "startup_odom_wait": "0",
+          "startup_odom_episodes": "0",
+          "startup_odom_publish_stalls": "0",
+          "startup_odom_first": "none",
+          "startup_odom_latest": "none",
+          "epoch": "3",
+          "arm_epoch": "2",
+          "command_contract": "F6_MONO_V1",
+          "stop_confirmed": "1",
+          "stop_request_seq": "2",
+          "stop_epoch": "3",
+          "stop_zero": "27",
+          "stop_at_ns": "13987746983635",
+          "stop_fault_mask": "0",
+          "stop_hard_fault": "0",
+          "stop_encoder_fault": "0",
+          "post_stop_fault_mask": "0",
+          "post_stop_first": "NONE",
+          "post_stop_latest": "NONE",
+          "rearm_ready": "0",
+          "status_error": "NONE"
+        },
+        "collector_stop": {
+          "epoch": 3,
+          "arm_epoch": 2,
+          "zero": 27,
+          "request_seq": 2,
+          "stop_at_ns": 13987746983635,
+          "post_stop_fault_mask": 0,
+          "physical_wheel_stop_measured": false,
+          "publisher_retired": true,
+          "publisher_retired_mono": 13987.786551934,
+          "local_armed": false,
+          "watch_retired": true
+        },
+        "bag_close": {
+          "phase": "CLOSED",
+          "pending_records": 0,
+          "pending_bytes": 0,
+          "oldest_pending_age_s": null,
+          "progress_age_s": null,
+          "accepted": 18595,
+          "acknowledged": 18595,
+          "drained_mono": 13987.846025871,
+          "closed_mono": 13987.862076718,
+          "closed": true,
+          "failure": null,
+          "closed_at_mono": 13987.950250607,
+          "recording_callbacks_retired": true
+        },
+        "ros_shutdown": true,
+        "ros_shutdown_at_mono": 13988.160449561
+      },
+      "read_only": false,
+      "run_id": "d40519842c074385bff9bef59ef24a4c",
+      "plan_sha256": "d03ac651038f4b3251e2e913f8a04eafeeeb224f75b67ac8810395cc40ed899f",
+      "capture_complete": true
+    },
+    "disarm_response": {},
+    "final_guard_response": {
+      "label": "final_status",
+      "query_sent_mono": 13995.069185783,
+      "mono": 13995.073303331,
+      "success": true,
+      "message": "revision=CP2A_S2_20261119 state=DISARMED snapshot_valid=1 fault=0 odom_ready=1 heartbeat_allowed=1 encoder_interface=E1 encoder_fault=0 worker_fault=0 publishers=0 cmd_age_ms=34593 monitor_age_ms=22 reason=DISARMED_BY_OPERATOR monitor_period_config_ms=50 monitor_limit_ms=200 monitor_gap_last_ms=49.981965 monitor_gap_max_ms=59.082395 monitor_stall_gap_ms=0.000000 first_fault= latest_fault= first_command_reject_reason=none first_command_reject_seq=0 first_command_reject_at_ns=0 first_command_reject_tick_ns=0 first_command_reject_prev_seq=0 first_command_reject_prev_at_ns=0 fault_mask=0 zero_requested=27 zero_ack=27 startup_odom_wait=0 startup_odom_episodes=0 startup_odom_publish_stalls=0 startup_odom_first=none startup_odom_latest=none epoch=3 arm_epoch=2 command_contract=F6_MONO_V1 stop_confirmed=1 stop_request_seq=2 stop_epoch=3 stop_zero=27 stop_at_ns=13987746983635 stop_fault_mask=0 stop_hard_fault=0 stop_encoder_fault=0 post_stop_fault_mask=0 post_stop_first=NONE post_stop_latest=NONE rearm_ready=1 status_error=NONE",
+      "fields": {
+        "revision": "CP2A_S2_20261119",
+        "state": "DISARMED",
+        "snapshot_valid": "1",
+        "fault": "0",
+        "odom_ready": "1",
+        "heartbeat_allowed": "1",
+        "encoder_interface": "E1",
+        "encoder_fault": "0",
+        "worker_fault": "0",
+        "publishers": "0",
+        "cmd_age_ms": "34593",
+        "monitor_age_ms": "22",
+        "reason": "DISARMED_BY_OPERATOR",
+        "monitor_period_config_ms": "50",
+        "monitor_limit_ms": "200",
+        "monitor_gap_last_ms": "49.981965",
+        "monitor_gap_max_ms": "59.082395",
+        "monitor_stall_gap_ms": "0.000000",
+        "first_fault": "",
+        "latest_fault": "",
+        "first_command_reject_reason": "none",
+        "first_command_reject_seq": "0",
+        "first_command_reject_at_ns": "0",
+        "first_command_reject_tick_ns": "0",
+        "first_command_reject_prev_seq": "0",
+        "first_command_reject_prev_at_ns": "0",
+        "fault_mask": "0",
+        "zero_requested": "27",
+        "zero_ack": "27",
+        "startup_odom_wait": "0",
+        "startup_odom_episodes": "0",
+        "startup_odom_publish_stalls": "0",
+        "startup_odom_first": "none",
+        "startup_odom_latest": "none",
+        "epoch": "3",
+        "arm_epoch": "2",
+        "command_contract": "F6_MONO_V1",
+        "stop_confirmed": "1",
+        "stop_request_seq": "2",
+        "stop_epoch": "3",
+        "stop_zero": "27",
+        "stop_at_ns": "13987746983635",
+        "stop_fault_mask": "0",
+        "stop_hard_fault": "0",
+        "stop_encoder_fault": "0",
+        "post_stop_fault_mask": "0",
+        "post_stop_first": "NONE",
+        "post_stop_latest": "NONE",
+        "rearm_ready": "1",
+        "status_error": "NONE"
+      }
+    },
+    "final_guard": {
+      "revision": "CP2A_S2_20261119",
+      "state": "DISARMED",
+      "snapshot_valid": "1",
+      "fault": "0",
+      "odom_ready": "1",
+      "heartbeat_allowed": "1",
+      "encoder_interface": "E1",
+      "encoder_fault": "0",
+      "worker_fault": "0",
+      "publishers": "0",
+      "cmd_age_ms": "34593",
+      "monitor_age_ms": "22",
+      "reason": "DISARMED_BY_OPERATOR",
+      "monitor_period_config_ms": "50",
+      "monitor_limit_ms": "200",
+      "monitor_gap_last_ms": "49.981965",
+      "monitor_gap_max_ms": "59.082395",
+      "monitor_stall_gap_ms": "0.000000",
+      "first_fault": "",
+      "latest_fault": "",
+      "first_command_reject_reason": "none",
+      "first_command_reject_seq": "0",
+      "first_command_reject_at_ns": "0",
+      "first_command_reject_tick_ns": "0",
+      "first_command_reject_prev_seq": "0",
+      "first_command_reject_prev_at_ns": "0",
+      "fault_mask": "0",
+      "zero_requested": "27",
+      "zero_ack": "27",
+      "startup_odom_wait": "0",
+      "startup_odom_episodes": "0",
+      "startup_odom_publish_stalls": "0",
+      "startup_odom_first": "none",
+      "startup_odom_latest": "none",
+      "epoch": "3",
+      "arm_epoch": "2",
+      "command_contract": "F6_MONO_V1",
+      "stop_confirmed": "1",
+      "stop_request_seq": "2",
+      "stop_epoch": "3",
+      "stop_zero": "27",
+      "stop_at_ns": "13987746983635",
+      "stop_fault_mask": "0",
+      "stop_hard_fault": "0",
+      "stop_encoder_fault": "0",
+      "post_stop_fault_mask": "0",
+      "post_stop_first": "NONE",
+      "post_stop_latest": "NONE",
+      "rearm_ready": "1",
+      "status_error": "NONE"
+    },
+    "commands_observed": {
+      "total": 2044,
+      "nonzero": 2020,
+      "max_abs_v": 0.03,
+      "max_abs_w": 0.1
+    },
+    "cleanup": [
+      {
+        "name": "collection",
+        "pid": 66623,
+        "rc": 0,
+        "forced": false,
+        "reaped": true,
+        "group_clear": true,
+        "orphaned_group_observed": false
+      },
+      {
+        "name": "preflight",
+        "pid": 66603,
+        "rc": 0,
+        "forced": false,
+        "reaped": true,
+        "group_clear": true,
+        "orphaned_group_observed": false
+      },
+      {
+        "name": "bringup",
+        "pid": 66558,
+        "rc": 0,
+        "forced": false,
+        "reaped": true,
+        "group_clear": true,
+        "orphaned_group_observed": false
+      }
+    ],
+    "baseline_unchanged": true,
+    "ports_free": true,
+    "identity": {
+      "sw": "1d5ba805d51c49b0ba059c9eff0af714b9890faf8da8089fac24b2bdf6acfe26",
+      "robot_json": "804e00dc08d4f8cd24a35edf3094db9db9e351979d0737dc356bf42df5eb8b69",
+      "current": "/home/ubuntu/tb3_sweep/releases/r2.1.0",
+      "E1_binary": "4f97c35a7d8b56c9a0e2f233be4a9c4bbc3fd0cb62c13c08e9d9d0881531fd38",
+      "package": "b39f59e2fecbe2f7a50308c21acdbd9e0956c8ce7accdaf8b8f68c9cbcbf2acd"
+    },
+    "cleanup_errors": [],
+    "finished_utc": "2026-12-11T04:22:34.169960+00:00",
+    "cleanup_error_free": true,
+    "live_motion_review": {
+      "available": true,
+      "active_scan_decisions": {
+        "forward": {
+          "allowed": 1982,
+          "denied": 0
+        },
+        "rotation": {
+          "allowed": 353,
+          "denied": 0
+        }
+      },
+      "body_hits_during_forward": 331,
+      "external_hits_during_forward": 0,
+      "departure_holds": 0,
+      "departure_holds_cleared": 0,
+      "first_live_clearance_denied": null,
+      "first_collector_latch": null
+    },
+    "stop_sequence": null
+  }
+}
