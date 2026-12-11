@@ -13,7 +13,7 @@ from research.RA_SWFG_20261211.marginal import marginalize
 from research.RA_SWFG_20261211.weighting import pol_loss, polarization_scale
 
 
-STAGES = ('B1_v2', 'B2_v2', 'B3_v2')
+STAGES = ('B1_v3', 'B2_v3', 'B2_v3_cap15', 'B3_v3')
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,11 @@ class SolverConfig:
     alpha_max: float = 15.
     rho_max: float = .90
     max_iter: int = 10
-    anchor_iter: int = 3
+    joint_pass_iterations: int = 6
+    sigma_cap: float = .20
+    sigma_cap_sensitivity: float = .15
+    yaw_step_rad: float = np.deg2rad(3.)
+    bias_step_rad_s: float = np.deg2rad(.02)
     range_limit: float = 1.5
     pol_limit: float = 1.
     range_sigma_floor: float = .10
@@ -42,11 +46,13 @@ class SolverConfig:
 
     def __post_init__(self):
         positive = (self.r_nom, self.s_nom, self.lambda_threshold, self.delta_s,
-                    self.range_limit, self.pol_limit, self.range_sigma_floor, self.delta_r, self.bias_scale)
+                    self.range_limit, self.pol_limit, self.range_sigma_floor, self.delta_r, self.bias_scale, self.sigma_cap,
+                    self.sigma_cap_sensitivity, self.yaw_step_rad, self.bias_step_rad_s)
         nonnegative = (self.j_eps, self.pol_relinearize_m, self.pol_relinearize_rad)
         if (not np.isfinite((*positive, *nonnegative, self.range_offset, self.tau_v, self.alpha_max,
                              self.rho_max, self.weight_floor)).all() or min(positive) <= 0 or min(nonnegative) < 0 or
-            self.window_nodes < 2 or self.anchor_iter not in (2, 3) or not 6 <= self.max_iter <= 10 or
+            self.window_nodes < 2 or not 1 <= self.joint_pass_iterations <= 6 or not 6 <= self.max_iter <= 10 or
+            not self.s_nom <= self.sigma_cap_sensitivity ** 2 <= self.sigma_cap ** 2 or
             self.tau_v <= 1 or self.alpha_max < 1 or not 0 <= self.rho_max < 1 or not 0 <= self.weight_floor <= 1):
             raise ValueError('invalid RA-SWFG configuration')
         cov = np.asarray(self.dr_covariance, dtype=float)
@@ -81,6 +87,10 @@ class Replay:
     pol_posterior_residual: np.ndarray
     sigma_mad: np.ndarray
     pol_effective_variance: np.ndarray
+    yaw_step_clipped_count: np.ndarray
+    bias_step_clipped_count: np.ndarray
+    max_accepted_yaw_step_rad: np.ndarray
+    max_accepted_bias_step_rad_s: np.ndarray
 
 
 def _wrap(values):
@@ -131,59 +141,66 @@ def _range_rows(poses, z, anchor, height, offset):
 
 
 class _PolarizationCache:
-    """Incremental analytic FFD linearizations with optional explicit motion budgets."""
+    """Exact SourceFFD predictions with optional same-branch Jacobian reuse."""
 
     def __init__(self, observer, spec, n, config):
-        self.observer = observer
-        self.spec = spec
+        self.observer, self.spec = observer, spec
         self.state = np.full((n, 3), np.nan)
+        self.jac_state = np.full((n, 3), np.nan)
+        self.branch = np.zeros((n, 2), dtype=int)
+        self.jac_branch = np.zeros_like(self.branch)
         self.prediction = np.empty(n)
         self.derivative = np.empty((n, 3))
         self.max_distance = config.pol_relinearize_m
         self.max_angle = config.pol_relinearize_rad
-        self.rows = 0
-        self.extrapolated = 0
-        self.max_reused_distance = 0.
-        self.max_reused_angle = 0.
+        self.prediction_rows = self.jacobian_rows = self.reused_rows = self.branch_refresh_rows = 0
+        self.max_reused_distance = self.max_reused_angle = 0.
 
-    def store(self, ids, poses, pred, jac):
-        self.state[ids], self.prediction[ids], self.derivative[ids] = poses, pred, jac
+    def _refresh(self, ids, poses, subset, *, gradient):
+        for start in range(0, len(subset), 64):
+            batch = subset[start:start + 64]
+            selected, points = ids[batch], poses[batch]
+            h, jac, diagnostics = self.observer.batch(points, self.spec, gradient=gradient,
+                                                      return_diagnostics=True)
+            self.state[selected], self.prediction[selected] = points, h[:, 1]
+            branch = np.column_stack((diagnostics['tap'], diagnostics['strong_port']))
+            self.branch[selected] = branch
+            if gradient:
+                self.derivative[selected] = jac[:, 1, :3]
+                self.jac_state[selected], self.jac_branch[selected] = points, branch
+        if gradient:
+            self.jacobian_rows += len(subset)
+        else:
+            self.prediction_rows += len(subset)
 
-    def evaluate(self, ids, poses, *, exact=False):
-        delta = _minus(poses, self.state[ids])
-        distance, angle = np.linalg.norm(delta[:, :2], axis=1), np.abs(delta[:, 2])
-        max_distance = 0. if exact else self.max_distance
-        max_angle = 0. if exact else self.max_angle
-        refresh = ~np.isfinite(distance) | (distance > max_distance) | (angle > max_angle)
-        stale = np.flatnonzero(refresh)
-        for start in range(0, len(stale), 64):
-            batch = stale[start:start + 64]
-            h, jac = self.observer.batch(poses[batch], self.spec)
-            self.store(ids[batch], poses[batch], h[:, 1], jac[:, 1, :3])
-            delta[batch] = 0.
-        self.rows += len(stale)
-        extrapolated = ~refresh & ((distance > 0) | (angle > 0))
-        self.extrapolated += int(extrapolated.sum())
-        self.max_reused_distance = max(self.max_reused_distance, float(np.max(distance[extrapolated], initial=0.)))
-        self.max_reused_angle = max(self.max_reused_angle, float(np.max(angle[extrapolated], initial=0.)))
-        jac = self.derivative[ids]
-        return self.prediction[ids] + np.sum(jac * delta, axis=1), jac
-
-    def anchor_prediction(self, ids, poses):
-        for start in range(0, len(ids), 64):
-            batch = slice(start, start + 64)
-            changed = np.any(poses[batch] != self.state[ids[batch]], axis=1)
-            selected = ids[batch][changed]
-            if len(selected):
-                p = poses[batch][changed]
-                h, _ = self.observer.batch(p, self.spec, gradient=False)
-                self.state[selected], self.prediction[selected] = p, h[:, 1]
-                self.rows += len(selected)
+    def predict(self, ids, poses):
+        changed = np.flatnonzero(np.any(self.state[ids] != poses, axis=1))
+        self._refresh(ids, poses, changed, gradient=False)
         return self.prediction[ids]
 
+    def evaluate(self, ids, poses, *, exact=False):
+        delta = _minus(poses, self.jac_state[ids])
+        distance, angle = np.linalg.norm(delta[:, :2], axis=1), np.abs(delta[:, 2])
+        changed = np.any(poses != self.jac_state[ids], axis=1)
+        refresh = changed if exact else (~np.isfinite(distance) | (distance > self.max_distance) |
+                                         (angle > self.max_angle))
+        self._refresh(ids, poses, np.flatnonzero(refresh), gradient=True)
+        self.predict(ids, poses)
+        branch_changed = ~refresh & np.any(self.branch[ids] != self.jac_branch[ids], axis=1)
+        self._refresh(ids, poses, np.flatnonzero(branch_changed), gradient=True)
+        self.branch_refresh_rows += int(branch_changed.sum())
+        reused = changed & ~refresh & ~branch_changed
+        self.reused_rows += int(reused.sum())
+        self.max_reused_distance = max(self.max_reused_distance, float(np.max(distance[reused], initial=0.)))
+        self.max_reused_angle = max(self.max_reused_angle, float(np.max(angle[reused], initial=0.)))
+        return self.prediction[ids], self.derivative[ids]
+
     def diagnostics(self):
-        return dict(exact_rows=self.rows, affine_rows=self.extrapolated,
-                    max_affine_distance_m=self.max_reused_distance, max_affine_heading_rad=self.max_reused_angle)
+        return dict(exact_rows=self.jacobian_rows + self.prediction_rows, affine_rows=0,
+                    exact_prediction_only_rows=self.prediction_rows, exact_jacobian_rows=self.jacobian_rows,
+                    reused_jacobian_rows=self.reused_rows, branch_refresh_rows=self.branch_refresh_rows,
+                    max_reused_jacobian_distance_m=self.max_reused_distance,
+                    max_reused_jacobian_heading_rad=self.max_reused_angle)
 
 
 @lru_cache(maxsize=200)
@@ -215,6 +232,9 @@ class _Window:
 
     def range(self, poses):
         return _range_rows(poses, self.z[:, 0], self.anchor, self.height, self.config.range_offset)
+
+    def polarization_residual(self, poses):
+        return self.z[self.pol_mask, 1] - self.cache.predict(self.ids[self.pol_mask], poses[self.pol_mask])
 
     def polarization(self, poses, *, exact=False):
         pred, jac = self.cache.evaluate(self.ids[self.pol_mask], poses[self.pol_mask], exact=exact)
@@ -301,33 +321,62 @@ def _normal(window, poses, bias, prior, *, alpha=1., mu=None, floor=0., use_pol=
     return .5 * costs + pc, hessian, np.r_[gradient.ravel(), bias_grad]
 
 
-def _optimize(window, poses, bias, prior, *, iterations, use_pol, alpha=1., gnc=False, floor=0.):
+def _objective(window, poses, bias, prior, *, alpha, mu, floor):
+    dr = _body_increment(poses, bias, window.wheel, window.gyro, window.dt)[0]
+    dr = (window.sqrt_information_dr @ dr[..., None])[..., 0]
+    r = window.range(poses)[0][window.range_mask] / np.sqrt(window.config.range_variance)
+    mag, delta = np.abs(r), window.config.delta_r
+    r_cost = np.sum(np.where(mag <= delta, r ** 2, 2 * delta * mag - delta ** 2))
+    p = window.polarization_residual(poses)
+    p_cost = np.sum(_pol_kernel(p ** 2 / (alpha * window.config.s_nom), window.config.delta_s, mu, floor)[0])
+    return .5 * (np.sum(dr * dr) + r_cost + p_cost) + _prior_terms(prior, poses, bias)[2]
+
+
+def _scaled_step(delta, config):
+    yaw = float(np.max(np.abs(delta[2:-1:3])))
+    bias = abs(delta[-1])
+    yaw_clipped, bias_clipped = yaw > config.yaw_step_rad, bias > config.bias_step_rad_s
+    fraction = min(1., config.yaw_step_rad / yaw if yaw_clipped else 1.,
+                   config.bias_step_rad_s / bias if bias_clipped else 1.)
+    return delta * fraction, yaw_clipped, bias_clipped
+
+
+def _optimize(window, poses, bias, prior, *, iterations, alpha=1., gnc=False, floor=0.):
     damping = 1e-3
     schedule = (20., 10., 5., 2.5, 1.25, 1.) if gnc else (None,)
-    num = 0
-    current = None
-    mu = object()
+    clipped_yaw = clipped_bias = 0
+    max_yaw = max_bias = 0.
+    current, mu = None, object()
     for step in range(iterations):
         next_mu = schedule[min(step, len(schedule) - 1)]
-        if next_mu != mu:
-            current = _normal(window, poses, bias, prior, use_pol=use_pol, alpha=alpha, mu=next_mu, floor=floor)
+        if current is None or next_mu != mu:
+            current = _normal(window, poses, bias, prior, use_pol=True, alpha=alpha,
+                              mu=next_mu, floor=floor, exact_pol=step == 0)
             mu = next_mu
         cost, hessian, gradient = current
         diagonal = np.maximum(hessian.diagonal(), 1.)
-        delta = splu(hessian + diags(damping * diagonal), permc_spec='MMD_AT_PLUS_A').solve(-gradient)
-        trial = poses + delta[:-1].reshape(-1, 3)
-        trial[:, 2] = _wrap(trial[:, 2])
-        trial_bias = bias + delta[-1]
-        num += 1
-        candidate = _normal(window, trial, trial_bias, prior, use_pol=use_pol, alpha=alpha, mu=mu, floor=floor)
-        if candidate[0] <= cost:
-            poses, bias, current = trial, trial_bias, candidate
-            damping = max(1e-9, damping / 3)
-            if next_mu == schedule[-1] and (cost - candidate[0]) / max(1., abs(cost)) < 1e-6:
+        direction = splu(hessian + diags(damping * diagonal), permc_spec='MMD_AT_PLUS_A').solve(-gradient)
+        increment, yaw_clipped, bias_clipped = _scaled_step(direction, window.config)
+        clipped_yaw += int(yaw_clipped)
+        clipped_bias += int(bias_clipped)
+        accepted = False
+        for _ in range(3):
+            trial = poses + increment[:-1].reshape(-1, 3)
+            trial[:, 2] = _wrap(trial[:, 2])
+            trial_bias = bias + increment[-1]
+            trial_cost = _objective(window, trial, trial_bias, prior, alpha=alpha, mu=mu, floor=floor)
+            if np.isfinite(trial_cost) and trial_cost <= cost:
+                poses, bias, current, accepted = trial, trial_bias, None, True
+                max_yaw = max(max_yaw, float(np.max(np.abs(increment[2:-1:3]))))
+                max_bias = max(max_bias, float(abs(increment[-1])))
+                damping = max(1e-9, damping / 3)
                 break
-        else:
+            increment *= .5
+        if not accepted:
             damping *= 10
-    return poses, float(bias), current[1], num
+        elif mu == schedule[-1] and (cost - trial_cost) / max(1., abs(cost)) < 1e-6:
+            break
+    return poses, float(bias), (step + 1, clipped_yaw, clipped_bias, max_yaw, max_bias)
 
 
 def _profile_minimum(lu, nodes, bias_scale):
@@ -461,22 +510,16 @@ def _prediction(state, covariance, D, k, transition, body_covariance):
 
 
 def replay(D, observer, transition, config, stage):
-    """Replay a bound input condition with independent Range+DR and full priors.
-
-    Nonzero polarization movement budgets enable a reported incremental
-    affine approximation between analytic SourceFFD refreshes. The final
-    objective and covariance and the alpha reference predictions are exact.
-    Zero budgets also use exact SourceFFD at every changed LM trial pose.
-    """
+    """Run causal Joint MAP with exact nonlinear acceptance and FEJ marginalization."""
     if stage not in STAGES:
         raise ValueError(f'invalid graph stage {stage}')
-    adaptive = stage != 'B1_v2'
-    gnc = stage == 'B3_v2'
+    adaptive = stage != 'B1_v3'
+    gnc = stage == 'B3_v3'
+    variance_cap = (config.sigma_cap_sensitivity if stage == 'B2_v3_cap15' else config.sigma_cap) ** 2
     n = len(D['t'])
     if n < 1 or not np.all(D['dt'][1:] > 0):
         raise ValueError('graph inputs must have positive time increments')
     spec = D['spec']
-    anchor_cache = _PolarizationCache(observer, spec, n, config)
     full_cache = _PolarizationCache(observer, spec, n, config)
     X, P = np.empty((n, 4)), np.empty((n, 4, 4))
     r_used, p_used, degenerate = (np.zeros(n, bool) for _ in range(3))
@@ -485,16 +528,15 @@ def replay(D, observer, transition, config, stage):
     mad_series, variance_series = np.zeros(n), np.empty(n)
     pair_counts, lm_iterations = np.zeros(n, int), np.zeros(n, int)
     fejp, fejb, fejh, fejj = np.empty((n, 3)), np.empty(n), np.empty(n), np.empty((n, 3))
-    anchor_fejp, anchor_fejb = np.empty((n, 3)), np.empty(n)
+    yaw_clipped, bias_clipped = np.zeros(n, int), np.zeros(n, int)
+    yaw_step, bias_step = np.empty(n), np.empty(n)
     prior_full = _initial_boundary(D['x0'], D['P0'])
     prior_anchor = _initial_boundary(D['x0'], D['P0'])
     dr_covariance = np.asarray(config.dr_covariance, dtype=float)
     W = _inverse_cholesky(dr_covariance)
-    bias_full = bias_anchor = float(D['x0'][3])
-    poses_full, poses_anchor = np.empty((0, 3)), np.empty((0, 3))
+    poses_full = np.empty((0, 3))
+    variance = config.s_nom
     lo = 0
-    incremental = bool(config.pol_relinearize_m or config.pol_relinearize_rad)
-    exact_rollbacks = 0
     marg = dict(count=0, positive_definite=0, min_eigenvalue=None, asymmetry_max_abs=0., nonfinite=0)
     gate_checks = dict(priors=0, comparisons=0, mask_differences=0, bit_differences=0,
                        backend_multipliers=[1, 2, 4], guard_statistic='absolute_residual')
@@ -504,8 +546,8 @@ def replay(D, observer, transition, config, stage):
             previous = _make_window(D, lo, k - 1, r_used, p_used, W, full_cache, config)
             prior_full, f_info, f_asym = _depart(previous, poses_full, bias_full, prior_full, fejp, fejb, fejh, fejj,
                                                 use_pol=True, alpha=variance_scale, mu=1. if gnc else None, floor=floor)
-            prior_anchor, a_info, a_asym = _depart(previous, poses_anchor, bias_anchor, prior_anchor,
-                                                   anchor_fejp, anchor_fejb, fejh, fejj,
+            prior_anchor, a_info, a_asym = _depart(previous, poses_full, bias_full, prior_anchor,
+                                                   fejp, fejb, fejh, fejj,
                                                    use_pol=False, alpha=1., mu=None, floor=0.)
             spectra = [f_info.minimum_eigenvalue, a_info.minimum_eigenvalue]
             if marg['min_eigenvalue'] is not None:
@@ -514,24 +556,19 @@ def replay(D, observer, transition, config, stage):
             marg['count'] += 2
             marg['positive_definite'] += int(f_info.is_positive_definite) + int(a_info.is_positive_definite)
             marg['asymmetry_max_abs'] = max(marg['asymmetry_max_abs'], f_asym, a_asym)
-            poses_full, poses_anchor, lo = poses_full[1:], poses_anchor[1:], lo + 1
+            poses_full, lo = poses_full[1:], lo + 1
         if k:
             x_pred, p_pred = _prediction(X[k - 1], P[k - 1], D, k, transition, dr_covariance)
-            a_pred, _, _ = transition(np.r_[poses_anchor[-1], bias_anchor], D['ds'][k], D['gy'][k], D['dt'][k])
         else:
-            x_pred, p_pred, a_pred = D['x0'], D['P0'], D['x0']
+            x_pred, p_pred = D['x0'], D['P0']
         pose = x_pred[:3]
         fejp[k], fejb[k] = pose, x_pred[3]
-        anchor_fejp[k], anchor_fejb[k] = a_pred[:3], a_pred[3]
         poses_full = np.vstack((poses_full, pose))
-        poses_anchor = np.vstack((poses_anchor, a_pred[:3]))
         range_row, range_j = _range_rows(pose[None], D['z'][k:k + 1, 0], np.asarray(spec['anchor'])[:2],
                                          spec['anchor'][2] - spec['robot_z_m'], config.range_offset)
         if np.isfinite(D['z'][k, 1]):
-            p_h, p_j = observer.model(x_pred, spec)
-            fejh[k], fejj[k] = p_h[1], p_j[1, :3]
-            full_cache.rows += 1
-            full_cache.store(k, pose, fejh[k], fejj[k])
+            prediction, derivative = full_cache.evaluate(np.array([k]), poses_full[-1:], exact=True)
+            fejh[k], fejj[k] = prediction[0], derivative[0]
             pol_row = (D['z'][k, 1] - fejh[k], -fejj[k])
         else:
             pol_row = (np.nan, np.zeros(3))
@@ -553,41 +590,35 @@ def replay(D, observer, transition, config, stage):
                 gate_checks['mask_differences'] += int(range_match.accepted != rd.accepted)
                 gate_checks['bit_differences'] += int(np.float64(pd.nis).tobytes() != np.float64(match.nis).tobytes())
         window = _make_window(D, lo, k, r_used, p_used, W, full_cache, config)
-        poses_anchor, bias_anchor, h_anchor, _ = _optimize(window, poses_anchor, bias_anchor, prior_anchor,
-                                                          iterations=config.anchor_iter, use_pol=False)
-        lam = _profile_minimum(splu(h_anchor, permc_spec='MMD_AT_PLUS_A'), len(window.ids), config.bias_scale)
+        pass1_variance = float(np.clip(variance, config.s_nom, variance_cap)) if adaptive else config.s_nom
+        poses_full, bias_full, first = _optimize(
+            window, poses_full, float(x_pred[3]), prior_full, alpha=pass1_variance / config.s_nom,
+            iterations=config.joint_pass_iterations if adaptive else config.max_iter)
+        # Profile Range+DR at the joint solution without an anchor-only optimization.
+        _, h_rdr, _ = _normal(window, poses_full, bias_full, prior_anchor)
+        lam = _profile_minimum(splu(h_rdr, permc_spec='MMD_AT_PLUS_A'), len(window.ids), config.bias_scale)
         is_degenerate = lam < config.lambda_threshold
         floor = config.weight_floor if gnc and is_degenerate else 0.
         alpha, variance = 1., config.s_nom
+        final = (0, 0, 0, 0., 0.)
         if adaptive:
             mask = window.pol_mask
-            frame_ids = D['pose_id'][lo:k + 1]
-            if mask.any():
-                admitted_ids = window.ids[mask]
-                pilot = poses_full if is_degenerate else poses_anchor
-                pred = anchor_cache.anchor_prediction(admitted_ids, pilot[mask])
-                pilot_residual = np.full(len(mask), np.nan)
-                pilot_residual[mask] = window.z[mask, 1] - pred
-                mad_series[k], estimate, variance = polarization_scale(
-                    frame_ids, pilot_residual, mask, nominal=config.s_nom, tau_v=config.tau_v,
-                    alpha_max=config.alpha_max, rho_max=config.rho_max)
-                alpha, pair_counts[k] = estimate.alpha, estimate.pairs
-                if estimate.rho is not None:
-                    rho[k], energy[k] = estimate.rho, estimate.energy
-        initial_poses, initial_bias = poses_full, float(x_pred[3])
+            pass1_residual = np.full(len(mask), np.nan)
+            pass1_residual[mask] = window.polarization_residual(poses_full)
+            mad_series[k], estimate, raw_variance = polarization_scale(
+                D['pose_id'][lo:k + 1], pass1_residual, mask, nominal=config.s_nom, tau_v=config.tau_v,
+                alpha_max=config.alpha_max, rho_max=config.rho_max)
+            alpha, pair_counts[k] = estimate.alpha, estimate.pairs
+            if estimate.rho is not None:
+                rho[k], energy[k] = estimate.rho, estimate.energy
+            variance = min(raw_variance, variance_cap)
+            poses_full, bias_full, final = _optimize(
+                window, poses_full, bias_full, prior_full, iterations=config.joint_pass_iterations,
+                alpha=variance / config.s_nom, gnc=gnc, floor=floor)
         variance_scale = variance / config.s_nom
         variance_series[k] = variance
-        final_opts = dict(use_pol=True, alpha=variance_scale, mu=1. if gnc else None, floor=floor, exact_pol=True)
-        if incremental:
-            initial_cost, initial_H, _ = _normal(window, initial_poses, initial_bias, prior_full, **final_opts)
-        poses_full, bias_full, H, iterations = _optimize(window, initial_poses, initial_bias, prior_full,
-                                                        iterations=config.max_iter, use_pol=True, alpha=variance_scale,
-                                                        gnc=gnc, floor=floor)
-        if incremental:
-            exact_cost, H, _ = _normal(window, poses_full, bias_full, prior_full, **final_opts)
-            if exact_cost - initial_cost > 1e-12 * max(1., abs(initial_cost)):
-                poses_full, bias_full, H = initial_poses, initial_bias, initial_H
-                exact_rollbacks += 1
+        _, H, _ = _normal(window, poses_full, bias_full, prior_full, use_pol=True, alpha=variance_scale,
+                          mu=1. if gnc else None, floor=floor, exact_pol=True)
         covariance = _latest_covariance(splu(H, permc_spec='MMD_AT_PLUS_A'), len(window.ids))
         np.linalg.cholesky(covariance)
         X[k], P[k] = np.r_[poses_full[-1], bias_full], covariance
@@ -595,12 +626,16 @@ def replay(D, observer, transition, config, stage):
             pred, _ = full_cache.evaluate(np.array([k]), poses_full[-1:], exact=True)
             posterior_residual[k] = D['z'][k, 1] - pred[0]
         alpha_series[k], lambda_series[k], degenerate[k] = alpha, lam, is_degenerate
-        elapsed[k], lm_iterations[k] = 1000 * (perf_counter() - tick), iterations
+        elapsed[k], lm_iterations[k] = 1000 * (perf_counter() - tick), first[0] + final[0]
+        yaw_clipped[k], bias_clipped[k] = first[1] + final[1], first[2] + final[2]
+        yaw_step[k], bias_step[k] = max(first[3], final[3]), max(first[4], final[4])
 
     gate_checks['passed'] = gate_checks['comparisons'] > 0 and not (
         gate_checks['bit_differences'] or gate_checks['mask_differences'])
-    observer_evaluations = dict(full=full_cache.diagnostics(), anchor=anchor_cache.diagnostics(),
-                                exact_objective_rollbacks=exact_rollbacks)
+    observer_evaluations = dict(full=full_cache.diagnostics(), anchor=dict(exact_rows=0),
+                                max_accepted_yaw_step_rad=float(yaw_step.max()),
+                                max_accepted_bias_step_rad_s=float(bias_step.max()))
     return Replay(X, P, r_used, p_used, nis, residual, alpha_series, lambda_series, elapsed, degenerate,
                   marg, gate_checks, rho, energy, pair_counts, lm_iterations,
-                  observer_evaluations, posterior_residual, mad_series, variance_series)
+                  observer_evaluations, posterior_residual, mad_series, variance_series,
+                  yaw_clipped, bias_clipped, yaw_step, bias_step)

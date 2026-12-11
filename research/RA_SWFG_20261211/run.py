@@ -16,16 +16,16 @@ import numpy as np
 import scipy
 import yaml
 
-from research.RA_SWFG_20261211.calibrate import fit_loro
+from research.DRSD_EKF_20261211.metrics import score
 from research.RA_SWFG_20261211.preflight import (
     TRACK_A_CONFIG, bind_condition, git, json_write, load_runtime, manifest_check,
     sha, source_range_offset,
 )
 from research.RA_SWFG_20261211.recovery import (
-    admit_b0, admit_graph, condition_name, load_b0, load_graph,
+    admit_b0, admit_v2, check_file, check_metadata, condition_name, load_b0, load_v2_control,
 )
 from research.RA_SWFG_20261211.report import score_condition, summarize
-from research.RA_SWFG_20261211.sliding import STAGES, replay
+from research.RA_SWFG_20261211.sliding import STAGES, SolverConfig, replay
 from run_track_a import audit_alignment, csv_write
 from replay import run_variant
 from update import UpdateConfig
@@ -142,6 +142,46 @@ def b0_parity(rows, key, reference):
     return dict(score_checks=len(differences), max_abs_error=max(differences))
 
 
+def frozen_fits(cache, settings, physical, out, metadata):
+    fits = {}
+    joint = dict(settings['joint'])
+    joint['yaw_step_rad'] = float(np.deg2rad(joint.pop('yaw_step_deg')))
+    joint['bias_step_rad_s'] = float(np.deg2rad(joint.pop('bias_step_deg_s')))
+    joint['pol_relinearize_rad'] = float(np.deg2rad(joint.pop('pol_relinearize_deg')))
+    for route in settings['routes']:
+        relative = f'loro_{route}.json'
+        fold = read(check_file(cache['root'], relative, cache['hashes']))
+        check_metadata(fold, cache['metadata'])
+        if (fold['held_out_route'] != route or set(fold['development_routes']) != set(settings['routes']) - {route}
+            or fold['physical_variance_source_sha256'] != settings['physical_variance_sha256']):
+            raise ValueError(f'wrong frozen LORO development provenance {route}')
+        selected = dict(fold['selected'])
+        if any(selected[name] != physical[route][original]
+               for name, original in (('s_nom', 'R_s_nom'), ('r_nom', 'R_r_nom'))):
+            raise ValueError(f'mismatched physical nominal variances {route}')
+        del selected['anchor_iter']
+        selected.update(joint)
+        fold = {name: value for name, value in fold.items() if name not in metadata}
+        fits[route] = SolverConfig(**selected)
+        json_write(out / relative, {**fold, 'selected': selected, 'fit_source': 'frozen_v2_loro',
+                   'source_fold_sha256': cache['hashes'][relative]}, metadata)
+    return fits
+
+
+def v2_parity(D, estimate, rows):
+    differences = []
+    for row in rows:
+        observed = score(D, estimate, row['start_s'])
+        for key, value in observed.items():
+            expected = row[key]
+            if value is None and expected is None:
+                continue
+            if value is None or expected is None or abs(value - expected) > 1e-12:
+                raise ValueError(f'B1_v2 score mismatch {D["case"]} {D["bias"]} {row["start_s"]} {key}')
+            differences.append(abs(value - expected))
+    return dict(score_checks=len(differences), max_abs_error=max(differences))
+
+
 def evaluate(key, entry):
     D, estimates, _ = bind_condition(WORK['input_path'], key, entry)
     route = key[0].split('_')[0]
@@ -157,24 +197,23 @@ def evaluate(key, entry):
     stages = dict.fromkeys(estimates, 'B0')
     controls, _ = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
     parity = b0_parity(controls, key, WORK['reference'])
+    b1, b1_rows = load_v2_control(WORK['v2_cache'], key, D)
+    parity['B1_v2'] = v2_parity(D, b1, b1_rows)
+    estimates['B1_v2'], stages['B1_v2'] = b1, 'B0'
+    certified_controls.update({(row['start_s'], 'B1_v2'): row for row in b1_rows})
     base = condition_name(key)
-    cached, graph_sha, cache_receipt = None, WORK['meta']['git_sha'], None
-    for cache in WORK.get('graph_caches', ()):
-        cached = load_graph(cache, key, D, STAGES)
-        if cached is not None:
-            cache_receipt = cache['receipt_sha256']
-            break
-    if cached is None:
-        # Candidate replays receive only observations, controls, geometry, and starting priors.
-        online = {k: D[k] for k in ('t', 'pose_id', 'z', 'ds', 'gy', 'dt', 'spec', 'x0', 'P0')}
-        traces, audits = {}, []
-        for arm in STAGES:
-            trace = replay(online, observer, WORK['transition'], WORK['fits'][route], arm)
-            traces[arm] = trace
-            audits.append(dict(stage=arm, gate=trace.gate_invariance, marg=trace.marginal,
-                               observer=trace.observer_evaluations))
-    else:
-        traces, audits, graph_sha = cached
+    graph_sha = WORK['meta']['git_sha']
+    online = {k: D[k] for k in ('t', 'pose_id', 'z', 'ds', 'gy', 'dt', 'spec', 'x0', 'P0')}
+    traces, audits = {}, []
+    for arm in STAGES:
+        trace = replay(online, observer, WORK['transition'], WORK['fits'][route], arm)
+        diagnostics = trace.observer_evaluations
+        fit = WORK['fits'][route]
+        if (diagnostics['max_accepted_yaw_step_rad'] > fit.yaw_step_rad + 1e-15 or
+                diagnostics['max_accepted_bias_step_rad_s'] > fit.bias_step_rad_s + 1e-15):
+            raise ValueError(f'accepted LM step exceeds trust region: {key} {arm}')
+        traces[arm] = trace
+        audits.append(dict(stage=arm, gate=trace.gate_invariance, marg=trace.marginal, observer=diagnostics))
     for arm in STAGES:
         trace = traces[arm]
         estimates[arm], stages[arm] = trace, arm
@@ -183,12 +222,12 @@ def evaluate(key, entry):
                             **{name: value for name, value in vars(trace).items() if isinstance(value, np.ndarray)})
     rows, guards = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
     result = dict(**label(key), rows=rows, guards=guards, parity=parity, audits=audits,
-                  graph_execution_git_sha=graph_sha, reused_graph_receipt_sha256=cache_receipt)
+                  graph_execution_git_sha=graph_sha)
     json_write(WORK['out'] / 'conditions' / f'{base}.json', result, WORK['meta'])
     return result
 
 
-def write_results(out, complete, metadata, settings, preflight, preflight_path):
+def write_results(out, complete, metadata, settings, preflight, preflight_path, v2_ablation_columns):
     rows = [row for result in complete for row in result['rows']]
     guards = [row for result in complete for row in result['guards']]
     audits = [{**{k: r[k] for k in ('case', 'channel', 'bias', 'seed')}, **a}
@@ -200,7 +239,8 @@ def write_results(out, complete, metadata, settings, preflight, preflight_path):
                      row['marg']['count'] == row['marg']['positive_definite'] and
                      row['marg']['nonfinite'] == 0 and row['marg']['asymmetry_max_abs'] <= 1e-12 for row in marginal)
     reports = summarize(rows, guards, settings, numerical_audits_passed=gate_pass and schur_pass)
-    csv_write(out / 'ablation_summary.csv', rows, metadata)
+    columns = dict.fromkeys(name for name in v2_ablation_columns if name not in metadata)
+    csv_write(out / 'ablation_summary.csv', [{**columns, **row} for row in rows], metadata)
     csv_write(out / 'accurate_state_guard.csv', guards, metadata)
     for name in ('paired_distribution', 'accurate_state_distribution'):
         csv_write(out / f'{name}.csv', reports[name], metadata)
@@ -222,20 +262,15 @@ def write_results(out, complete, metadata, settings, preflight, preflight_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('inputs', 'reflect', 'track-a', 'preflight', 'physical-variances', 'out', 'b0-certificate'):
+    for name in ('inputs', 'reflect', 'track-a', 'preflight', 'physical-variances', 'out', 'b0-certificate', 'track-b-v2'):
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--source-lock', type=Path)
-    parser.add_argument('--reuse-graph', type=Path, action='append', default=[])
-    parser.add_argument('--reuse-graph-lock', type=Path, action='append', default=[])
     parser.add_argument('--condition-list', type=Path,
                         help='JSON list of condition keys to save as supplemental graph shards')
     parser.add_argument('--workers', type=int, default=1)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error('workers must be positive')
-    if len(args.reuse_graph) != len(args.reuse_graph_lock) or (
-            args.reuse_graph and (args.source_lock is None or args.b0_certificate is None)):
-        parser.error('reusing graph shards requires both locks and a checked B0 certificate')
     settings = yaml.safe_load(CONFIG.read_text(encoding='utf-8'))
     source_sha, source_digest = provenance(args.source_lock)
     input_hash = sha(args.inputs)
@@ -266,7 +301,7 @@ def main():
         (args.out / subdir).mkdir()
     start = datetime.now(timezone.utc).isoformat()
     complete, errors, decision = [], [], {}
-    b0_receipt, graph_caches = None, []
+    b0_receipt, v2_cache = None, None
     exit_code = 1
     try:
         json_write(args.out / 'time_alignment_audit.json', check_alignment(entries, args.inputs), metadata)
@@ -279,19 +314,11 @@ def main():
                                        context['starts'], b0_parity, reference)
         context.update(b0_root=args.b0_certificate, b0_receipts=receipts)
         worker_init(context)
-        fits, selected = {}, {}
-        for route in settings['routes']:
-            development = [bind_condition(args.inputs, key, entry)[0] for key, entry in entries.items()
-                           if key[0].split('_')[0] != route and key[1:3] == ('Native LoS', 'B0')]
-            fits[route], audit = fit_loro(route, development, WORK['observer'], WORK['transition'],
-                                         settings, source_range_offset(), physical[route])
-            json_write(args.out / f'loro_{route}.json', audit, metadata)
-            selected[route] = audit['selected']
-            print(f'{route} LORO frozen: {audit["selected"]}', flush=True)
-        WORK['fits'] = context['fits'] = fits
-        graph_caches = [admit_graph(root, lock, args.source_lock, metadata, selected)
-                        for root, lock in zip(args.reuse_graph, args.reuse_graph_lock, strict=True)]
-        context['graph_caches'] = graph_caches
+        v2_cache = admit_v2(args.track_b_v2, entries, metadata, settings)
+        v2_ablation = check_file(v2_cache['root'], 'ablation_summary.csv', v2_cache['hashes'])
+        with v2_ablation.open(encoding='utf-8', newline='') as stream:
+            v2_ablation_columns = next(csv.reader(stream))
+        context.update(v2_cache=v2_cache, fits=frozen_fits(v2_cache, settings, physical, args.out, metadata))
         WORK.update(context)
         if args.workers == 1:
             for key, entry in sorted(jobs.items()):
@@ -315,7 +342,8 @@ def main():
             raise RuntimeError(f'incomplete campaign {len(complete)}/{len(jobs)}')
         complete.sort(key=lambda row: (row['case'], row['channel'], row['bias'], row['seed']))
         if args.condition_list is None:
-            decision, passed = write_results(args.out, complete, metadata, settings, preflight, args.preflight)
+            decision, passed = write_results(args.out, complete, metadata, settings, preflight, args.preflight,
+                                             v2_ablation_columns)
             if not passed:
                 raise RuntimeError('graph numerical audit failed')
         else:
@@ -325,7 +353,7 @@ def main():
         errors.append(dict(error=traceback.format_exc()))
         raise
     finally:
-        transition = 'STOP_TRACK_B_V2_DIAGNOSE'
+        transition = 'STOP_TRACK_B_V3_DIAGNOSE'
         json_write(args.out / 'delivery_manifest.json', dict(
             question=settings['question'], role='IMPLEMENTER_SELF_CHECK', governance=settings['governance'],
             command=sys.argv, source_lock_sha256=source_digest, python=platform.python_version(),
@@ -335,10 +363,8 @@ def main():
             canonical_b0=b0_receipt,
             v1_execution_git_sha=settings['v1_execution_git_sha'],
             physical_variance_source_sha256=settings['physical_variance_sha256'],
-            reused_graph=[dict(receipt_sha256=cache['receipt_sha256'], git_sha=cache['git_sha'],
-                               conditions=sum(result['reused_graph_receipt_sha256'] == cache['receipt_sha256']
-                                              for result in complete))
-                          for cache in graph_caches],
+            v2_frozen_baseline=dict(git_sha=settings['v2_execution_git_sha'],
+                                    receipt_sha256=v2_cache['receipt_sha256']) if v2_cache else None,
             missing_adoption_seeds=sorted(set(settings['final_seeds']) - set(metadata['seeds'])),
             track_transition=decision.get('track_transition', transition) if exit_code == 0 else transition,
             errors=errors,

@@ -4,7 +4,9 @@ import numpy as np
 from scipy.sparse import csc_matrix
 from scipy.sparse.linalg import splu
 
-from research.RA_SWFG_20261211.sliding import _body_increment, _profile_minimum, SolverConfig, replay
+from research.RA_SWFG_20261211.sliding import (
+    STAGES, SolverConfig, _PolarizationCache, _body_increment, _profile_minimum, _scaled_step, replay,
+)
 
 
 def _step(x, ds, gyro, dt):
@@ -25,13 +27,16 @@ def _transition(x, ds, gyro, dt):
 
 
 class _Observer:
-    def batch(self, poses, spec, gradient=True):
+    def batch(self, poses, spec, gradient=True, return_diagnostics=False):
         p = np.sin(poses[:, 2] + .05 * poses[:, 1])
         prediction = np.column_stack((np.zeros(len(p)), p))
         diff = np.zeros((len(p), 2, 4))
         diff[:, 1, 2] = np.cos(poses[:, 2] + .05 * poses[:, 1])
         diff[:, 1, 1] = .05 * diff[:, 1, 2]
-        return prediction, diff if gradient else None
+        result = prediction, diff if gradient else None
+        if return_diagnostics:
+            return (*result, dict(tap=(poses[:, 1] > 0).astype(int), strong_port=np.ones(len(poses), int)))
+        return result
 
     def model(self, pose, spec):
         h, j = self.batch(pose[None, :], spec)
@@ -64,6 +69,34 @@ class SlidingTests(unittest.TestCase):
         actual = _profile_minimum(splu(csc_matrix(H)), 6, .05)
         self.assertAlmostEqual(actual, expected, places=10)
 
+    def test_reuse_requires_same_branch_and_predictions_remain_exact(self):
+        config = SolverConfig(12, .01, .005, np.eye(3), 1., pol_relinearize_m=.0025,
+                              pol_relinearize_rad=np.deg2rad(.0625))
+        observer = _Observer()
+        cache = _PolarizationCache(observer, {}, 1, config)
+        ids = np.array([0])
+        start = np.array([[0., -.0001, .5]])
+        cache.evaluate(ids, start, exact=True)
+        same = start + [0., -.0001, .0001]
+        value, _ = cache.evaluate(ids, same)
+        np.testing.assert_array_equal(value, observer.batch(same, {})[0][:, 1])
+        self.assertEqual(cache.reused_rows, 1)
+        different = start + [0., .0004, .0002]
+        value, jac = cache.evaluate(ids, different)
+        h, J = observer.batch(different, {})
+        np.testing.assert_array_equal(value, h[:, 1])
+        np.testing.assert_array_equal(jac, J[:, 1, :3])
+        self.assertEqual(cache.branch_refresh_rows, 1)
+
+    def test_trust_region_scales_position_heading_and_bias_together(self):
+        config = SolverConfig(12, .01, .005, np.eye(3), 1.)
+        delta = np.array([.2, .3, np.deg2rad(8.), .5, .6, np.deg2rad(-4.), np.deg2rad(.1)])
+        increment, yaw_clipped, bias_clipped = _scaled_step(delta, config)
+        self.assertTrue(yaw_clipped and bias_clipped)
+        self.assertLessEqual(np.max(np.abs(increment[2:-1:3])), config.yaw_step_rad)
+        self.assertLessEqual(abs(increment[-1]), config.bias_step_rad_s)
+        np.testing.assert_allclose(increment, .2 * delta)
+
     def test_causal_sliding_outputs_and_marginalization(self):
         n = 17
         t = np.arange(n) * .2
@@ -82,9 +115,9 @@ class SlidingTests(unittest.TestCase):
         D = dict(t=t, pose_id=np.arange(n), ds=ds, gy=gy, dt=dt, z=z, spec=spec,
                  x0=truth[0], P0=np.diag([.03, .03, .03, .005]))
         config = SolverConfig(12, .01, .005, np.diag([1e-4, 1e-4, 1e-5]), 1., max_iter=6)
-        baseline = replay(D, model, _transition, config, 'B1_v2')
-        for stage in ('B1_v2', 'B2_v2', 'B3_v2'):
-            result = baseline if stage == 'B1_v2' else replay(D, model, _transition, config, stage)
+        baseline = replay(D, model, _transition, config, 'B1_v3')
+        for stage in STAGES:
+            result = baseline if stage == 'B1_v3' else replay(D, model, _transition, config, stage)
             np.testing.assert_allclose(result.X, truth, atol=1e-10)
             np.linalg.cholesky(result.P)
             self.assertTrue(result.range_used.all() and result.pol_used.all())
@@ -94,10 +127,13 @@ class SlidingTests(unittest.TestCase):
             self.assertEqual(result.marginal['nonfinite'], 0)
             self.assertEqual(result.observer_evaluations['full']['affine_rows'], 0)
             np.testing.assert_array_equal(result.alpha_corr, np.ones(n))
+            np.testing.assert_array_equal(result.pol_effective_variance, np.full(n, config.s_nom))
+            self.assertTrue(np.all(result.max_accepted_yaw_step_rad <= config.yaw_step_rad + 1e-15))
+            self.assertTrue(np.all(result.max_accepted_bias_step_rad_s <= config.bias_step_rad_s + 1e-15))
         through = 11
         partial = {key: value[:through] if isinstance(value, np.ndarray) and value.shape[0] == n else value
                    for key, value in D.items()}
-        early = replay(partial, model, _transition, config, 'B1_v2')
+        early = replay(partial, model, _transition, config, 'B1_v3')
         np.testing.assert_array_equal(early.X, baseline.X[:through])
         np.testing.assert_array_equal(early.P, baseline.P[:through])
 

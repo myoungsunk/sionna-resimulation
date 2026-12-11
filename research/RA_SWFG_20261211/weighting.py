@@ -23,7 +23,7 @@ def polarization_scale(frame_ids, residual, mask, *, nominal, tau_v, alpha_max, 
 
 
 def correlation_scale(frame_ids, normalized_residuals, admitted, *, tau_v, alpha_max, rho_max=0.90):
-    """Use normalized residuals from the solved Range+DR reference trajectory."""
+    """Use normalized residuals evaluated at exact Pass 1 poses."""
     ids, z, mask = np.asarray(frame_ids), np.asarray(normalized_residuals, float), np.asarray(admitted, bool)
     if not (ids.ndim == z.ndim == mask.ndim == 1 and ids.shape == z.shape == mask.shape):
         raise ValueError('correlation inputs must be aligned vectors')
@@ -48,31 +48,6 @@ def correlation_scale(frame_ids, normalized_residuals, admitted, *, tau_v, alpha
     excess = float(np.clip((energy - 1) / (tau_v - 1), 0, 1))
     inflation = min((1 + clipped) / (1 - clipped), alpha_max)
     return CorrelationEstimate(1 + excess * (inflation - 1), rho, energy, pairs)
-
-
-def estimate_from_anchor(frame_ids, readings, admitted, observe, range_dr_solve, previous_extended, *,
-                         pol_nominal, lambda_min, lambda_threshold, tau_v, alpha_max,
-                         anchor_iterations=3):
-    """Solve the polarization-free reference or use the explicit degeneracy fallback.
-
-    range_dr_solve(iterations) returns [x, y, heading] at every frame with its
-    own Range+DR prior. observe(pose) returns the scalar polarization prediction.
-    """
-    if anchor_iterations not in (2, 3) or not all(map(isfinite, (pol_nominal, lambda_min, lambda_threshold))):
-        raise ValueError('invalid anchor-solve configuration')
-    if pol_nominal <= 0 or lambda_threshold <= 0:
-        raise ValueError('positive variance and information threshold required')
-    degenerate = lambda_min < lambda_threshold
-    trajectory = np.asarray(previous_extended if degenerate else range_dr_solve(anchor_iterations), dtype=float)
-    readings, mask = np.asarray(readings, float), np.asarray(admitted, bool)
-    if readings.ndim != 1 or mask.shape != readings.shape or trajectory.shape != (len(readings), 3):
-        raise ValueError('anchor trajectory and observations must align')
-    if not np.isfinite(trajectory).all():
-        raise ValueError('nonfinite anchor trajectory')
-    residuals = np.full(readings.shape, np.nan)
-    for i in np.flatnonzero(mask):
-        residuals[i] = (readings[i] - observe(trajectory[i])) / sqrt(pol_nominal)
-    return correlation_scale(frame_ids, residuals, mask, tau_v=tau_v, alpha_max=alpha_max), degenerate
 
 
 def huber_loss(squared, delta=2.5):

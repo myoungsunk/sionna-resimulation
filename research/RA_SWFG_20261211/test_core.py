@@ -7,7 +7,7 @@ import numpy as np
 
 from research.RA_SWFG_20261211.factors import frontend, pol_factor, range_factor
 from research.RA_SWFG_20261211.weighting import (
-    correlation_scale, estimate_from_anchor, huber_loss, pol_loss, polarization_scale,
+    correlation_scale, huber_loss, pol_loss, polarization_scale,
 )
 
 
@@ -50,29 +50,6 @@ class CoreTests(unittest.TestCase):
         self.assertEqual((stat.alpha, stat.pairs), (1., 7))
         self.assertAlmostEqual(mad, 1.4826 * .2)
         self.assertAlmostEqual(variance, mad ** 2)
-
-    def test_range_dr_reference_and_degenerate_fallback(self):
-        frames = np.arange(31)
-        readings = 5 * np.sin(frames / 10)
-        admitted = np.ones(len(frames), dtype=bool)
-        calls = []
-
-        def solve(iterations):
-            calls.append(iterations)
-            return np.zeros((len(frames), 3))
-
-        for value in (.5, .01):
-            estimate, degenerate = estimate_from_anchor(
-                frames, readings, admitted, lambda p: p[0], solve,
-                np.c_[readings, np.zeros((len(frames), 2))], pol_nominal=1.,
-                lambda_min=value, lambda_threshold=.1, tau_v=2., alpha_max=10.,
-            )
-            self.assertEqual(degenerate, value < .1)
-            if degenerate:
-                self.assertEqual(estimate.alpha, 1.)
-            else:
-                self.assertGreater(estimate.alpha, 1.)
-        self.assertEqual(calls, [3])
 
     def test_energy_gate_cap_and_real_frame_adjacency(self):
         frames = np.arange(75)

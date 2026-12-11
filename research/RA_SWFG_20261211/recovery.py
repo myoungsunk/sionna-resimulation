@@ -1,4 +1,4 @@
-"""Admit a canonical control replay and reuse compatible, completed graph shards."""
+"""Admit the frozen Track A/B control replays for Track B v3."""
 
 from dataclasses import fields
 from pathlib import Path
@@ -74,54 +74,45 @@ def check_indices(source, data):
             raise ValueError(f'cached replay index mismatch {key}')
 
 
-def admit_graph(root, old_lock_path, current_lock_path, metadata, fits):
+def admit_v2(root, entries, metadata, settings):
+    """Verify the frozen delivery and the complete set of v2 baseline traces."""
     path = root / 'delivery_manifest.json'
+    digest = sha(path)
+    if digest != settings['v2_delivery_manifest_sha256']:
+        raise ValueError('changed canonical v2 delivery manifest')
     receipt = read(path)
-    check_metadata(receipt, {field: metadata[field] for field in (
-        'config_yaml_sha256', 'paired_input_manifest_sha256', 'seeds')})
+    expected = {field: metadata[field] for field in ('paired_input_manifest_sha256', 'seeds')}
+    expected.update(git_sha=settings['v2_execution_git_sha'], config_yaml_sha256=settings['v2_config_yaml_sha256'])
+    check_metadata(receipt, expected)
     check_metadata(receipt, dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__))
-    old_lock, new_lock = read(old_lock_path), read(current_lock_path)
-    if receipt['source_lock_sha256'] != sha(old_lock_path) or receipt['git_sha'] != old_lock['git_sha']:
-        raise ValueError('unverified prior graph source')
-    admin = {'run.py', 'report.py', 'recovery.py', 'certify_b0.py'}
-    def solver_sources(lock):
-        return {name: value for name, value in lock['files'].items()
-                if not (name.startswith('research/RA_SWFG_20261211/') and Path(name).name in admin)}
-    if solver_sources(old_lock) != solver_sources(new_lock):
-        raise ValueError('graph solver sources changed since the prior stage')
-    hashes = receipt['output_sha256']
-    for route, expected in fits.items():
-        fold = read(check_file(root, f'loro_{route}.json', hashes))
-        if fold['selected'] != expected:
-            raise ValueError(f'changed LORO fit for reusable graph {route}')
-    return dict(root=root, hashes=hashes, receipt_sha256=sha(path), git_sha=old_lock['git_sha'])
+    if (receipt['exit_code'] != 0 or
+            any(receipt[key] != len(entries) for key in ('expected_conditions', 'completed_conditions',
+                                                         'matrix_conditions'))):
+        raise ValueError('incomplete v2 delivery')
+    cache = dict(root=root, hashes=receipt['output_sha256'], metadata=expected, receipt_sha256=digest)
+    for key in entries:
+        base = condition_name(key)
+        for relative in (f'conditions/{base}.json', f'traces/B1_v2_{base}.npz'):
+            check_file(root, relative, cache['hashes'])
+    return cache
 
 
-def load_graph(cache, key, data, stages):
-    if cache is None:
-        return None
-    base = condition_name(key)
-    relative = f'conditions/{base}.json'
+def load_v2_control(cache, key, data):
     root, hashes = cache['root'], cache['hashes']
-    if relative not in hashes:
-        return None
-    receipt = read(check_file(root, relative, hashes))
-    if condition_key(receipt) != key or receipt['git_sha'] != cache['git_sha']:
-        raise ValueError(f'cached graph condition mismatch {key}')
-    audits = {item['stage']: item for item in receipt['audits']}
-    if set(audits) != set(stages):
-        raise ValueError(f'incomplete cached graph stages {key}')
-    execution_sha = receipt.get('graph_execution_git_sha', cache['git_sha'])
-    traces = {}
-    for stage in stages:
-        relative = f'traces/{stage}_{base}.npz'
-        with np.load(check_file(root, relative, hashes), allow_pickle=False) as source:
-            check_indices(source, data)
-            if source['git_sha'].item() != cache['git_sha']:
-                raise ValueError(f'cached graph trace provenance mismatch {key} {stage}')
-            if 'graph_execution_git_sha' in source and source['graph_execution_git_sha'].item() != execution_sha:
-                raise ValueError(f'cached graph execution provenance mismatch {key} {stage}')
-            traces[stage] = SimpleNamespace(**{name: source[name] for name in source.files if name not in (
-                't', 'pose_id', 'git_sha', 'graph_execution_git_sha', 'config_yaml_sha256', 'seeds',
-                'paired_input_manifest_sha256')})
-    return traces, [audits[stage] for stage in stages], execution_sha
+    base = condition_name(key)
+    receipt = read(check_file(root, f'conditions/{base}.json', hashes))
+    check_metadata(receipt, cache['metadata'])
+    if condition_key(receipt) != key:
+        raise ValueError(f'wrong v2 control condition {key}')
+    execution = receipt['graph_execution_git_sha']
+    with np.load(check_file(root, f'traces/B1_v2_{base}.npz', hashes), allow_pickle=False) as source:
+        check_indices(source, data)
+        check_metadata({field: source[field].tolist() for field in cache['metadata']}, cache['metadata'])
+        if source['graph_execution_git_sha'].item() != execution:
+            raise ValueError(f'v2 control execution mismatch {key}')
+        names = ('X', 'P', 'range_used', 'pol_used', 'pol_residual', 'pol_posterior_residual')
+        trace = SimpleNamespace(**{field: source[field] for field in names})
+    rows = [row for row in receipt['rows'] if row['arm'] == 'B1_v2']
+    if sorted(row['start_s'] for row in rows) != [30, 40, 140]:
+        raise ValueError(f'incomplete v2 control score windows {key}')
+    return trace, rows
