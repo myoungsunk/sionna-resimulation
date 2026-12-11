@@ -107,7 +107,10 @@ Heading RMSE deg / XY RMSE cm (median of 20 seeds); v1 numbers are from out/ekf_
 - Leg-A range is the largest single gain on B.
 - The pose-indexed s state makes C2 consistent (NEES 3.6). On B it is worse along the corridor: heading barely changes there, so the s-error state and psi trade against each other.
 
-## EKF v3: range geometry from measured heights (run_v3.py, out/ekf_v3_summary.csv, out/range_geometry_v3.csv)
+## EKF v3: range geometry with a wrong tag height (comparison only) (run_v3.py, out/ekf_v3_summary.csv, out/range_geometry_v3.csv)
+**Not the result to use.** MSK confirmed on 2026-12-11 that the tag antenna is 0.232 m above the floor (anchor 1.8 m, 1.568 m measured from P012 to the tag antenna), so h = 1.568 m and the v2 geometry stands.
+The 0.40-0.53 m tag height below came from an earlier range-only fit, not from a measurement. The distance-dependent range excess (0.91 m at nadir to 1.13 m at 25 deg elevation, with h = 1.568) is an elevation-dependent antenna delay or a range scale error, not height.
+The section is kept as a sensitivity check: with the per-station bias table the EKF hardly depends on h; with one bias from P012 at h = 1.568 the sweep range is still 25 cm long beyond |dx| = 2.5 m and B full H2 M5 gets 5.75 deg.
 Heights given on 2026-12-11: anchor 1.8 m above the floor, tag antenna 0.40-0.53 m, so the anchor-tag vertical gap h is 1.27-1.40 m (mid 1.335 m).
 These do not agree with the 1.568 m measured at P012: 1.8 - 1.568 = 0.232 m, which is the tag height (z_m) in the RT comparison file.
 If h is 1.27-1.40 m, a 1.568 m straight-line distance at P012 needs a 0.66-0.92 m horizontal offset. The heights or the 1.568 m need checking.
