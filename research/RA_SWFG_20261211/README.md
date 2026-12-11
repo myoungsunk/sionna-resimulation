@@ -54,3 +54,9 @@ Set the BLAS thread count to one when running multiple conditions concurrently. 
 When an execution host differs numerically from the original Track A runtime, run
 `python -B -m research.RA_SWFG_20261211.certify_b0 --inputs PAIRED_INPUTS_JSON --reflect REFLECT_ROOT --track-a TRACK_A_OUT --out NEW_DIR --workers 4`
 in the Track A runtime and pass the result with `--b0-certificate`. The absolute B0 parity tolerance remains `1e-12`, and the certified scores supply the control denominator. A closed partial run can supply compatible completed conditions via `--reuse-graph` and `--reuse-graph-lock`. Every reused condition requires matching solver sources, input, numerical runtime and frozen LORO settings, and checksum-valid condition and trace files. The manifest records both source revisions and the number of reused conditions.
+
+Use `--condition-list` with a JSON list of condition keys
+`[case, channel, bias, seed]` to run supplemental shards while other conditions finish.
+The supplemental run emits traces and a manifest without campaign-level scores or a gate decision.
+Pass each closed shard directory and its lock as another `--reuse-graph` / `--reuse-graph-lock` pair
+when assembling the full matrix.

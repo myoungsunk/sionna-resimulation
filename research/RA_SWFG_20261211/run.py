@@ -144,7 +144,12 @@ def evaluate(key, entry):
     controls, _ = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
     parity = b0_parity(controls, key, WORK['reference'])
     base = condition_name(key)
-    cached = load_graph(WORK.get('graph_cache'), key, D, STAGES)
+    cached, graph_sha, cache_receipt = None, WORK['meta']['git_sha'], None
+    for cache in WORK.get('graph_caches', ()):
+        cached = load_graph(cache, key, D, STAGES)
+        if cached is not None:
+            cache_receipt = cache['receipt_sha256']
+            break
     if cached is None:
         # Candidate replays receive only observations, controls, geometry, and starting priors.
         online = {k: D[k] for k in ('t', 'pose_id', 'z', 'ds', 'gy', 'dt', 'spec', 'x0', 'P0')}
@@ -154,10 +159,8 @@ def evaluate(key, entry):
             traces[arm] = trace
             audits.append(dict(stage=arm, gate=trace.gate_invariance, marg=trace.marginal,
                                observer=trace.observer_evaluations))
-        graph_sha = WORK['meta']['git_sha']
     else:
-        traces, audits = cached
-        graph_sha = WORK['graph_cache']['git_sha']
+        traces, audits, graph_sha = cached
     for arm in STAGES:
         trace = traces[arm]
         estimates[arm], stages[arm] = trace, arm
@@ -166,7 +169,7 @@ def evaluate(key, entry):
                             **{name: value for name, value in vars(trace).items() if isinstance(value, np.ndarray)})
     rows, guards = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
     result = dict(**label(key), rows=rows, guards=guards, parity=parity, audits=audits,
-                  graph_execution_git_sha=graph_sha, graph_reused=cached is not None)
+                  graph_execution_git_sha=graph_sha, reused_graph_receipt_sha256=cache_receipt)
     json_write(WORK['out'] / 'conditions' / f'{base}.json', result, WORK['meta'])
     return result
 
@@ -209,14 +212,16 @@ def main():
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--source-lock', type=Path)
     parser.add_argument('--b0-certificate', type=Path)
-    parser.add_argument('--reuse-graph', type=Path)
-    parser.add_argument('--reuse-graph-lock', type=Path)
+    parser.add_argument('--reuse-graph', type=Path, action='append', default=[])
+    parser.add_argument('--reuse-graph-lock', type=Path, action='append', default=[])
+    parser.add_argument('--condition-list', type=Path,
+                        help='JSON list of condition keys to save as supplemental graph shards')
     parser.add_argument('--workers', type=int, default=1)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error('workers must be positive')
-    if (args.reuse_graph is None) != (args.reuse_graph_lock is None) or (
-            args.reuse_graph is not None and (args.source_lock is None or args.b0_certificate is None)):
+    if len(args.reuse_graph) != len(args.reuse_graph_lock) or (
+            args.reuse_graph and (args.source_lock is None or args.b0_certificate is None)):
         parser.error('reusing graph shards requires both locks and a checked B0 certificate')
     settings = yaml.safe_load(CONFIG.read_text(encoding='utf-8'))
     source_sha, source_digest = provenance(args.source_lock)
@@ -234,12 +239,18 @@ def main():
     entries, admission = manifest_check(args.inputs, yaml.safe_load(TRACK_A_CONFIG.read_text(encoding='utf-8')))
     if admission['status'] != 'PASS' or sorted({k[3] for k in entries}) != metadata['seeds']:
         raise ValueError(f'input preflight failed {admission}')
+    jobs = entries
+    if args.condition_list is not None:
+        keys = [tuple(key) for key in read(args.condition_list)]
+        if not keys or len(set(keys)) != len(keys) or not set(keys) <= entries.keys():
+            raise ValueError('invalid supplemental condition list')
+        jobs = {key: entries[key] for key in keys}
     args.out.mkdir(parents=True, exist_ok=False)
     for subdir in ('conditions', 'traces'):
         (args.out / subdir).mkdir()
     start = datetime.now(timezone.utc).isoformat()
     complete, errors, decision = [], [], {}
-    b0_receipt, graph_cache = None, None
+    b0_receipt, graph_caches = None, []
     exit_code = 1
     try:
         json_write(args.out / 'time_alignment_audit.json', check_alignment(entries, args.inputs), metadata)
@@ -260,12 +271,12 @@ def main():
             selected[route] = audit['selected']
             print(f'{route} LORO frozen: {audit["selected"]}', flush=True)
         WORK['fits'] = context['fits'] = fits
-        if args.reuse_graph is not None:
-            graph_cache = admit_graph(args.reuse_graph, args.reuse_graph_lock, args.source_lock, metadata, selected)
-            WORK['graph_cache'] = context['graph_cache'] = graph_cache
+        graph_caches = [admit_graph(root, lock, args.source_lock, metadata, selected)
+                        for root, lock in zip(args.reuse_graph, args.reuse_graph_lock, strict=True)]
+        context['graph_caches'] = graph_caches
         WORK.update(context)
         if args.workers == 1:
-            for key, entry in sorted(entries.items()):
+            for key, entry in sorted(jobs.items()):
                 complete.append(evaluate(key, entry))
         else:
             method = 'spawn' if sys.platform == 'win32' else 'fork'
@@ -273,7 +284,7 @@ def main():
             initargs = (context,) if initialize else ()
             with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context(method),
                                      initializer=initialize, initargs=initargs) as pool:
-                future_keys = {pool.submit(evaluate, key, entry): key for key, entry in entries.items()}
+                future_keys = {pool.submit(evaluate, key, entry): key for key, entry in jobs.items()}
                 for future in as_completed(future_keys):
                     key = future_keys[future]
                     try:
@@ -281,13 +292,16 @@ def main():
                     except Exception:
                         errors.append({**label(key), 'error': traceback.format_exc()})
                         print(errors[-1]['error'], flush=True)
-                    print(f'{len(complete)}/{len(entries)} complete, {len(errors)} failed: {key}', flush=True)
-        if len(complete) != len(entries):
-            raise RuntimeError(f'incomplete campaign {len(complete)}/{len(entries)}')
+                    print(f'{len(complete)}/{len(jobs)} complete, {len(errors)} failed: {key}', flush=True)
+        if len(complete) != len(jobs):
+            raise RuntimeError(f'incomplete campaign {len(complete)}/{len(jobs)}')
         complete.sort(key=lambda row: (row['case'], row['channel'], row['bias'], row['seed']))
-        decision, passed = write_results(args.out, complete, metadata, settings, preflight, args.preflight)
-        if not passed:
-            raise RuntimeError('graph numerical audit failed')
+        if args.condition_list is None:
+            decision, passed = write_results(args.out, complete, metadata, settings, preflight, args.preflight)
+            if not passed:
+                raise RuntimeError('graph numerical audit failed')
+        else:
+            decision = dict(track_transition='SUPPLEMENTAL_GRAPH_SHARDS')
         exit_code = 0
     except Exception:
         errors.append(dict(error=traceback.format_exc()))
@@ -299,11 +313,12 @@ def main():
             command=sys.argv, source_lock_sha256=source_digest, python=platform.python_version(),
             numpy=np.__version__, scipy=scipy.__version__, started_utc=start,
             finished_utc=datetime.now(timezone.utc).isoformat(), exit_code=exit_code,
-            expected_conditions=len(entries), completed_conditions=len(complete),
+            expected_conditions=len(jobs), completed_conditions=len(complete), matrix_conditions=len(entries),
             canonical_b0=b0_receipt,
-            reused_graph=None if graph_cache is None else dict(
-                receipt_sha256=graph_cache['receipt_sha256'], git_sha=graph_cache['git_sha'],
-                conditions=sum(result['graph_reused'] for result in complete)),
+            reused_graph=[dict(receipt_sha256=cache['receipt_sha256'], git_sha=cache['git_sha'],
+                               conditions=sum(result['reused_graph_receipt_sha256'] == cache['receipt_sha256']
+                                              for result in complete))
+                          for cache in graph_caches],
             missing_adoption_seeds=sorted(set(settings['final_seeds']) - set(metadata['seeds'])),
             track_transition=decision.get('track_transition', transition) if exit_code == 0 else transition,
             errors=errors,

@@ -111,6 +111,7 @@ def load_graph(cache, key, data, stages):
     audits = {item['stage']: item for item in receipt['audits']}
     if set(audits) != set(stages):
         raise ValueError(f'incomplete cached graph stages {key}')
+    execution_sha = receipt.get('graph_execution_git_sha', cache['git_sha'])
     traces = {}
     for stage in stages:
         relative = f'traces/{stage}_{base}.npz'
@@ -118,6 +119,9 @@ def load_graph(cache, key, data, stages):
             check_indices(source, data)
             if source['git_sha'].item() != cache['git_sha']:
                 raise ValueError(f'cached graph trace provenance mismatch {key} {stage}')
+            if 'graph_execution_git_sha' in source and source['graph_execution_git_sha'].item() != execution_sha:
+                raise ValueError(f'cached graph execution provenance mismatch {key} {stage}')
             traces[stage] = SimpleNamespace(**{name: source[name] for name in source.files if name not in (
-                't', 'pose_id', 'git_sha', 'config_yaml_sha256', 'seeds', 'paired_input_manifest_sha256')})
-    return traces, [audits[stage] for stage in stages]
+                't', 'pose_id', 'git_sha', 'graph_execution_git_sha', 'config_yaml_sha256', 'seeds',
+                'paired_input_manifest_sha256')})
+    return traces, [audits[stage] for stage in stages], execution_sha
