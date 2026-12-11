@@ -1,6 +1,7 @@
 """Run the declared Track A matrix after validating the paired input bundle."""
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import csv
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -181,61 +182,79 @@ def legacy_check(D, refs, legacy, model):
     return dict(state_max_abs=dx, covariance_max_abs=dp, joint_nis_max_abs=dn, mask_mismatches=mismatches)
 
 
-def fold_runs(entries, path, out, config, meta, legacy):
+def replay_fold(route, entries, path, out, config, meta, reflect):
+    legacy = load_runtime(reflect)
     model = legacy.C.base_model()
     run = partial(run_variant, predict=legacy.C.predict_one, observer=model, offset=source_range_offset(),
                   hand=legacy.HAND, joint_cutoff=legacy.GATE)
-    rows, guards, timing, parity, decisions, invariance = [], [], [], [], [], []
+    rows, guards, timing, parity, invariance = [], [], [], [], []
     conditions = {}
     for key, entry in sorted(entries.items()):
         D, refs, alignment = bind_condition(path, key, entry)
         conditions[key] = D, refs
+        if not key[0].startswith(route + '_'):
+            continue
         label = dict(zip(('case', 'channel', 'bias', 'seed'), key))
         timing.append({**label, **alignment})
         check = legacy_check(D, refs, legacy, model)
         if check is not None:
             parity.append({**label, **check})
+    development = [(D, refs['DR']) for key, (D, refs) in conditions.items()
+                   if not key[0].startswith(route + '_') and key[1] == 'Full']
+    print(f'{route} baseline parity passed. Fitting the route-excluded development set.', flush=True)
+    a2, a3, decision = fit_loro(route, development, model, config, run)
+    json_write(out / f'loro_{route}.json', dict(fold=decision), meta)
+    print(f'{route} fit complete. Replaying held-out conditions.', flush=True)
+    spatial_control = replace(a3, d_corr=0., theta_corr=0.)
+    for key, (D, refs) in conditions.items():
+        if not key[0].startswith(route + '_'):
+            continue
+        label = dict(zip(('case', 'channel', 'bias', 'seed'), key))
+        _, _, priors = legacy.run(D, 'MB', 'var', 'self', model=model)
+        check = gate_invariance(D, priors, model, a2, legacy.GATE)
+        if not check['passed']:
+            raise ValueError(f'A1 same-prior invariance failed {key}')
+        invariance.append({**label, **check})
+        estimates = {**refs, 'A1': run(D, 'A1', a2), 'A2': run(D, 'A2', a2), 'A3': run(D, 'A3', a3)}
+        estimates['A3_spatial_control'] = (run(D, 'A3', spatial_control) if spatial_control != a3 else estimates['A3'])
+        for start in config['score_start_s']:
+            scores = {arm: score(D, trace, start) for arm, trace in estimates.items()}
+            for arm, stats in scores.items():
+                row = {**label, 'start_s': start, 'stage': arm if arm.startswith('A') else 'A0',
+                       'arm': arm, **stats}
+                comparators = {*refs, 'A3_spatial_control'} if arm == 'A3' else refs
+                for ref in sorted(comparators):
+                    for name, column in (('h', 'heading_rmse_deg'), ('xy', 'xy_rmse_m'),
+                                         ('bias_rmse', 'bias_rmse_deg_s')):
+                        denominator = scores[ref][column]
+                        row[f'{name}_ratio_{ref}'] = stats[column] / denominator if denominator else None
+                    if arm.startswith('A'):
+                        guard = accurate_guard(D, estimates[ref], estimates[arm], start)
+                        guards.append({**label, 'start_s': start, 'stage': arm, 'control': ref, **guard})
+                rows.append(row)
+        if key[1] == 'Full':
+            # Keep the failure times available for the user-specified Track B transition.
+            trace = estimates['A3']
+            np.savez_compressed(out / ('A3_' + '_'.join(map(str, key)) + '.npz'),
+                                **meta, t=D['t'], pose_id=D['pose_id'], **vars(trace))
+    print(f'{route} held-out replay complete.', flush=True)
+    return dict(rows=rows, guards=guards, timing=timing, parity=parity, decision=decision, invariance=invariance)
+
+
+def fold_runs(entries, path, out, config, meta, reflect, workers):
+    run = partial(replay_fold, entries=entries, path=path, out=out, config=config, meta=meta, reflect=reflect)
+    if workers == 1:
+        results = list(map(run, config['routes']))
+    else:
+        with ProcessPoolExecutor(max_workers=min(workers, len(config['routes']))) as pool:
+            results = list(pool.map(run, config['routes']))
+    rows, guards, timing, parity, invariance = (
+        [row for result in results for row in result[name]]
+        for name in ('rows', 'guards', 'timing', 'parity', 'invariance'))
+    json_write(out / 'loro_folds.json', dict(folds=[result['decision'] for result in results]), meta)
     json_write(out / 'time_alignment_audit.json', dict(status='PASS', conditions=timing), meta)
     json_write(out / 'baseline_parity.json', dict(status='PASS', bb_orig_local_replay=parity,
                control_and_packet_receipts=[entry['source_audit'] for entry in entries.values()]), meta)
-    for route in config['routes']:
-        development = [(D, refs['DR']) for key, (D, refs) in conditions.items()
-                       if not key[0].startswith(route + '_') and key[1] == 'Full']
-        a2, a3, decision = fit_loro(route, development, model, config, run)
-        decisions.append(decision)
-        json_write(out / 'loro_folds.json', dict(folds=decisions), meta)
-        for key, (D, refs) in conditions.items():
-            if not key[0].startswith(route + '_'):
-                continue
-            label = dict(zip(('case', 'channel', 'bias', 'seed'), key))
-            _, _, priors = legacy.run(D, 'MB', 'var', 'self', model=model)
-            check = gate_invariance(D, priors, model, a2, legacy.GATE)
-            if not check['passed']:
-                raise ValueError(f'A1 same-prior invariance failed {key}')
-            invariance.append({**label, **check})
-            spatial_control = replace(a3, d_corr=0., theta_corr=0.)
-            estimates = {**refs, 'A1': run(D, 'A1', a2), 'A2': run(D, 'A2', a2), 'A3': run(D, 'A3', a3)}
-            estimates['A3_spatial_control'] = (run(D, 'A3', spatial_control) if spatial_control != a3 else estimates['A3'])
-            for start in config['score_start_s']:
-                scores = {arm: score(D, trace, start) for arm, trace in estimates.items()}
-                for arm, stats in scores.items():
-                    row = {**label, 'start_s': start, 'stage': arm if arm.startswith('A') else 'A0',
-                           'arm': arm, **stats}
-                    comparators = {*refs, 'A3_spatial_control'} if arm == 'A3' else refs
-                    for ref in sorted(comparators):
-                        for name, column in (('h', 'heading_rmse_deg'), ('xy', 'xy_rmse_m'),
-                                             ('bias_rmse', 'bias_rmse_deg_s')):
-                            denominator = scores[ref][column]
-                            row[f'{name}_ratio_{ref}'] = stats[column] / denominator if denominator else None
-                        if arm.startswith('A'):
-                            guard = accurate_guard(D, estimates[ref], estimates[arm], start)
-                            guards.append({**label, 'start_s': start, 'stage': arm, 'control': ref, **guard})
-                    rows.append(row)
-            if key[1] == 'Full':
-                # Keep the failure times available for the user-specified Track B transition.
-                trace = estimates['A3']
-                np.savez_compressed(out / ('A3_' + '_'.join(map(str, key)) + '.npz'),
-                                    **meta, t=D['t'], pose_id=D['pose_id'], **vars(trace))
     json_write(out / 'gate_invariance_test.json', dict(status='PASS', fixed_prior_only=True, conditions=invariance), meta)
     csv_write(out / 'ablation_summary.csv', rows, meta)
     csv_write(out / 'accurate_state_guard.csv', guards, meta)
@@ -258,7 +277,10 @@ def main():
     parser.add_argument('--reflect', type=Path)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--preflight', action='store_true')
+    parser.add_argument('--workers', type=int, default=1, help='Independent outer LORO folds to run concurrently')
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error('--workers must be positive')
     if not args.preflight and args.reflect is None:
         parser.error('--reflect is required for replay')
     config = yaml.safe_load(CONFIG.read_text(encoding='utf-8'))
@@ -274,7 +296,7 @@ def main():
             exit_code = 2
             return exit_code
         if not args.preflight:
-            fold_runs(entries, args.manifest, args.out, config, meta, load_runtime(args.reflect))
+            fold_runs(entries, args.manifest, args.out, config, meta, args.reflect, args.workers)
         exit_code = 0
         return exit_code
     except Exception as error:
