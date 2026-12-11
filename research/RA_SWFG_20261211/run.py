@@ -22,7 +22,7 @@ from research.RA_SWFG_20261211.preflight import (
     sha, source_range_offset,
 )
 from research.RA_SWFG_20261211.recovery import (
-    admit_b0, admit_graph, condition_name, load_b0, load_graph,
+    admit_b0, admit_graph, check_file, condition_name, load_b0, load_graph,
 )
 from research.RA_SWFG_20261211.report import score_condition, summarize
 from research.RA_SWFG_20261211.sliding import SolverConfig, replay
@@ -257,6 +257,24 @@ def fixed_input_preflight(entries, path, preflight, settings, transition):
     return {**preflight, 'conditions': [row for _, row in sorted(frozen.items())]}
 
 
+def longest_first(jobs, seed0, caches):
+    """Queue known long Native LoS cases before workers run out of parallel work."""
+    duration = {}
+    for key in seed0:
+        name = condition_name(key)
+        for cache in caches:
+            paths = [f'traces/{stage}_{name}.npz' for stage in STAGES]
+            if all(path in cache['hashes'] for path in paths):
+                seconds = 0.
+                for path in paths:
+                    with np.load(check_file(cache['root'], path, cache['hashes']), allow_pickle=False) as trace:
+                        seconds += float(trace['solve_time_ms'].sum()) / 1000
+                duration[key] = seconds
+                break
+    return dict(sorted(jobs.items(), key=lambda item: (item[0][3] != 0,
+                       duration.get((*item[0][:3], 0), 0.)), reverse=True))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('inputs', 'reflect', 'track-a', 'preflight', 'out'):
@@ -356,6 +374,8 @@ def main():
         WORK['fits'] = context['fits'] = fits
         graph_caches = [admit_graph(root, lock, args.source_lock, seed0_meta, selected)
                         for root, lock in zip(args.reuse_graph, args.reuse_graph_lock, strict=True)]
+        if generation_receipt is not None:
+            jobs = longest_first(jobs, seed0, graph_caches)
         context['graph_caches'] = graph_caches
         WORK.update(context)
         if args.workers == 1:
