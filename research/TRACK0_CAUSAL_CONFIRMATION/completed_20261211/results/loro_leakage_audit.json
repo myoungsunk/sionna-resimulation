@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "scope": "Path and content isolation for file-backed fold calibration only; other Track 0 gates are separate.",
+  "gate_method": "Fresh process per fold, CPython open auditing, strict resolved-path allowlist, code and data hashes.",
+  "worker_imports_from_partitions": false,
+  "start_utc": "2026-12-11T08:56:48.933070+00:00",
+  "finish_utc": "2026-12-11T08:56:49.743372+00:00",
+  "argv": [
+    "C:\\Users\\MYOUNG~1\\AppData\\Local\\Temp\\track0_remaining_20261211/code/derive_loro.py",
+    "--partitions",
+    "C:/Users/Myoungsun Kim/.codex/worktrees/track0-causal-confirmation/sionna-resimulation/research/TRACK0_CAUSAL_CONFIRMATION/evidence/route_calibration_inputs",
+    "--out",
+    "C:\\Users\\MYOUNG~1\\AppData\\Local\\Temp\\track0_remaining_20261211/loro"
+  ],
+  "implementation_sha256": "86b018120d0f9987b3ebaddb3842717e0605020cef2b85e7ac142189d7bbb79e",
+  "no_holdout_file_opened_by_any_fold": true,
+  "excluded_input_lineage": {
+    "B151": "Excluded because each development-route P2 donor used both other routes' Full ground truth, including the outer fold holdout.",
+    "B169": "Excluded because both inner HGB donor models for development routes used this outer holdout.",
+    "B213": "Frozen antenna observer is not trained on held-out evaluation route data. Per-route statistics were calculated only from the two allowlisted development partitions."
+  },
+  "folds": {
+    "holdout_R2": {
+      "holdout_route": "R2",
+      "development_routes": [
+        "R4",
+        "R5"
+      ],
+      "process_pid": 35992,
+      "unguarded_import_phase": "Standard-library and NumPy imports only, before any calibration input is processed.",
+      "successful_file_opens": [
+        {
+          "route": "R4",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R4.csv",
+          "path_sha256": "bcc235a08dbe4caed7c36f8091fe7459cab91108b0598243e050c2a8433903b9",
+          "file_sha256": "cdca2823d10c3c7ebcf85e7679df06bc66e23a6db35e827a9198268ca5d0a16f",
+          "bytes": 262424,
+          "rows": 1184
+        },
+        {
+          "route": "R5",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R5.csv",
+          "path_sha256": "02c5a9b8a1823ecf3d4cc7e636d545b8923e84d0520ce28bbc4b90e251bf553e",
+          "file_sha256": "2ce4bf4534297493ad3507309d70a49d32edad3ec2de29ffac3a69f93c7ffe54",
+          "bytes": 567708,
+          "rows": 2530
+        }
+      ],
+      "blocked_file_opens": [],
+      "attempted_input_routes": [
+        "R4",
+        "R5"
+      ],
+      "status": "PASS",
+      "holdout_file_opened": false
+    },
+    "holdout_R4": {
+      "holdout_route": "R4",
+      "development_routes": [
+        "R2",
+        "R5"
+      ],
+      "process_pid": 35808,
+      "unguarded_import_phase": "Standard-library and NumPy imports only, before any calibration input is processed.",
+      "successful_file_opens": [
+        {
+          "route": "R2",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R2.csv",
+          "path_sha256": "14eac52ae0e2bee491c9f44d9eb9f348e1b017b82fdad633324395198d4bf09e",
+          "file_sha256": "6e95145310bf01238c9cbc06bed8258f2bf20478aff83462d9c6b5acf8e81295",
+          "bytes": 553299,
+          "rows": 2487
+        },
+        {
+          "route": "R5",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R5.csv",
+          "path_sha256": "02c5a9b8a1823ecf3d4cc7e636d545b8923e84d0520ce28bbc4b90e251bf553e",
+          "file_sha256": "2ce4bf4534297493ad3507309d70a49d32edad3ec2de29ffac3a69f93c7ffe54",
+          "bytes": 567708,
+          "rows": 2530
+        }
+      ],
+      "blocked_file_opens": [],
+      "attempted_input_routes": [
+        "R2",
+        "R5"
+      ],
+      "status": "PASS",
+      "holdout_file_opened": false
+    },
+    "holdout_R5": {
+      "holdout_route": "R5",
+      "development_routes": [
+        "R2",
+        "R4"
+      ],
+      "process_pid": 25624,
+      "unguarded_import_phase": "Standard-library and NumPy imports only, before any calibration input is processed.",
+      "successful_file_opens": [
+        {
+          "route": "R2",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R2.csv",
+          "path_sha256": "14eac52ae0e2bee491c9f44d9eb9f348e1b017b82fdad633324395198d4bf09e",
+          "file_sha256": "6e95145310bf01238c9cbc06bed8258f2bf20478aff83462d9c6b5acf8e81295",
+          "bytes": 553299,
+          "rows": 2487
+        },
+        {
+          "route": "R4",
+          "resolved_path": "C:\\Users\\Myoungsun Kim\\.codex\\worktrees\\track0-causal-confirmation\\sionna-resimulation\\research\\TRACK0_CAUSAL_CONFIRMATION\\evidence\\route_calibration_inputs\\t0_4_fold_input_R4.csv",
+          "path_sha256": "bcc235a08dbe4caed7c36f8091fe7459cab91108b0598243e050c2a8433903b9",
+          "file_sha256": "cdca2823d10c3c7ebcf85e7679df06bc66e23a6db35e827a9198268ca5d0a16f",
+          "bytes": 262424,
+          "rows": 1184
+        }
+      ],
+      "blocked_file_opens": [],
+      "attempted_input_routes": [
+        "R2",
+        "R4"
+      ],
+      "status": "PASS",
+      "holdout_file_opened": false
+    }
+  }
+}
