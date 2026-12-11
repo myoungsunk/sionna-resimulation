@@ -37,18 +37,23 @@ def fit_loro(held_out, development, observer, config, run):
     def evaluate(stage, setting, recorded=None):
         losses = []
         for D, dr in development:
+            if recorded is not None and D['bias'] != 'B0':
+                continue
             # Legacy development-route donor fits can include the outer held-out route.
             clean = {**D, 'mu': {'MB': np.zeros_like(D['z'])}}
             trace = run(clean, stage, setting)
             m = D['t'] >= 30 - 1e-9
+            if recorded is not None:
+                rho = lag1(trace.pol_residual, m & trace.pol_used)
+                if rho is not None:
+                    recorded.append(dict(case=D['case'], rho=rho))
+                continue
             trial, reference = (pose_errors(D['gt'], X)[m] for X in (trace.X, dr.X))
             losses.append((rmse(trial[:, 2]) / rmse(reference[:, 2]),
                            rmse(np.linalg.norm(trial[:, :2], axis=1)) /
                            rmse(np.linalg.norm(reference[:, :2], axis=1))))
-            if recorded is not None and D['bias'] == 'B0':
-                rho = lag1(trace.pol_residual, m & trace.pol_used)
-                if rho is not None:
-                    recorded.append(dict(case=D['case'], rho=rho))
+        if recorded is not None:
+            return None
         median, worst = float(np.median(np.max(losses, axis=1))), float(np.max(losses))
         return median, worst
 
