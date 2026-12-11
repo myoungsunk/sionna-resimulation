@@ -1,0 +1,436 @@
+{
+  "status": "PARTIAL_NOT_ADOPTED",
+  "calibration_source": "B213 per-route files from frozen RF, fixed antenna observer and development-route truth. The antenna LUT was not fitted on evaluation-route data.",
+  "global_claim_boundary": "Handoff estimates and unresolved fields. No online policy adoption.",
+  "holdout_R2": {
+    "holdout_route": "R2",
+    "development_routes": [
+      "R4",
+      "R5"
+    ],
+    "J_min": null,
+    "R_s_nom": 0.00035124299077212914,
+    "alpha_corr": null,
+    "gamma_s": null,
+    "delta_s": null,
+    "use_mean_sub": null,
+    "bg_coupling_mode": "reference_unattenuated",
+    "decision_basis": {
+      "J_min": {
+        "status": "NOT_IDENTIFIED",
+        "candidate_s_per_rad": null,
+        "native_los_baseline_acceptances": 3714,
+        "loss_fraction": null,
+        "threshold_deg": 3.0,
+        "max_los_loss_fraction": 0.1,
+        "pooled_deciles_high_to_low": [
+          {
+            "decile": 10,
+            "n": 372,
+            "lower_s_per_rad": 2.0075098424448243,
+            "upper_s_per_rad": 4.001977046773868,
+            "mean_projected_deg": 3.483668175270949
+          },
+          {
+            "decile": 9,
+            "n": 371,
+            "lower_s_per_rad": 1.6806360996170504,
+            "upper_s_per_rad": 2.0075098424448243,
+            "mean_projected_deg": 3.6208866001676103
+          },
+          {
+            "decile": 8,
+            "n": 371,
+            "lower_s_per_rad": 1.2147014815556263,
+            "upper_s_per_rad": 1.6806360996170504,
+            "mean_projected_deg": 3.4555286901545403
+          },
+          {
+            "decile": 7,
+            "n": 372,
+            "lower_s_per_rad": 0.845570472597903,
+            "upper_s_per_rad": 1.2147014815556263,
+            "mean_projected_deg": 4.090855849036378
+          },
+          {
+            "decile": 6,
+            "n": 371,
+            "lower_s_per_rad": 0.5790421822476695,
+            "upper_s_per_rad": 0.845570472597903,
+            "mean_projected_deg": 4.756064726475357
+          },
+          {
+            "decile": 5,
+            "n": 371,
+            "lower_s_per_rad": 0.4505542070489782,
+            "upper_s_per_rad": 0.5790421822476695,
+            "mean_projected_deg": 6.168944516408928
+          },
+          {
+            "decile": 4,
+            "n": 372,
+            "lower_s_per_rad": 0.35482144677846794,
+            "upper_s_per_rad": 0.4505542070489782,
+            "mean_projected_deg": 8.294015877801158
+          },
+          {
+            "decile": 3,
+            "n": 371,
+            "lower_s_per_rad": 0.2428585784037918,
+            "upper_s_per_rad": 0.35482144677846794,
+            "mean_projected_deg": 8.910019996504962
+          },
+          {
+            "decile": 2,
+            "n": 371,
+            "lower_s_per_rad": 0.13669091093941396,
+            "upper_s_per_rad": 0.2428585784037918,
+            "mean_projected_deg": 20.693540857975982
+          },
+          {
+            "decile": 1,
+            "n": 372,
+            "lower_s_per_rad": 0.00011788304845063568,
+            "upper_s_per_rad": 0.13669091093941396,
+            "mean_projected_deg": 162.71291246312705
+          }
+        ],
+        "transition_count": 0,
+        "reason": "Mean projection already exceeds 3 degrees in the highest occupied decile."
+      },
+      "R_s_nom": {
+        "status": "DEVELOPMENT_ESTIMATE",
+        "units": "s squared (dimensionless)",
+        "estimator": "Centered, pooled empirical sample variance (ddof=1) of Native LoS s - h_s(truth), all archived frames with t >= 30 s; frame weighted across available cases.",
+        "n": 3714,
+        "sample_mean_s": -0.004054755608948845,
+        "case_counts": {
+          "R4_aA_m0": 592,
+          "R4_aB_m0": 592,
+          "R5_aA_m0": 1265,
+          "R5_aB_m0": 1265
+        }
+      },
+      "alpha_corr_and_bg_coupling": {
+        "status": "REFERENCE_MODE_ONLY",
+        "reason": "T0-1 C2 did not meet the eta >= 0.30 trigger on any route; no attenuation or correlation inflation adopted from Track 0."
+      },
+      "gamma_s_and_delta_s": {
+        "status": "BLOCKED_B151_DONOR_LINEAGE_AND_PENDING_COMMON_PRIOR_VALIDATION",
+        "gamma_s_candidates_chi_square_1d": [
+          3.8415,
+          6.6349
+        ],
+        "delta_s_candidates_standardized_residual": [
+          1.5,
+          2.0
+        ],
+        "reason": "Matching post-range priors, s innovations, and harmful-flip labels are required for the gate and weight checks. B213 truth-state LoS residuals calibrate R_s_nom but do not supply those priors. B151 fixed joint-filter priors alone do not establish Track A's post-range normal and harmful packet distributions. B151's prefitted P2 mu_B/mu_M/R donor for each development route was trained on both other routes, including this outer holdout's Full ground truth. All B151 development partitions are excluded from parameter estimation.",
+        "B151_donor_lineage": {
+          "basis": [
+            "P2 TRAIN_FOLD_RECEIPTS.json",
+            "P2 experiment.py:125\u2013127"
+          ],
+          "outer_holdout_indirectly_exposed": "R2",
+          "outer_holdout_was_used_in_B151_donors_for_development_routes": [
+            "R4",
+            "R5"
+          ],
+          "used_for_track_a_calibration": false
+        }
+      },
+      "use_mean_sub": {
+        "status": "T0_3_L1_UNEXECUTED",
+        "reason": "The pinned closed-loop degradation is archived; the original per-packet HGB estimates or fitted model needed for L1 are unavailable. The open-prior decision is undetermined."
+      }
+    }
+  },
+  "holdout_R4": {
+    "holdout_route": "R4",
+    "development_routes": [
+      "R2",
+      "R5"
+    ],
+    "J_min": null,
+    "R_s_nom": 0.00029934118108205745,
+    "alpha_corr": null,
+    "gamma_s": null,
+    "delta_s": null,
+    "use_mean_sub": null,
+    "bg_coupling_mode": "reference_unattenuated",
+    "decision_basis": {
+      "J_min": {
+        "status": "NOT_IDENTIFIED",
+        "candidate_s_per_rad": null,
+        "native_los_baseline_acceptances": 5017,
+        "loss_fraction": null,
+        "threshold_deg": 3.0,
+        "max_los_loss_fraction": 0.1,
+        "pooled_deciles_high_to_low": [
+          {
+            "decile": 10,
+            "n": 502,
+            "lower_s_per_rad": 1.687925001835731,
+            "upper_s_per_rad": 4.001977046773868,
+            "mean_projected_deg": 4.1651869752415305
+          },
+          {
+            "decile": 9,
+            "n": 502,
+            "lower_s_per_rad": 1.042125227050865,
+            "upper_s_per_rad": 1.687925001835731,
+            "mean_projected_deg": 3.486975204509124
+          },
+          {
+            "decile": 8,
+            "n": 501,
+            "lower_s_per_rad": 0.7623932719228489,
+            "upper_s_per_rad": 1.042125227050865,
+            "mean_projected_deg": 4.622314834267732
+          },
+          {
+            "decile": 7,
+            "n": 502,
+            "lower_s_per_rad": 0.5683526940877865,
+            "upper_s_per_rad": 0.7623932719228489,
+            "mean_projected_deg": 6.590811264477231
+          },
+          {
+            "decile": 6,
+            "n": 501,
+            "lower_s_per_rad": 0.4773088447077314,
+            "upper_s_per_rad": 0.5683526940877865,
+            "mean_projected_deg": 9.426571211023726
+          },
+          {
+            "decile": 5,
+            "n": 502,
+            "lower_s_per_rad": 0.39467793543253793,
+            "upper_s_per_rad": 0.4773088447077314,
+            "mean_projected_deg": 8.47545388659867
+          },
+          {
+            "decile": 4,
+            "n": 502,
+            "lower_s_per_rad": 0.3081304494110825,
+            "upper_s_per_rad": 0.39467793543253793,
+            "mean_projected_deg": 17.35183110235619
+          },
+          {
+            "decile": 3,
+            "n": 501,
+            "lower_s_per_rad": 0.22243742891684845,
+            "upper_s_per_rad": 0.3081304494110825,
+            "mean_projected_deg": 11.161124348143709
+          },
+          {
+            "decile": 2,
+            "n": 502,
+            "lower_s_per_rad": 0.11309867908796169,
+            "upper_s_per_rad": 0.22243742891684845,
+            "mean_projected_deg": 27.022629146527485
+          },
+          {
+            "decile": 1,
+            "n": 502,
+            "lower_s_per_rad": 0.00011788304845063568,
+            "upper_s_per_rad": 0.11309867908796169,
+            "mean_projected_deg": 236.1166804863288
+          }
+        ],
+        "transition_count": 0,
+        "reason": "Mean projection already exceeds 3 degrees in the highest occupied decile."
+      },
+      "R_s_nom": {
+        "status": "DEVELOPMENT_ESTIMATE",
+        "units": "s squared (dimensionless)",
+        "estimator": "Centered, pooled empirical sample variance (ddof=1) of Native LoS s - h_s(truth), all archived frames with t >= 30 s; frame weighted across available cases.",
+        "n": 5017,
+        "sample_mean_s": -0.0037543686188805116,
+        "case_counts": {
+          "R2_aA_m0": 829,
+          "R2_aB_m0": 829,
+          "R2_aA_m45": 829,
+          "R5_aA_m0": 1265,
+          "R5_aB_m0": 1265
+        }
+      },
+      "alpha_corr_and_bg_coupling": {
+        "status": "REFERENCE_MODE_ONLY",
+        "reason": "T0-1 C2 did not meet the eta >= 0.30 trigger on any route; no attenuation or correlation inflation adopted from Track 0."
+      },
+      "gamma_s_and_delta_s": {
+        "status": "BLOCKED_B151_DONOR_LINEAGE_AND_PENDING_COMMON_PRIOR_VALIDATION",
+        "gamma_s_candidates_chi_square_1d": [
+          3.8415,
+          6.6349
+        ],
+        "delta_s_candidates_standardized_residual": [
+          1.5,
+          2.0
+        ],
+        "reason": "Matching post-range priors, s innovations, and harmful-flip labels are required for the gate and weight checks. B213 truth-state LoS residuals calibrate R_s_nom but do not supply those priors. B151 fixed joint-filter priors alone do not establish Track A's post-range normal and harmful packet distributions. B151's prefitted P2 mu_B/mu_M/R donor for each development route was trained on both other routes, including this outer holdout's Full ground truth. All B151 development partitions are excluded from parameter estimation.",
+        "B151_donor_lineage": {
+          "basis": [
+            "P2 TRAIN_FOLD_RECEIPTS.json",
+            "P2 experiment.py:125\u2013127"
+          ],
+          "outer_holdout_indirectly_exposed": "R4",
+          "outer_holdout_was_used_in_B151_donors_for_development_routes": [
+            "R2",
+            "R5"
+          ],
+          "used_for_track_a_calibration": false
+        }
+      },
+      "use_mean_sub": {
+        "status": "T0_3_L1_UNEXECUTED",
+        "reason": "The pinned closed-loop degradation is archived; the original per-packet HGB estimates or fitted model needed for L1 are unavailable. The open-prior decision is undetermined."
+      }
+    }
+  },
+  "holdout_R5": {
+    "holdout_route": "R5",
+    "development_routes": [
+      "R2",
+      "R4"
+    ],
+    "J_min": null,
+    "R_s_nom": 9.485160088129253e-05,
+    "alpha_corr": null,
+    "gamma_s": null,
+    "delta_s": null,
+    "use_mean_sub": null,
+    "bg_coupling_mode": "reference_unattenuated",
+    "decision_basis": {
+      "J_min": {
+        "status": "NOT_IDENTIFIED",
+        "candidate_s_per_rad": null,
+        "native_los_baseline_acceptances": 3671,
+        "loss_fraction": null,
+        "threshold_deg": 3.0,
+        "max_los_loss_fraction": 0.1,
+        "pooled_deciles_high_to_low": [
+          {
+            "decile": 10,
+            "n": 367,
+            "lower_s_per_rad": 2.20899087776632,
+            "upper_s_per_rad": 3.317499799696283,
+            "mean_projected_deg": 3.923171641395096
+          },
+          {
+            "decile": 9,
+            "n": 367,
+            "lower_s_per_rad": 1.89674670316095,
+            "upper_s_per_rad": 2.20899087776632,
+            "mean_projected_deg": 3.9072854980991267
+          },
+          {
+            "decile": 8,
+            "n": 367,
+            "lower_s_per_rad": 1.711744115555544,
+            "upper_s_per_rad": 1.89674670316095,
+            "mean_projected_deg": 3.421965062665579
+          },
+          {
+            "decile": 7,
+            "n": 367,
+            "lower_s_per_rad": 1.3523843009947418,
+            "upper_s_per_rad": 1.711744115555544,
+            "mean_projected_deg": 3.881180702716965
+          },
+          {
+            "decile": 6,
+            "n": 367,
+            "lower_s_per_rad": 0.9957901945305625,
+            "upper_s_per_rad": 1.3523843009947418,
+            "mean_projected_deg": 2.7739416674336215
+          },
+          {
+            "decile": 5,
+            "n": 367,
+            "lower_s_per_rad": 0.6596136131180197,
+            "upper_s_per_rad": 0.9957901945305625,
+            "mean_projected_deg": 6.18760684986761
+          },
+          {
+            "decile": 4,
+            "n": 367,
+            "lower_s_per_rad": 0.48730002413236645,
+            "upper_s_per_rad": 0.6596136131180197,
+            "mean_projected_deg": 10.301712599034307
+          },
+          {
+            "decile": 3,
+            "n": 367,
+            "lower_s_per_rad": 0.3613156897654846,
+            "upper_s_per_rad": 0.48730002413236645,
+            "mean_projected_deg": 17.138010188480386
+          },
+          {
+            "decile": 2,
+            "n": 367,
+            "lower_s_per_rad": 0.2042500952017008,
+            "upper_s_per_rad": 0.3613156897654846,
+            "mean_projected_deg": 18.6556840026373
+          },
+          {
+            "decile": 1,
+            "n": 368,
+            "lower_s_per_rad": 0.000547021224301707,
+            "upper_s_per_rad": 0.2042500952017008,
+            "mean_projected_deg": 180.48573601775487
+          }
+        ],
+        "transition_count": 2,
+        "reason": "Re-crossing of the 3-degree mean projection threshold."
+      },
+      "R_s_nom": {
+        "status": "DEVELOPMENT_ESTIMATE",
+        "units": "s squared (dimensionless)",
+        "estimator": "Centered, pooled empirical sample variance (ddof=1) of Native LoS s - h_s(truth), all archived frames with t >= 30 s; frame weighted across available cases.",
+        "n": 3671,
+        "sample_mean_s": -0.0031691486920035353,
+        "case_counts": {
+          "R2_aA_m0": 829,
+          "R2_aB_m0": 829,
+          "R2_aA_m45": 829,
+          "R4_aA_m0": 592,
+          "R4_aB_m0": 592
+        }
+      },
+      "alpha_corr_and_bg_coupling": {
+        "status": "REFERENCE_MODE_ONLY",
+        "reason": "T0-1 C2 did not meet the eta >= 0.30 trigger on any route; no attenuation or correlation inflation adopted from Track 0."
+      },
+      "gamma_s_and_delta_s": {
+        "status": "BLOCKED_B151_DONOR_LINEAGE_AND_PENDING_COMMON_PRIOR_VALIDATION",
+        "gamma_s_candidates_chi_square_1d": [
+          3.8415,
+          6.6349
+        ],
+        "delta_s_candidates_standardized_residual": [
+          1.5,
+          2.0
+        ],
+        "reason": "Matching post-range priors, s innovations, and harmful-flip labels are required for the gate and weight checks. B213 truth-state LoS residuals calibrate R_s_nom but do not supply those priors. B151 fixed joint-filter priors alone do not establish Track A's post-range normal and harmful packet distributions. B151's prefitted P2 mu_B/mu_M/R donor for each development route was trained on both other routes, including this outer holdout's Full ground truth. All B151 development partitions are excluded from parameter estimation.",
+        "B151_donor_lineage": {
+          "basis": [
+            "P2 TRAIN_FOLD_RECEIPTS.json",
+            "P2 experiment.py:125\u2013127"
+          ],
+          "outer_holdout_indirectly_exposed": "R5",
+          "outer_holdout_was_used_in_B151_donors_for_development_routes": [
+            "R2",
+            "R4"
+          ],
+          "used_for_track_a_calibration": false
+        }
+      },
+      "use_mean_sub": {
+        "status": "T0_3_L1_UNEXECUTED",
+        "reason": "The pinned closed-loop degradation is archived; the original per-packet HGB estimates or fitted model needed for L1 are unavailable. The open-prior decision is undetermined."
+      }
+    }
+  }
+}
