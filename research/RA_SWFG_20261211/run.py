@@ -21,6 +21,9 @@ from research.RA_SWFG_20261211.preflight import (
     TRACK_A_CONFIG, bind_condition, git, json_write, load_runtime, manifest_check,
     sha, source_range_offset,
 )
+from research.RA_SWFG_20261211.recovery import (
+    admit_b0, admit_graph, condition_name, load_b0, load_graph,
+)
 from research.RA_SWFG_20261211.report import score_condition, summarize
 from research.RA_SWFG_20261211.sliding import replay
 from run_track_a import audit_alignment, csv_write
@@ -129,25 +132,41 @@ def evaluate(key, entry):
     D, estimates, _ = bind_condition(WORK['input_path'], key, entry)
     route = key[0].split('_')[0]
     observer = WORK['observer']
-    for arm in ('A1', 'A2'):
-        estimates[arm] = WORK['a_replay'](D, arm, WORK['a_fits'][route], observer=observer)
+    certified_controls = None
+    if WORK.get('b0_root') is not None:
+        certificate = WORK['b0_receipts'][key]
+        estimates.update(load_b0(WORK['b0_root'], certificate, D))
+        certified_controls = {(row['start_s'], row['arm']): row for row in certificate['rows']}
+    else:
+        for arm in ('A1', 'A2'):
+            estimates[arm] = WORK['a_replay'](D, arm, WORK['a_fits'][route], observer=observer)
     stages = dict.fromkeys(estimates, 'B0')
-    controls, _ = score_condition(D, estimates, stages, WORK['starts'])
+    controls, _ = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
     parity = b0_parity(controls, key, WORK['reference'])
-    base = '_'.join(map(str, key)).replace(' ', '_')
-    audits = []
-    for arm in STAGES:
+    base = condition_name(key)
+    cached = load_graph(WORK.get('graph_cache'), key, D, STAGES)
+    if cached is None:
         # Candidate replays receive only observations, controls, geometry, and starting priors.
         online = {k: D[k] for k in ('t', 'pose_id', 'z', 'ds', 'gy', 'dt', 'spec', 'x0', 'P0')}
-        trace = replay(online, observer, WORK['transition'], WORK['fits'][route], arm)
+        traces, audits = {}, []
+        for arm in STAGES:
+            trace = replay(online, observer, WORK['transition'], WORK['fits'][route], arm)
+            traces[arm] = trace
+            audits.append(dict(stage=arm, gate=trace.gate_invariance, marg=trace.marginal,
+                               observer=trace.observer_evaluations))
+        graph_sha = WORK['meta']['git_sha']
+    else:
+        traces, audits = cached
+        graph_sha = WORK['graph_cache']['git_sha']
+    for arm in STAGES:
+        trace = traces[arm]
         estimates[arm], stages[arm] = trace, arm
         np.savez_compressed(WORK['out'] / 'traces' / f'{arm}_{base}.npz',
-                            **WORK['meta'], t=D['t'], pose_id=D['pose_id'],
+                            **WORK['meta'], graph_execution_git_sha=graph_sha, t=D['t'], pose_id=D['pose_id'],
                             **{name: value for name, value in vars(trace).items() if isinstance(value, np.ndarray)})
-        audits.append(dict(stage=arm, gate=trace.gate_invariance, marg=trace.marginal,
-                           observer=trace.observer_evaluations))
-    rows, guards = score_condition(D, estimates, stages, WORK['starts'])
-    result = dict(**label(key), rows=rows, guards=guards, parity=parity, audits=audits)
+    rows, guards = score_condition(D, estimates, stages, WORK['starts'], certified_controls=certified_controls)
+    result = dict(**label(key), rows=rows, guards=guards, parity=parity, audits=audits,
+                  graph_execution_git_sha=graph_sha, graph_reused=cached is not None)
     json_write(WORK['out'] / 'conditions' / f'{base}.json', result, WORK['meta'])
     return result
 
@@ -189,10 +208,16 @@ def main():
     for name in ('inputs', 'reflect', 'track-a', 'preflight', 'out'):
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--source-lock', type=Path)
+    parser.add_argument('--b0-certificate', type=Path)
+    parser.add_argument('--reuse-graph', type=Path)
+    parser.add_argument('--reuse-graph-lock', type=Path)
     parser.add_argument('--workers', type=int, default=1)
     args = parser.parse_args()
     if args.workers < 1:
         parser.error('workers must be positive')
+    if (args.reuse_graph is None) != (args.reuse_graph_lock is None) or (
+            args.reuse_graph is not None and (args.source_lock is None or args.b0_certificate is None)):
+        parser.error('reusing graph shards requires both locks and a checked B0 certificate')
     settings = yaml.safe_load(CONFIG.read_text(encoding='utf-8'))
     source_sha, source_digest = provenance(args.source_lock)
     input_hash = sha(args.inputs)
@@ -214,21 +239,31 @@ def main():
         (args.out / subdir).mkdir()
     start = datetime.now(timezone.utc).isoformat()
     complete, errors, decision = [], [], {}
+    b0_receipt, graph_cache = None, None
     exit_code = 1
     try:
         json_write(args.out / 'time_alignment_audit.json', check_alignment(entries, args.inputs), metadata)
         context = dict(reflect=args.reflect, reference=reference, a_fits=a_fits, input_path=args.inputs,
                        starts=settings['score_start_s'], meta=metadata, out=args.out)
+        if args.b0_certificate is not None:
+            receipts, b0_receipt = admit_b0(args.b0_certificate, entries, metadata, args.track_a,
+                                           context['starts'], b0_parity, reference)
+            context.update(b0_root=args.b0_certificate, b0_receipts=receipts)
         worker_init(context)
         calibration_data = {k: bind_condition(args.inputs, k, e)[0] for k, e in entries.items() if k[2] == 'B0'}
-        fits = {}
+        fits, selected = {}, {}
         for route in settings['routes']:
             development = [data for k, data in calibration_data.items() if k[0].split('_')[0] != route]
             fits[route], audit = fit_loro(route, development, WORK['observer'], WORK['transition'],
                                          settings, source_range_offset())
             json_write(args.out / f'loro_{route}.json', audit, metadata)
+            selected[route] = audit['selected']
             print(f'{route} LORO frozen: {audit["selected"]}', flush=True)
         WORK['fits'] = context['fits'] = fits
+        if args.reuse_graph is not None:
+            graph_cache = admit_graph(args.reuse_graph, args.reuse_graph_lock, args.source_lock, metadata, selected)
+            WORK['graph_cache'] = context['graph_cache'] = graph_cache
+        WORK.update(context)
         if args.workers == 1:
             for key, entry in sorted(entries.items()):
                 complete.append(evaluate(key, entry))
@@ -245,6 +280,7 @@ def main():
                         complete.append(future.result())
                     except Exception:
                         errors.append({**label(key), 'error': traceback.format_exc()})
+                        print(errors[-1]['error'], flush=True)
                     print(f'{len(complete)}/{len(entries)} complete, {len(errors)} failed: {key}', flush=True)
         if len(complete) != len(entries):
             raise RuntimeError(f'incomplete campaign {len(complete)}/{len(entries)}')
@@ -264,6 +300,10 @@ def main():
             numpy=np.__version__, scipy=scipy.__version__, started_utc=start,
             finished_utc=datetime.now(timezone.utc).isoformat(), exit_code=exit_code,
             expected_conditions=len(entries), completed_conditions=len(complete),
+            canonical_b0=b0_receipt,
+            reused_graph=None if graph_cache is None else dict(
+                receipt_sha256=graph_cache['receipt_sha256'], git_sha=graph_cache['git_sha'],
+                conditions=sum(result['graph_reused'] for result in complete)),
             missing_adoption_seeds=sorted(set(settings['final_seeds']) - set(metadata['seeds'])),
             track_transition=decision.get('track_transition', transition) if exit_code == 0 else transition,
             errors=errors,

@@ -49,7 +49,7 @@ def _graph_scores(trace, mask):
                 solve_time_ms_median=float(np.median(elapsed)))
 
 
-def score_condition(D, estimates, stages, starts):
+def score_condition(D, estimates, stages, starts, *, certified_controls=None):
     """Score one aligned condition and all within-condition comparisons."""
     controls = _controls(D['channel'])
     if set(estimates) != set(stages) or not set(controls).issubset(estimates):
@@ -59,6 +59,13 @@ def score_condition(D, estimates, stages, starts):
     for start in starts:
         mask = D['t'] >= start - 1e-9
         scores = {arm: score(D, trace, start) for arm, trace in estimates.items()}
+        if certified_controls is not None:
+            for arm, fields in scores.items():
+                if stages[arm] == 'B0':
+                    canonical = certified_controls[start, arm]
+                    if canonical['n'] != fields['n']:
+                        raise ValueError(f'certified B0 sample count mismatch {label} {arm}')
+                    scores[arm] = {field: canonical[field] for field in fields}
         for arm, stats in scores.items():
             stage = stages[arm]
             if (stage != 'B0' and stage != arm) or stage not in ('B0', *GRAPH_STAGES):
