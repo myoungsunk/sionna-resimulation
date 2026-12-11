@@ -228,7 +228,7 @@ def fold_runs(entries, path, out, config, meta, legacy):
                             denominator = scores[ref][column]
                             row[f'{name}_ratio_{ref}'] = stats[column] / denominator if denominator else None
                         if arm.startswith('A'):
-                            guard = accurate_guard(D, refs[ref], estimates[arm], start)
+                            guard = accurate_guard(D, estimates[ref], estimates[arm], start)
                             guards.append({**label, 'start_s': start, 'stage': arm, 'control': ref, **guard})
                     rows.append(row)
             if key[1] == 'Full':
