@@ -264,3 +264,8 @@ Reading: on the long drives where DR drifts (S1, B_SEAM) every s arm beats DR by
 - Same code on B/C2 (`run_sr.py` with the B/C2 data, `out/sr_check_repro_bc2.txt`): B H0 5.86 / H2s 6.75 / H2 M5 kappa 3.83, C2 7.73 / 2.97 / 3.47 deg. This matches v5 Exp 4 (ZUPT, measured gyro); M5 kappa differs by < 0.06 deg because kappa_s is the B/C2 mean here.
 - Range residual vs truth geometry (`sr_check_range.txt`): bias +0.83..+0.97 m and MAD 5-11 cm on the new runs, vs +0.93 / +0.95 m and 9-12 cm on B / C2, so anchor position and frame match. The residual is nearly flat in time lag (+-2 s), so it does not pin the clock offset.
 - s vs M5 model at the truth pose, |dx| < 2.5 m (`sr_check_s.txt`): corr 0.70-0.99, bias within +-0.07, slope 0.71-0.99 on the new runs, vs corr 0.95 / 0.74 on B / C2, so the s sign and scale carry over from R13 to R18-R20. Model |ds/dpsi| is also listed per run.
+
+### Time series for the short-route drives (`exp_series_sr.py`, `out/exp_series_sr_median_abs_heading_err.csv`)
+Same settings as `exp_series.py` (ZUPT on, 20 seeds, init error 0 or 30 deg) and as `run_sr.py` (kappa_s = B/C2 mean, full drive). One row per EKF step (0.3 s txn grid).
+Columns: run, seg, init_err_deg, t_s, x_m, y_m, psi_true_deg (truth pose at that step, drive frame), dx_anchor_m (x - anchor x), range_zone (0: |dx| < 0.8 m, 1: < 2.0 m, 2: beyond; the zones of R_rr / R_ss),
+ds_dpsi_M5_per_deg (|ds/dpsi| of the M5 model at the truth pose), and seed-median |heading error| in deg for H0_deg, H2_M5_kappa_s_deg and H2s_pose_deg.
