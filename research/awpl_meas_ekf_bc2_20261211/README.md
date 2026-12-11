@@ -228,3 +228,6 @@ Median heading RMSE (deg) over 4 realisations, ZUPT on:
 
 ZUPT here uses only 11-13 s of standstill, all the drive has. Without ZUPT H0 reaches 60-115 deg for the consumer grades (raw file, zupt = False).
 The added bias is constant; real bias also walks with temperature, so these are not lab-grade predictions.
+
+### Time series for plotting (`exp_series.py`, `out/exp_series_median_abs_heading_err.csv`)
+Seed-median |heading error| (deg) vs time, same settings as Exp 1/2 (ZUPT on, 20 seeds). Columns: run, seg, init_err_deg (0 or 30), t_s, H0_deg, H2_M5_kappa_s_deg. B full 2699 rows (835 s), C2 full 1406 rows (426 s) per initial error. The 0 deg rows are the curves in `exp2_error_vs_time.png`.
