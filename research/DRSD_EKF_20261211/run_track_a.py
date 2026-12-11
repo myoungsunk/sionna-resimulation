@@ -43,8 +43,19 @@ def provenance(config):
     return dict(git_sha=git(['rev-parse', 'HEAD']), config_yaml_sha256=sha(CONFIG), seeds=config['seeds'])
 
 
+def json_scalar(value):
+    if isinstance(value, np.bool_):
+        return bool(value)
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.floating):
+        return float(value)
+    raise TypeError(f'Unsupported JSON value: {type(value).__name__}')
+
+
 def json_write(path, data, meta):
-    path.write_text(json.dumps({**meta, **data}, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    path.write_text(json.dumps({**meta, **data}, indent=2, allow_nan=False, default=json_scalar) + '\n',
+                    encoding='utf-8')
 
 
 def csv_write(path, rows, meta):
