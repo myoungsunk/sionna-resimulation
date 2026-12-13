@@ -68,7 +68,17 @@ python nine_station_eval.py > nine_station_results.csv
 
 ## 확인된 것과 한계
 
-- 기존 pipeline 재현: nadir station(campaign_p012/P001) 36 pose에서 `current`로 만든 s가 `s_meas`와 일치했다(최대 차이 0.0). 이 확인은 실제 yaw 표를 쓴 별도 실행에서 했고, 그 코드는 여기 없다.
+- 기존 pipeline 재현: nadir station(campaign_p012/P001) 36 pose에서 `current`로 만든 s가 `s_meas`와 일치했다(최대 차이 1.8×10⁻⁶. 처음에 0.0으로 적은 것은 소수점 셋째 자리로 반올림한 값이었다). 코드는 `earlier_checks/nadir_fp_indexed_recal.py`에 있다.
 - 나머지 17개 station과 주행 데이터는 처리하지 않았다.
 - bench 송신 단계는 명목 2 dB로 가정했다.
 - nadir의 raw 전체 수신 전력이 bench 최대값보다 0.7 dB 위라 그 구간은 외삽이다.
+
+## earlier_checks/ — 수신 레벨 기준 보정에 이르기 전의 확인
+
+| 파일 | 내용 |
+|---|---|
+| `bench_fp_recompute.py` → `bench_fp_recompute.csv` | bench에서 칩 FP와 raw CIR 재계산값 비교. 재계산해도 0.5 dB 이내로 같이 눌린다 |
+| `sweep_compression_fit.py` → `sweep_compression_fit.csv` | 게시된 `s_meas`에 station별 압축 지수 g를 fit. \|dx\| < 0.4 m 4개 station에서 g = 0.42–0.53 |
+| `nadir_fp_indexed_recal.py` → `nadir_recal_sensitivity.csv` | nadir station에서 `s_meas` 재현, 그리고 raw FP만으로 역보정한 시도. 결과가 가정한 위쪽 기울기에 좌우되어 채택하지 않았다 |
+
+세 스크립트는 notebook cell에서 옮겨 적은 뒤 다시 실행해, 작업 당시의 CSV와 같은 값이 나오는 것을 확인했다(최대 차이 0, 0, 1×10⁻⁴).
