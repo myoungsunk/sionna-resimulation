@@ -6,8 +6,29 @@ SHA-256 `19b6e7794cf4ad4e1a7bbef1e71427828de428d5359633fc243f054c86de2cf2` (`PRE
 
 ## Commit 순서
 
-- 단계 A commit (gate, LEVEL 표, station model, κ_s, 가중치 분포; 필터 비교 실행 전): 이 commit. 해시는 단계 B commit에서 여기에 적는다.
-- 단계 B commit (필터, 판정): 단계 B에서 적는다.
+- 단계 A commit (gate, LEVEL 표, station model, κ_s, 가중치 분포; 필터 비교 실행 전): `ac0f1f2ac`
+- 단계 B commit (필터, 판정): 이 README를 고친 commit (`git log -1 -- research/awpl_level_recal_heldout_20261214/out/level_judgement.txt`)
+
+## 판정: 채택 안 함 (기존 보정 유지)
+
+held-out 5개 주행, R2, H2, M5 heading RMSE (seed 중앙값, deg), Δ = LEVEL − CURRENT:
+
+| 주행 | CURRENT | LEVEL | Δ |
+|---|---|---|---|
+| A1_R19B | 5.1013 | 4.2516 | −0.850 |
+| A2_R20 | 6.0542 | 6.4899 | +0.436 |
+| B_SEAM055_R20 | 7.1854 | 7.5658 | +0.380 |
+| C2S_R20 | 4.1924 | 2.5252 | −1.667 |
+| S1_R18 | 5.1311 | 5.3964 | +0.265 |
+
+- 6.1 station: M5 LOSO near −14.97%, mid −10.00%, far −0.24% → 만족.
+- 6.2 필터: 개선 2 − 악화 0 = 2 (만족), 최대 Δ +0.436 ≤ 1.0 (만족), Δ 중앙값 +0.265 (0보다 작지 않음, 불만족) → 불만족.
+- 6.3: 6.2 불만족이고 모든 주행이 ±0.5° 안은 아님 → **채택 안 함**. 6.4는 LEVEL이 채택이 아니므로 보지 않는다.
+- 민감도 변형에 같은 기준을 적용한 값(판정에 쓰지 않음): LEVEL_LO 만족(Δ 중앙값 −0.018), LEVEL_HI 불만족(중앙값 +0.285, 악화 1), LEVEL_SENS 만족(중앙값 −0.118).
+- H0·H1: 주행마다 다섯 보정과 M4·M5에서 seed별 trace가 같다(실행 중 assert, 9개 주행 모두 통과).
+- 판정 근거와 xy RMSE, NEES, mirror seed, last-60 s, H2s, M4 값은 `out/level_judgement.txt`, 전체 표는 `out/ekf_level_summary.csv`(360행).
+- 참고(판정에 쓰지 않음) R2 H2 M5: B 3.667 → 3.461, C2 3.452 → 2.203, A2_R19B 3.168 → 2.908, S2_R18 3.468 → 2.917. B, C2 CURRENT는 `f5208773` 규칙 실행 값과 같다.
+- CURRENT를 제외 없는 fd350ad s로 바꿔도(A1 5.1372, B_SEAM 7.1775, 나머지 같음) Δ 중앙값은 S1의 +0.265 그대로라 판정은 같다.
 
 ## 기준 자료와 원본
 
@@ -89,6 +110,11 @@ A2_R20에서 단계 B 경로에 fd350ad의 f(|dy|)와 κ_s(7.30878)를 넣으면
 - `m`의 수신 범위: s에 들어가는 수신과 같게 했다. station은 `d74370a` `used_receptions`(POLL 제외, ctrl 0/1, received)이고, 주행은 `probe_ports`(A/B probe, received, `fp_dbm` 있음)다.
 - station 수신별 값은 `d74370a`가 쓴 원시 캡처 묶음(로컬 zip) 대신 `rf_probes_r5.csv`의 레지스터 값에서 계산했다. CURRENT·PRIMARY·SENS pose s가 4e-16 안에서 같다(`gate_station.csv`).
 - 단계 B의 CURRENT는 `d74370a`처럼 제외 거래를 뺀 공통 거래 집합을 쓴다. fd350ad 표 값(제외 없음)은 위 재현 gate에만 썼다.
+- 단계 A commit 뒤 `level_recal.py`를 두 군데 고쳤다. 둘 다 계산 방법은 바꾸지 않는다.
+  - `stageB`가 `d74370a` 코드 폴더를 import 경로에 넣지 않아 바로 멈췄다. 한 줄을 더했다(필터 결과가 나오기 전).
+  - `judge`의 판정문에서 민감도 변형 줄을 "판정에 쓰지 않음"으로 표시하고, 5절의 함께 적는 값을 더했다.
+- `ekf_level_summary.csv`에는 `ekf_rs_summary.csv` 열과 `calibration` 외에 `d74370a` `summary_row`가 내는 `model`, `segment`, 평가 구간 열이 더 있다. 모든 행은 R2 시작, segment `full`이다.
+- 단계 A commit에 `__pycache__/level_recal.cpython-313.pyc`가 잘못 들어가 단계 B commit에서 지웠다.
 
 ## 한계 (계획서 8절 그대로)
 

@@ -480,6 +480,7 @@ def stage_a(args):
 def stage_b(args):
     out = Path(args.out)
     runs = args.runs.split(",")
+    sys.path.insert(0, str(args.recal))
     rs = setup_rs(args)
     import run_recal_ekf as R
     kj = json.loads((out / "kappa_rule.json").read_text(encoding="utf-8"))
@@ -567,7 +568,8 @@ def judge(args):
         lines.append(f"  6.2 개선 {better} − 악화 {worse} = {better - worse} (≥2: {conds[0]}), 최대 Δ {d.max():+.4f} (≤1.0: {conds[1]}), "
                      f"Δ 중앙값 {np.median(d):+.4f} (<0: {conds[2]}) -> {'만족' if all(conds) else '불만족'}"
                      f"{', 모든 주행 ±0.5° 안' if tie_all else ''}")
-        lines.append(f"  6.3 판정 = {verdict(cal)}")
+        lines.append(f"  6.3 판정 = {verdict(cal)}" if cal == "LEVEL"
+                     else f"  6.3 기준을 적용한 값 = {verdict(cal)} (민감도용, 판정에 쓰지 않음)")
         lines.append("")
     main = verdict("LEVEL")
     final = main
@@ -585,6 +587,14 @@ def judge(args):
     else:
         lines.append("6.4 민감도: LEVEL이 채택이 아니므로 보지 않음")
     lines.append(f"최종 판정 = {final}")
+    lines.append("")
+    lines.append("함께 적는 값 (5절), held-out, R2, CURRENT -> LEVEL")
+    cols = ("head_rmse_deg", "last60_rmse_deg", "xy_rmse_cm", "nees3", "mirror_seeds")
+    for arm, model in (("H2", "M5"), ("H2", "M4"), ("H2s", "M5"), ("H2s", "M4")):
+        t = S.query("arm == @arm and model == @model").set_index(["run", "calibration"])
+        for run in HELDOUT:
+            a, b = t.loc[(run, "CURRENT")], t.loc[(run, "LEVEL")]
+            lines.append(f"  {arm} {model} {run}: " + ", ".join(f"{c} {a[c]:.2f}->{b[c]:.2f}" for c in cols))
     lines.append("")
     lines.append("참고 (판정에 쓰지 않음): B, C2, A2_R19B, S2_R18의 R2 H2 M5")
     for run in REFERENCE:
