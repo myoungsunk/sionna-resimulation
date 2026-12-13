@@ -1,0 +1,87 @@
+{
+  "question_id": "F6_MEASTRAJ_RT_20261212",
+  "role": "IMPLEMENTER",
+  "scope": "E1 priority 1",
+  "prepared_utc": "2026-12-12T12:24:46.170778+00:00",
+  "poses": 4107,
+  "unique_xyz_count": 4107,
+  "no_thinning": true,
+  "runs": {
+    "B": {
+      "raw_txns": 2786,
+      "ok_txns": 2700,
+      "requested_source_window": "all successful txns from txn 0 through last successful, no R2 crop",
+      "start_mono_s": "23799.300415034",
+      "last_mono_s": "24634.807744064",
+      "last_txn": 2785,
+      "early_delta_rad": 0.03912331876797365,
+      "icp_poses": 9110,
+      "support_hold_count": 0
+    },
+    "C2": {
+      "raw_txns": 1524,
+      "ok_txns": 1407,
+      "requested_source_window": "all successful txns from txn 0 through last successful, no R2 crop",
+      "start_mono_s": "25946.359219121",
+      "last_mono_s": "26372.364234571",
+      "last_txn": 1420,
+      "early_delta_rad": 0.04426245947662366,
+      "icp_poses": 4614,
+      "support_hold_count": 1
+    }
+  },
+  "coordinate_translation_m": [
+    2.0477,
+    0.0057
+  ],
+  "horizontal_tag_offset_m": [
+    0.0,
+    0.0
+  ],
+  "tag_z_m": 0.232,
+  "rt_anchor_xyz_m": [
+    5.3564,
+    0.0,
+    1.8
+  ],
+  "analysis_anchor_xy_m": [
+    5.3586,
+    0.0156
+  ],
+  "raw_measurement_columns": {
+    "s_meas": "s",
+    "range_meas_m": "range_direct_m",
+    "pair_leg": "pair_leg"
+  },
+  "txn_join": "Pi monotonic txn start; interpolate early-delta corrected ICP x,y,unwrapped yaw; stable chronological success subset",
+  "rows_outside_truth_support": [
+    {
+      "run": "C2",
+      "txn": 1420,
+      "gap_s": 0.013059824002993992,
+      "method": "Legacy NumPy interpolation endpoint hold; outside ICP bracket",
+      "use_for_pose_matched_comparison": false
+    }
+  ],
+  "truth_source_reference": "046f949b6ab5a874afef00f70b464bb6c9e2a5b2",
+  "governance_sha256": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "input_sha256": {
+    "reference_manifest.json": "a7c9c1fd3906df4a53a6f7b720eeea4b0f41727d271977807e0f4b590b9ea418",
+    "analysis/truth.py": "0e6b069eb80da6a87f6fd51fc8d273cf2540e962ba5a7a62af00894526e24bad",
+    "analysis/load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "analysis/v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+    "rf_txn_B.csv": "fc398adb1ca4314e385dacb7ad7f3ff6d806b49c1f6aada33c1faa05d4d55f61",
+    "B_truth.csv": "8b6be94f09952e2a9eb6a1da78268cc9f384fdabd374f17cfe245fa5afa9c230",
+    "rf_txn_C2.csv": "68626d9e6cbec14726688edb9da75026f4ec1728496bb97acd0c27f7bcff119c",
+    "C2_truth.csv": "78ff41a89bf595bbb3d6d71c2501581554cefdd1461c74a5cdc31578836796a3"
+  },
+  "output_sha256": {
+    "RF_OBSERVATIONS.csv": "a5f2c1804def98c5135f985a32a7bea710ab90e48e869ae67aa87ba8dc9d0d4f",
+    "F6_R5_RT_POSES_CANDIDATE.csv": "232442f25fec5f7a7e3f8566f54f40201d4b83e144f119150474de5496226d9a",
+    "pose_per_txn_B.csv": "be0dfae16f9210df535d63041a559e2986bec4bcbceb2e22ed63d521a1a26193",
+    "pose_per_txn_C2.csv": "7f15a260e402647c09f196411c0a0688dc9ea5d3cc139c862277d049e50cde6b"
+  }
+}
