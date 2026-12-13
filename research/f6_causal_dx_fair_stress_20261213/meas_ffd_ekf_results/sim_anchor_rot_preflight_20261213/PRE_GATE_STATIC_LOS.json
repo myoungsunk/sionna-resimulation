@@ -1,0 +1,81 @@
+{
+  "question_id": "F6_ANCHOR_ROT_FEASIBILITY_20261213",
+  "role": "IMPLEMENTER",
+  "scope": "Static archived LoS diagnostic. Reference-grid evidence only. No new RT trace or experiment verdict.",
+  "started_or_recorded_utc": "2026-12-13T10:10:40.391924+00:00",
+  "pose_count": 899,
+  "unique_xy_count": 26,
+  "input_sha256": {
+    "D:\\SLAM_bot\\deliverables\\AWPL_Station_Sweep_1_Measurement_RT_20261209.zip": "1ce548e7093b1912936963f16b1546f7397cd5024b5adcbd5282ed43e5b291e8",
+    "D:\\SLAM_bot\\deliverables\\AWPL_3ZONE_GITHUB_20261210\\payload\\forward_replay_inputs\\poses.csv": "7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8",
+    "D:\\SLAM_bot\\artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_plus45_bank.npz": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b",
+    "D:\\SLAM_bot\\artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9",
+    "D:\\SLAM_bot\\meas_ffd_forward.py": "f5732076f7038e1ac5d3a52a789a69fddd618c4287868f9dad68cee68e725784"
+  },
+  "governance_sha256": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "frequency_hz": {
+    "frozen_first": 6250400000.0,
+    "frozen_center": 6500000000.0,
+    "frozen_last": 6749600000.0,
+    "requested_first": 6240000000.0,
+    "requested_center": 6489600000.0,
+    "requested_last": 6739200000.0,
+    "step": 1950000.0,
+    "frozen_minus_requested": 10400000.0
+  },
+  "detector": {
+    "legacy": {
+      "window": "np.hanning",
+      "fft_length": 1028,
+      "selection": "30% strongest RX leading tap",
+      "tap_count": 1,
+      "mapping": "TX0_swapped"
+    },
+    "proposed_diagnostic": {
+      "window": "legacy np.hanning for comparability",
+      "fft_length": 2048,
+      "tap_times_ns_relative_to_los": [
+        0,
+        1,
+        2
+      ],
+      "mapping": "TX0_swapped",
+      "interp": "linear on complex 2048-IFFT; exact fractional-time DFT control"
+    }
+  },
+  "checks": {
+    "frozen_ffd_legacy_vs_archive_legacy": {
+      "max_abs": 6.7542971479706e-07,
+      "rmse": 1.6883235090136414e-07,
+      "n_above_1e-4": 0
+    },
+    "archive_3tap_interp_vs_archive_legacy": {
+      "max_abs": 0.2763251087323524,
+      "rmse": 0.06945920774836198,
+      "n_above_1e-4": 896
+    },
+    "archive_3tap_exact_vs_archive_legacy": {
+      "max_abs": 0.2768290294881073,
+      "rmse": 0.0695152894881338,
+      "n_above_1e-4": 894
+    },
+    "ffd_3tap_interp_vs_ffd_legacy": {
+      "max_abs": 0.27632511558352435,
+      "rmse": 0.06945921625927963,
+      "n_above_1e-4": 896
+    },
+    "ffd_3tap_exact_vs_ffd_legacy": {
+      "max_abs": 0.27682903636920575,
+      "rmse": 0.06951529799099833,
+      "n_above_1e-4": 894
+    },
+    "ffd_3tap_exact_vs_archive_3tap_exact": {
+      "max_abs": 6.535643882754627e-07,
+      "rmse": 1.6534167773050582e-07,
+      "n_above_1e-4": 0
+    }
+  }
+}

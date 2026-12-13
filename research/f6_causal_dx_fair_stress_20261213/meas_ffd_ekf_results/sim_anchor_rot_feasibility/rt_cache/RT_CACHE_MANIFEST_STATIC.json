@@ -1,0 +1,78 @@
+{
+  "question_id": "F6_ANCHOR_ROT_FEASIBILITY_20261213",
+  "role": "IMPLEMENTER",
+  "status": "COMPLETE",
+  "stage": "static",
+  "axes": [
+    "alpha",
+    "pose",
+    "frequency",
+    "RX",
+    "TX"
+  ],
+  "physical_rx_and_tx_port_order": [
+    "LP_plus45",
+    "LP_minus45"
+  ],
+  "governance_sha256": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "runtime": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sionna-rt": "2.0.1"
+  },
+  "depth_0": "direct path selected from the frozen depth-3 trace",
+  "direct_delay": "antenna separation / c in the registered scene coordinates",
+  "detector": {
+    "TX_port": 0,
+    "leg_A_RX": 1,
+    "leg_B_RX": 0,
+    "ifft_length": 2048,
+    "tap_offsets_ns": [
+      0,
+      1,
+      2
+    ],
+    "window": "Hann",
+    "interpolation": "exact fractional inverse DFT",
+    "power_reference_w": 1,
+    "ifft_normalization": "NFFT divided by Hann weight sum",
+    "rx_power": "sum over all padded CIR tap magnitudes squared",
+    "delta_MP_db": "max(RX A - FP A, RX B - FP B)"
+  },
+  "input_sha256": {
+    "/work/poses.csv": "7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8",
+    "/station/merged_results/RUN_MANIFEST.json": "954b06ef5a7f7ed399efcd2cd88a9c8aecbfa1ffb920655b52a4a07fdb723351",
+    "/work/rt_cache/frequencies_hz.npy": "fe0bcfeb1426847ea090668845fe124482086d0510e38ebdb463609e2a1169f8",
+    "/work/sim_corridor_anchor_rot_rt.py": "e600fe2a94aa47c8017d1330c6ae3b7aaa490cb9384e10b39a72b80a4ccfe336",
+    "/ref/src/qclean_uwb/drivesim/pattern_apply.py": "9717013a7b011f5f5ef4e33fa3b0ba1b4c07ccbc22a3478377e56640b126153d",
+    "/ref/src/qclean_uwb/drivesim/rf_store.py": "bac45411d2fa0c2980a16108f0266bf3cf20448db9aace7937faad9b1d2caa52",
+    "/ref/LP_plus45_bank.npz": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b",
+    "/ref/LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9"
+  },
+  "sets": {
+    "static_899": {
+      "shape": [
+        3,
+        899,
+        257,
+        2,
+        2
+      ],
+      "pose_count": 899,
+      "unique_xy": 26,
+      "max_direct_distance_error_m": 2.634562034809741e-07,
+      "files_sha256": {
+        "ALPHAS.json": "c6ab077c52e1f7d773e2572cf9c8acb26b6c815752ef5bf7f7101b9f30111842",
+        "FEATURES.csv": "2bd483e76589b4196460afc303c5b74e9f8ed227e072077d200ffedfedd6d4b5",
+        "H_LoS.npy": "cfd1ce53576c0bd013201f06ecd1bf2d6540f1bb9f467da6d3f61b88c552dddf",
+        "H_full.npy": "d2ea3c282bb65add65af94b5eb16b267b000523dabe6e46c689ba989abca6e1f",
+        "POSES.csv": "a5990251c29b1d95876e3993c708efb7380c9c0c94e33dba5737b1e9c68c5d81",
+        "tau_los_s.npy": "1e9ed63e4da8386268e866219301e558193cceaef5b0c05c1ec8ac7e735a9da1"
+      }
+    }
+  },
+  "elapsed_s": 6.612474408000708
+}
