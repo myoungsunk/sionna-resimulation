@@ -7,17 +7,19 @@ R_rr, seeds 10-29, R2 and box starts, M4/M5, arms H0/H1/H2/H2s. Only kappa_s dif
 kappa_s rule (fixed before any filter result was looked at; same formula as fd350ad run_v3.py / rs/common_rs.py):
   rho_run = lag-1 autocorrelation of the time-ordered M5 residual s - h_s(truth x, truth yaw) over the drive,
   kappa_run = (1 + rho)/(1 - rho), kappa_s = mean(kappa_B, kappa_C2),
-  with the calibration's own s and own M5 coefficients = S2 out/drive_residuals_recal.csv (model M5, zone all).
-  -> PRIMARY 9.1353, SENS 9.1740. CURRENT keeps the published 7.309 (the same S2 formula gives 7.300).
+  with the calibration's own s and own M5 coefficients. The values are computed by compute_kappa_rule.py, which runs
+  no filter and reads no filter output, and are read here from its kappa_rule.json:
+  PRIMARY 9.1353, SENS 9.1740. CURRENT keeps the published 7.309 (the same rule gives 7.300).
 
 configs:
   fixed      : kappa_s 7.309 for every calibration (reproduces S3, check)
   rule       : CURRENT 7.309, PRIMARY / SENS from the rule (decision run)
   per_run    : in-sample kappa per run and calibration from S2 (sensitivity only, H2/H2s)
 
-usage: python -I run_recal_ekf_kappa.py <recal code dir> <stage dir> <out dir>
+usage: python -I run_recal_ekf_kappa.py <recal code dir> <stage dir> <out dir> <kappa_rule.json>
 writes <out dir>/ekf_recal_kappa_summary.csv, ekf_recal_kappa_judgement.txt
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -31,15 +33,15 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 sys.path.insert(0, str(CODE))
 import run_recal_ekf as R   # noqa: E402
 
-RES = pd.read_csv(CODE / "out" / "drive_residuals_recal.csv").query("model == 'M5' and zone == 'all'")
-KRUN = RES.set_index(["calibration", "run"]).kappa_s_diagnostic
-KRULE = {c: float(KRUN[c].mean()) for c in ("PRIMARY", "SENS")}
+KJ = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))          # kappa_rule.json from compute_kappa_rule.py
+KRULE = {c: float(KJ["kappa_s"][c]) for c in ("PRIMARY", "SENS")}
+KRUN = {(c, r): float(KJ["kappa_run"][c][r]) for c in R.CALIBRATIONS for r in R.RUNS}
 CONFIGS = {
     "fixed": {(c, r): R.KAPPA_S for c in R.CALIBRATIONS for r in R.RUNS},
     "rule": {(c, r): (R.KAPPA_S if c == "CURRENT" else KRULE[c]) for c in R.CALIBRATIONS for r in R.RUNS},
-    "per_run": {(c, r): float(KRUN[c, r]) for c in R.CALIBRATIONS for r in R.RUNS},
+    "per_run": dict(KRUN),
 }
-print("kappa_s rule:", {k: round(v, 4) for k, v in KRULE.items()}, "| CURRENT by the same S2 formula:", round(float(KRUN["CURRENT"].mean()), 4), flush=True)
+print("kappa_s rule (kappa_rule.json):", {k: round(v, 4) for k, v in KRULE.items()}, "| CURRENT by the same rule:", round(KJ["kappa_s"]["CURRENT"], 4), flush=True)
 
 
 def rows_for(rs, run, u, truth, x, obs_all, policies, traced, config, kap, arms):
