@@ -42,3 +42,28 @@ wideband 기준(`stats_vs_rt.csv`)과 방향은 같다. first-path 기준에서 
 - A − B: RT first-path 13.8 dB, 측정 CURRENT 13.4 → PRIMARY 12.7 dB (txn 평균에 식을 적용한 근사).
 - 원인: B는 port A ≫ port B (near raw FP −84.5 / −90.5 dBm). −88 dBm 늘림 구간에 port A 100%, port B 31% (C2 100% / 95%). 재보정이 port A를 더 많이 올려 A − B 차가 줄어든다.
 - port B FP 레벨 vs RT first-path corr: B 0.43, C2 0.84 (wideband 레벨 기준 0.50 / 0.89).
+
+## κ_s 재설정 후 필터 재실행 (`run_recal_ekf_kappa.py`)
+
+S3(`run_recal_ekf.py`, `d74370a`)를 바꾸지 않고 감싸서 κ_s만 보정별로 바꿨다. 나머지 설정은 S3와 같다(run_ekf5f variant A, ZUPT, NIS 10.83, DYF (1, 1.68, 1.27), R_rr, seed 10–29, R2·box 시작, M4/M5, H0/H1/H2/H2s).
+
+κ_s 규칙(필터 결과를 보기 전에 고정, `fd350ad` run_v3.py·rs/common_rs.py와 같은 식):
+- run별 ρ = 시간순 M5 잔차(s − h_s(truth x, yaw))의 lag-1 autocorr, κ_run = (1+ρ)/(1−ρ), κ_s = mean(κ_B, κ_C2).
+- 각 보정의 s와 그 보정의 M5 계수 사용 = S2 `drive_residuals_recal.csv` (M5, zone all).
+- PRIMARY 9.135, SENS 9.174. CURRENT는 게시값 7.309 유지(같은 식 S2 값 7.300).
+- DYF는 다시 계산하지 않았다.
+
+입력 stage: 필터 코드 `fd350ad`, 주행 데이터 `b2438d9` (`data/b_c2_r13_20261211`, Git LFS), EQ5 `a5b3b7e`. 고정 해시(`recal_manifest.json`) 모두 일치. `sweep_txn.pkl`, `mapicp_*.pkl`은 `sweep.py`, `mapicp.py`로 다시 만들었다.
+
+검증(`ekf_recal_kappa_s0_gate.csv`): 게시 R2 H0/H1/H2 6개 조건 차이 0. κ 고정(`config = fixed`)은 게시 S3 144행과 차이 0.
+
+결과, R2 H2 M5 heading RMSE (seed 중앙값), NEW − CURRENT (`ekf_recal_kappa_judgement.txt`):
+
+| 주행 | κ 고정 PRIMARY / SENS | κ 규칙 PRIMARY / SENS | run별 κ (민감도) PRIMARY |
+|---|---|---|---|
+| B | +2.18° / +2.20° | +1.38° / +1.40° | +1.26° |
+| C2 | −1.29° / −1.14° | −1.26° / −1.12° | −1.31° |
+
+- 판정은 그대로 "채택 안 함"(B > +0.5°).
+- κ_s는 B 악화 2.18° 중 약 0.8°를 설명한다.
+- box 시작에서는 B M5 PRIMARY가 −0.10°(κ 고정) / +0.41°(규칙)이다. lap1 +1.31° / +1.52°, lap2 −1.36° / −2.14°. 남은 악화는 B 초반 구간과 시작 조건에 몰려 있다(`ekf_recal_kappa_summary.csv`).
