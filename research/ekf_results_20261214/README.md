@@ -11,7 +11,7 @@ Per-seed time series and RMSE for the Paper 1 (AWPL) Table I runs. These were ex
 | s model | M4, DYF off (`dyf=np.ones(3)`), 26 stations (S26) |
 | s calibration | PRIMARY recal: `s_PRIMARY` per transaction, κ_s = 8.76 (`inputs/sweep_cal.pkl`, `CALS['PRIMARY']`) |
 | Range | port A leg only (`pair_leg == 'A'`), elevation-dependent range model |
-| Arms | H0 = odometry + range, H1 = + raw s (κ_s = 1, CURRENT s), H2 = + PRIMARY s (κ_s = 8.76) |
+| Arms (paper names) | H0 = DR (odometry only), H1 = DR + range, H2 = DR + range + PRIMARY s (proposed, κ_s = 8.76). Updates per arm: `ekf_v2.py` line 39, `ups=(['r'] if arm in ('H1','H2') else [])+(['s'] if arm in ('H2','H2s') else [])`; the `kappa_s=1.0` that `rvbox.py` passes to H0/H1 is unused there |
 | Seeds | 10–29 (20 seeds, `ekf_meas.SEEDS`) |
 | Filter code | `research/awpl_meas_ekf_bc2_20261211/` (`run_v4.py`, `ekf_v2.py`, `load.py`, `truth.py`, `model.py`, …), identical to the code used; last change to `run_v4.py` in commit `cb75fe8ff` |
 
