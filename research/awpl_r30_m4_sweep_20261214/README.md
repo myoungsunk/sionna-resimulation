@@ -5,13 +5,13 @@
 
 - 데이터: B, C2는 `data/b_c2_r13_20261211`, R30 6개 주행은 `origin/data/r30-rf-raw-20261213`, station sweep과 eq5는 fd350ad와 같다.
 - 스크립트의 `/home/user/work/...` 경로는 실행한 작업 컨테이너의 폴더다. `runners/*.sh`가 환경 변수를 정한다.
-- 공통 설정: R2(실제 주행 시작), 시드 10–29의 중앙값, NIS gate 10.83, mirror seed는 |eh| > 30°인 시간이 10%를 넘는 시드다.
+- 공통 설정: 데이터 시작점(P01, t0 = max(첫 거래 시각, 첫 GT 시각) − 0.5 s). 이전 판에 "R2(실제 주행 시작)"라고 쓴 것은 잘못된 표기다. 시드 10–29의 중앙값, NIS gate 10.83, mirror seed는 |eh| > 30°인 시간이 10%를 넘는 시드다.
 - 거리는 포트 A만 쓴다(v4와 같음). H0 = DR, H1 = DR + 거리, H2 = DR + 거리 + s.
 
 ## 1. PDF(v4) 설정 재현과 변형 (`scripts/run_v4_r30.py`, `scripts/run_var_r30.py`)
 
 - `out/per_run/ekf_v4pdf_<run>.csv`: PDF 설정 그대로.
-- `out/per_run/ekf_var_<run>.csv`, `out/var_table.csv`: κ_s=1, DYF=1, R2, 포트 A+B(B 오프셋 0.0263 m), 강한 포트.
+- `out/per_run/ekf_var_<run>.csv`, `out/var_table.csv`: κ_s=1, DYF=1, 시작 P01, 포트 A+B(B 오프셋 0.0263 m), 강한 포트.
 - `scripts/an/`: 좌표계 확인(진행 방향 = truth yaw, ψ 부호), 포트별 거리 잔차(`out/legs_drive.csv`), DYF 구성 확인.
 
 ## 2. DYF 제거 기준선 (DYF=1)
