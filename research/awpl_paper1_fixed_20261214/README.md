@@ -62,9 +62,23 @@ LiDAR 지도의 고정 벽을 실선으로, sweep station 22개, Loop와 Zigzag 
 
 DW1000 rx 시각으로 잰 거래 안 간격. P1→P2, P2→P3 모두 32.000 ms, 거래 주기 300 ms(`dtsw_runs.csv`, 거래별 `dtsw_txn.csv`).
 
+## 7. 12/11 그림 패키지 (`figs_1211_package/`)
+
+12/11 중간 보고 PDF 기준으로 만든 그림·표 패키지(`make_figs.py`, 그림별 PNG/PDF/SVG와 Origin용 CSV, `check_numbers.txt`)다. **위 1–6장의 논문 기준선과 다른 설정이다.** 다시 그리려면 `README.md`의 표에 적힌 커밋에서 원천 CSV를 `sources/`로 복사한 뒤 `python3 -I make_figs.py sources out`을 실행한다(사본 `sources/`와 zip은 올리지 않았다).
+
+그림별 기준:
+- fig03(s vs heading): 측정 점은 CURRENT 보정 sweep(a5b3b7e), 곡선은 측정 fit과 ray tracing fit.
+- fig04(파라미터 vs offset): ray tracing이라 보정과 무관. CSV의 측정 fit 열만 CURRENT.
+- fig05(주행 경로): 주행 B와 C2. Loop는 b_loop3이 아니라 R13 B 경로이고, 위치는 kit LiDAR 값이다. 논문의 경로 그림은 4장의 Fig. 4(a)가 새 기준이다.
+- fig06·table2(heading RMSE): CURRENT, P01 시작, 주행 B와 C2, |dy| 인자 1 / 1.68 / 1.27 적용, B는 M5·C2는 M4. 1장의 박스 시작 표로 바꿔야 한다.
+- fig07·figS1·table3: CURRENT, P01 시작, 주행 B와 C2, ZUPT 켬, H2 = M5.
+- figS2(패킷당 heading bound): 91bda81 결과, CURRENT 시기.
+- table1_zones: CURRENT(zone_table f2294ba). PRIMARY 값은 1장의 `table1_rss_primary.csv`.
+
 ## 올리지 않은 것
 
 - `rec_*.pkl`(165 MB, d9b130b59 README에 적음)과 `ts_C2.pkl`: 스크립트로 다시 만들 수 있는 중간 결과.
+- 12/11 그림 패키지의 `sources/` 사본과 zip: 원천 CSV는 이름 끝의 커밋에 이미 있다.
 - Fig. 4(a) 작업 중 만든 벽 추출 시험 파일(occupancy PNG, npy, RANSAC `walls.py`): 최종 그림에 쓰지 않았다.
 
 ## 실행
