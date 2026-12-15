@@ -1,0 +1,653 @@
+===== calibration/recal.py =====
+"""Per-reception FP corrections and raw capture input."""
+
+import csv
+import hashlib
+import io
+import json
+import struct
+import zipfile
+import zlib
+
+import numpy as np
+
+
+PARAMETERS = {
+    "PRIMARY": (-79.678, 7.989, -84.693, 5.927, 2.697, 0.05, 0.05),
+    "SENS": (-84.875, 6.041, -87.194, 4.721, 2.670, 0.30, 0.20),
+}
+INPUT_GRID = np.linspace(-140.0, 20.0, 16001)
+WIRE = struct.Struct("<IBBHIIII")
+MAGIC = b"RFB5"
+STATION_MEMBER = "04_eq5_analysis/data/station_sweep_points.csv"
+STATION_BLOB = "9ec31c8f211960c9b68df158c23dfbbf8ee0af70"
+THRESHOLD = 1e-6
+
+
+def fwd(x, x0, w, s):
+    return x - (1 - s) * w * np.logaddexp(0, (x - x0) / w)
+
+
+def fp_recal(fp_unc, rx_unc, name="PRIMARY"):
+    x0r, wr, x0f, wf, k, sr, sf = PARAMETERS[name]
+    x = np.interp(rx_unc, fwd(INPUT_GRID, x0r, wr, sr), INPUT_GRID)
+    u = x - k
+    return fp_unc + (u - fwd(u, x0f, wf, sf))
+
+
+def fp_current(fp_unc):
+    return np.where(fp_unc > -88, fp_unc + 2.3334 * (fp_unc + 88), fp_unc)
+
+
+def rfb5_results(data):
+    """Read tag RESULT frames after header, bounds and CRC validation."""
+    offset = 0
+    while (offset := data.find(MAGIC, offset)) >= 0 and offset + WIRE.size <= len(data):
+        _, version, _, header_len, _, json_len, raw_len, crc = WIRE.unpack_from(data, offset)
+        body = offset + WIRE.size
+        end = body + json_len + raw_len
+        if (version != 1 or header_len != WIRE.size or json_len > 200_000
+                or raw_len > 1_000_000 or end > len(data)):
+            offset += 1
+            continue
+        if zlib.crc32(data[body:end], zlib.crc32(data[offset:offset + 20])) != crc:
+            offset += 1
+            continue
+        if json_len:
+            event = json.loads(data[body:body + json_len])
+            if event.get("event") == "RESULT" and event.get("role") == "tag":
+                yield event
+        offset = end
+
+
+def station_reference(archive):
+    with zipfile.ZipFile(archive) as source:
+        data = source.read(STATION_MEMBER).replace(b"\r\n", b"\n")
+    blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    if blob != STATION_BLOB:
+        raise ValueError(f"Station reference differs from pinned Git blob: {blob}")
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+
+
+
+
+===== calibration/fit_bench_curves.py =====
+"""Fit the RX-level and FP compression curves on the bench power sweep (RF_LP_SELECTED_7_DATASETS_20261002, absorber sets 3, 4, 5).
+usage: python fit_bench_curves.py <dir with the extracted sets in3 in4 in5> <out dir>
+Per probe (rx_records.csv, types A1/A2 = port A, B = port B, CIR present and CRC ok, 320 <= floor(fp_index) <= 960):
+  fp_raw = 10log10((f1^2+f2^2+f3^2)/rxpacc^2) - 113.77 ,  rx_raw = 10log10(cir_pwr*2^17/rxpacc^2) - 113.77
+Median per (set, TX step P, port), then median over the three sets. TX step = 2 dB nominal (P0..P8).
+Model: raw = fwd(input; x0, w, s), fwd(x)=x-(1-s)*w*ln(1+exp((x-x0)/w)); port B input = port A input - Delta. Top slopes (sr, sf) are fixed per fit."""
+import sys, glob, os, re, json, numpy as np, pandas as pd
+from scipy.optimize import least_squares
+R, OUT = sys.argv[1].rstrip("/") + "/", sys.argv[2]; os.makedirs(OUT, exist_ok=True)
+rec = []
+for ds in ["in3", "in4", "in5"]:
+    for f in sorted(glob.glob(R + ds + "/**/rx_records.csv", recursive=True)):
+        m = re.search(r"_P(\d)", os.path.basename(os.path.dirname(f)))
+        if not m: continue
+        d = pd.read_csv(f); d = d[(d.cir_bytes == 3968) & (d.cir_crc_ok == True)]; k = np.floor(d.fp_index); d = d[(k >= 320) & (k <= 960) & d.type.isin(["A1", "A2", "B"])]
+        rec.append(pd.DataFrame(dict(ds=ds, P=int(m.group(1)), port=np.where(d.type == "B", "B", "A"),
+                   fp_raw=10 * np.log10((d.f1 ** 2 + d.f2 ** 2 + d.f3 ** 2) / d.rxpacc ** 2) - 113.77, rx_raw=10 * np.log10(d.cir_pwr * 2 ** 17 / d.rxpacc ** 2) - 113.77)))
+T = pd.concat(rec); M = T.groupby(["ds", "P", "port"])[["fp_raw", "rx_raw"]].median().unstack("port").groupby("P").median(); Pn = M.index.values.astype(float)
+M.round(3).to_csv(OUT + "/bench_medians.csv")
+def fwd(x, x0, w, s): return x - (1 - s) * w * np.logaddexp(0, (x - x0) / w)
+def fit(sr, sf):
+    def res(q):
+        x0r, wr, x0f, wf, c, dr, df, k = q; xa = c - 2 * Pn
+        return np.r_[fwd(xa, x0r, wr, sr) - M[("rx_raw", "A")], fwd(xa - dr, x0r, wr, sr) - M[("rx_raw", "B")], fwd(xa - k, x0f, wf, sf) - M[("fp_raw", "A")], fwd(xa - k - df, x0f, wf, sf) - M[("fp_raw", "B")]]
+    best = None
+    for x0 in (-92, -86, -82):
+        f = least_squares(res, [x0, 3, x0 - 3, 3, -70, 8, 7, 3], bounds=([-105, 0.3, -105, 0.3, -95, 0, 0, -5], [-70, 12, -70, 12, -40, 25, 25, 12]))
+        if best is None or f.cost < best.cost: best = f
+    return best.x, float(np.sqrt(np.mean(best.fun ** 2)))
+rows = []
+for sr in (0.02, 0.05, 0.1, 0.2, 0.3):
+    for sf in (0.02, 0.05, 0.1, 0.2):
+        q, r = fit(sr, sf); rows.append(dict(sr=sr, sf=sf, x0r=q[0], wr=q[1], x0f=q[2], wf=q[3], k=q[7], A_input_at_P0=q[4], delta_rx=q[5], delta_fp=q[6], fit_rms_dB=r))
+D = pd.DataFrame(rows); D.round(3).to_csv(OUT + "/bench_curve_fits.csv", index=False); print(D.round(3).to_string())
+
+
+===== calibration/rx_indexed_correction.json =====
+{"note":"RX-level-indexed FP correction from bench power sweep (RF_LP_SELECTED_7_DATASETS, absorber sets in3-5, nominal 2 dB TX steps). fwd(x,x0,w,s)=x-(1-s)*w*log(1+exp((x-x0)/w)). x=inverse of fwd(.,x0r,wr,sr) at rx_dbm_uncorrected; u=x-k; fp_true=fp_dbm_uncorrected+(u-fwd(u,x0f,wf,sf)). Per-probe, then per-txn port mean dB, D=A-B, s=tanh(D ln10/20).",
+ "params_sr0.05_sf0.05":{"x0r":-79.678,"wr":7.989,"x0f":-84.693,"wf":5.927,"k":2.697,"sr":0.05,"sf":0.05},
+ "grid":{"0.02_0.05":[-79.115,8.166,-84.693,5.927,2.734],"0.1_0.05":[-80.646,7.672,-84.693,5.927,2.632],"0.2_0.2":[-82.69,6.937,-87.194,4.721,2.849],"0.3_0.2":[-84.875,6.041,-87.194,4.721,2.67]},
+ "nine_station_result":{"current":{"eta_mean":0.852,"eta_std":0.120,"h6_abs_mean":0.110,"rms_mean":0.168},"rxidx_0.05_0.05":{"eta_mean":0.897,"eta_std":0.066,"h6_abs_mean":0.046,"rms_mean":0.129},"rxidx_0.3_0.2":{"eta_mean":0.861,"eta_std":0.083,"h6_abs_mean":0.067,"rms_mean":0.137}}}
+
+
+===== calibration/bench_curve_fits.csv =====
+sr,sf,x0r,wr,x0f,wf,k,A_input_at_P0,delta_rx,delta_fp,fit_rms_dB
+0.02,0.02,-79.115,8.166,-84.205,6.137,2.67,-70.968,8.898,6.69,0.4
+0.02,0.05,-79.115,8.166,-84.693,5.927,2.734,-70.968,8.898,6.683,0.401
+0.02,0.1,-79.115,8.166,-85.517,5.555,2.847,-70.968,8.898,6.667,0.402
+0.02,0.2,-79.115,8.166,-87.194,4.721,3.102,-70.968,8.898,6.622,0.409
+0.05,0.02,-79.678,7.989,-84.205,6.137,2.634,-71.005,8.897,6.69,0.4
+0.05,0.05,-79.678,7.989,-84.693,5.927,2.697,-71.005,8.897,6.683,0.401
+0.05,0.1,-79.678,7.989,-85.517,5.555,2.811,-71.005,8.897,6.667,0.403
+0.05,0.2,-79.678,7.989,-87.194,4.721,3.065,-71.005,8.897,6.622,0.409
+0.1,0.02,-80.646,7.672,-84.205,6.137,2.568,-71.07,8.894,6.69,0.402
+0.1,0.05,-80.646,7.672,-84.693,5.927,2.632,-71.07,8.894,6.683,0.402
+0.1,0.1,-80.646,7.672,-85.517,5.555,2.745,-71.07,8.894,6.667,0.404
+0.1,0.2,-80.646,7.672,-87.194,4.721,3.0,-71.07,8.894,6.622,0.411
+0.2,0.02,-82.69,6.937,-84.205,6.137,2.418,-71.221,8.887,6.69,0.405
+0.2,0.05,-82.69,6.937,-84.693,5.927,2.481,-71.221,8.887,6.683,0.406
+0.2,0.1,-82.69,6.937,-85.517,5.555,2.595,-71.221,8.887,6.667,0.408
+0.2,0.2,-82.69,6.937,-87.194,4.721,2.849,-71.221,8.887,6.622,0.414
+0.3,0.02,-84.875,6.041,-84.205,6.137,2.238,-71.401,8.874,6.69,0.412
+0.3,0.05,-84.875,6.041,-84.693,5.927,2.301,-71.401,8.874,6.683,0.412
+0.3,0.1,-84.875,6.041,-85.517,5.555,2.415,-71.401,8.874,6.667,0.414
+0.3,0.2,-84.875,6.041,-87.194,4.721,2.67,-71.401,8.874,6.622,0.42
+
+
+===== calibration/bench_medians.csv =====
+,fp_raw,fp_raw,rx_raw,rx_raw
+port,A,B,A,B
+P,,,,
+0,-84.928,-86.274,-81.495,-84.882
+1,-85.566,-87.403,-82.288,-86.279
+2,-86.209,-88.939,-83.095,-88.018
+3,-86.477,-89.64,-83.48,-88.824
+4,-86.787,-90.584,-83.93,-89.847
+5,-87.908,-92.764,-85.404,-92.204
+6,-88.754,-94.15,-86.416,-93.672
+7,-90.194,-94.587,-88.095,-94.223
+8,-92.335,-97.08,-90.468,-96.89
+
+
+===== geometry.json =====
+{
+  "measured_datasets": [
+    "absorber_03",
+    "reflection_02",
+    "C2",
+    "R5_sweep"
+  ],
+  "logical_control": {
+    "A": 1,
+    "B": 0
+  },
+  "logical_check": "All received probes with a stored CIR passed ctrl, port_match and settled checks. Use repeat_port for the third slot.",
+  "physical_wiring_same_across_sets": null,
+  "polarization_A_deg": null,
+  "polarization_B_deg": null,
+  "null_meaning": "Not established by the available records. Simulation polarization angles cannot identify the measured ports.",
+  "bench": {
+    "datasets": [
+      "absorber_03",
+      "reflection_02"
+    ],
+    "source": "bench_sessions.csv from 34 run_manifest.json files. Join on (dataset,source_id,session).",
+    "gt_distance_m": 1.040024,
+    "distance_status": "User supplied, not independently surveyed",
+    "tx_height_m": null,
+    "rx_height_m": null,
+    "reflector_position_xyz_m": null,
+    "reflector_normal": null,
+    "reflection_excess_delay_s": null,
+    "meaning_of_25cm": null,
+    "note": "The 25 cm text is a dataset label. No reflector plane, excess delay or antenna height derived."
+  },
+  "corridor_model": {
+    "datasets": [
+      "C2",
+      "R5_sweep"
+    ],
+    "use": "Model context only. Coordinates and assumptions are not an antenna wiring survey or bench geometry. Do not apply C2 trajectory translation to R5.",
+    "pose_data": {
+      "C2": "C2.csv: x_map_m, y_map_m, yaw_deg",
+      "R5_sweep": "R5_pose_PRIMARY.csv: x_m, y_m, psi_deg by source_id for matched sources. Retain station, rf_dir, nominal_deg and raw_sha256."
+    },
+    "scene_source_status": "IDEAL_PLANNED_ROUTES",
+    "frame": {
+      "x": "distance from rear wall",
+      "y": "from corridor midline, positive left",
+      "z": "height above floor",
+      "pose_xy_reference": "wheel axle midpoint",
+      "yaw": "positive left from +x"
+    },
+    "anchor": {
+      "x_m": 5.3564,
+      "x_source": "P012 nadir reference in DATA_FUSION_20261206 README §15",
+      "y_m": 0.0,
+      "z_m": 1.8,
+      "z_source": "user-provided mounting height and vertical separation",
+      "boresight": [
+        0,
+        0,
+        -1
+      ],
+      "local_x_world": [
+        1,
+        0,
+        0
+      ]
+    },
+    "tag": {
+      "z_m": 0.232,
+      "vertical_separation_m": 1.568,
+      "pose_xy_note": "Measured ICP axle centers; zero horizontal offset, unchanged from F6 sweep",
+      "lateral_method": "Run-relative ICP translation by fixed (2.0477,0.0057) m",
+      "yaw_method": "Measured early-delta-corrected ICP heading, interpolated at txn start",
+      "boresight": [
+        0,
+        0,
+        1
+      ],
+      "yaw_mount_offset_deg": 0.0
+    },
+    "map": {
+      "left_wall_xy_m": [
+        [
+          0,
+          0.985
+        ],
+        [
+          3.55,
+          0.985
+        ],
+        [
+          3.55,
+          1.145
+        ],
+        [
+          4.85,
+          1.145
+        ],
+        [
+          4.85,
+          0.89
+        ],
+        [
+          5.8,
+          0.89
+        ],
+        [
+          5.8,
+          0.99
+        ],
+        [
+          11,
+          0.99
+        ]
+      ],
+      "right_wall_xy_m": [
+        [
+          0,
+          -0.99
+        ],
+        [
+          2.85,
+          -0.99
+        ],
+        [
+          2.85,
+          -1.22
+        ],
+        [
+          2.45,
+          -1.22
+        ],
+        [
+          2.45,
+          -1.815
+        ],
+        [
+          4.65,
+          -1.815
+        ],
+        [
+          4.65,
+          -0.99
+        ],
+        [
+          4.85,
+          -0.99
+        ],
+        [
+          4.85,
+          -0.91
+        ],
+        [
+          5.8,
+          -0.91
+        ],
+        [
+          5.8,
+          -0.99
+        ],
+        [
+          10.7,
+          -0.99
+        ],
+        [
+          10.7,
+          -1.075
+        ],
+        [
+          12.258,
+          -1.075
+        ]
+      ],
+      "ceiling_height_m": 2.7,
+      "front_curtain_x_m": 12.258
+    },
+    "model_assumptions": [
+      "Measured 2D wall sections are approximated as orthogonal full-height planar panels.",
+      "Left wall is open from x=11 m to the front curtain; upper and lower slabs continue.",
+      "Ceiling height, wall/floor materials, and RF curtain properties are provisional.",
+      "Anchor local x at world +x and tag antenna azimuth at body yaw follow the M7 default.",
+      "Tag uses the measured station center throughout each sweep; physical lever arm is unmeasured.",
+      "M7 LP pattern banks and original solver options are reused; port labels are simulation labels."
+    ],
+    "C2_pose_manifest": {
+      "rt_anchor_xyz_m": [
+        5.3564,
+        0.0,
+        1.8
+      ],
+      "analysis_anchor_xy_m": [
+        5.3586,
+        0.0156
+      ],
+      "horizontal_tag_offset_m": [
+        0.0,
+        0.0
+      ],
+      "tag_z_m": 0.232,
+      "coordinate_translation_m": [
+        2.0477,
+        0.0057
+      ]
+    },
+    "sources": {
+      "F6_RF_PACKAGE_MEASTRAJ_20261212/SOURCE_MANIFESTS/scene_f6/SCENE.json": "29807dc4289ceba088c1e4e1a18001710222694036072db4d4c1d94e26b8071f",
+      "F6_RF_PACKAGE_MEASTRAJ_20261212/SOURCE_MANIFESTS/POSE_MANIFEST.json": "5f4cf7b49345043aa3990d87edfa003cd01fe686251bdd8f5cd72880df498f9b"
+    }
+  }
+}
+
+
+===== diagnostic_checks.json =====
+{
+  "question": "CIR-DUAL-SCHEMA-20261215",
+  "role": "IMPLEMENTER",
+  "scope": "No experiment or coefficient refit. Match raw received slots on source_id, session, txn, type, rx_hw and CIR CRC, compare labels to frozen CSV. Max allowed abs s deviation 1e-6. No new adoption.",
+  "start_utc": "2026-12-15T05:44:15.939528+00:00",
+  "python": "3.13.15",
+  "numpy": "2.2.4",
+  "platform": "Windows",
+  "script": "diag_export.py",
+  "script_sha256": "064ccbf5567cf7739e2a002b6c68e572b526a661bcb8bda07485b02854bd49c1",
+  "governance_sha256": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "command": "python -X utf8 diag_export.py",
+  "results": {
+    "absorber_03": {
+      "rows": 1698,
+      "probes": 5058,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.999378688808065e-11,
+        "rx_dbm_uncorrected": 4.999378688808065e-11,
+        "fp_dbm": 4.999378688808065e-11,
+        "rx_dbm": 4.999378688808065e-11
+      },
+      "reported_saturation_count_available": 0
+    },
+    "reflection_02": {
+      "rows": 1700,
+      "probes": 5086,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.997957603336545e-11,
+        "rx_dbm_uncorrected": 4.999378688808065e-11,
+        "fp_dbm": 4.9965365178650245e-11,
+        "rx_dbm": 4.999378688808065e-11
+      },
+      "reported_saturation_count_available": 0
+    },
+    "C2": {
+      "rows": 1415,
+      "probes": 4229,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.930882369080791e-10,
+        "rx_dbm_uncorrected": 2.169997515011346e-10,
+        "fp_dbm": 4.930882369080791e-10,
+        "rx_dbm": 2.169997515011346e-10
+      },
+      "reported_saturation_count_available": 4229,
+      "primary_reference_unit": "transaction",
+      "primary_verified": 1407,
+      "max_abs_error_PRIMARY": 0.0
+    },
+    "R5_sweep": {
+      "rows": 29509,
+      "probes": 86048,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 83,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.999662905902369e-10,
+        "rx_dbm_uncorrected": 4.989999524696032e-10,
+        "fp_dbm": 4.999662905902369e-10,
+        "rx_dbm": 4.989999524696032e-10
+      },
+      "reported_saturation_count_available": 86048,
+      "primary_reference_unit": "station and angle (not per-frame)",
+      "poses": 899,
+      "primary_verified": 895,
+      "max_abs_error_PRIMARY": 3.3306690738754696e-16,
+      "max_abs_error_CURRENT": 3.3306690738754696e-16,
+      "primary_used_transactions": 26090,
+      "no_label_under_15": [
+        [
+          "R5/campaign/P004",
+          "P018",
+          14
+        ],
+        [
+          "R5/campaign_p019/P001",
+          "P008",
+          14
+        ],
+        [
+          "R5/campaign_p019/P004",
+          "P010",
+          14
+        ],
+        [
+          "R5/campaign_p019/P004",
+          "P036",
+          10
+        ]
+      ]
+    }
+  },
+  "reference_commits": [
+    "d74370a5bcdcb331b400d5a2402add79b313534d",
+    "75b7f65e8322135fc043e6b14058c37373e30b52"
+  ],
+  "reference_sha256": {
+    "bench_curve_fits.csv": "07e330fd207584b61d37c2a55de710091807fe17c04428b77c17c4d501ec0c42",
+    "bench_fp_recompute.csv": "14bb09387c7324141175b978089c10274ffb43e36332882aee4b642c00ed4bed",
+    "bench_medians.csv": "94c3aea4c3d74056b946f77714b00b01c78b256da401b9c5c40a54a8398c9716",
+    "drive_recal.py": "37d87aa0f5d0c268b6af6a8c57f2bb6b82f12e8f7adc9bfda54dd926142f5c6f",
+    "fit_bench_curves.py": "49c06f7de46e1d31fdba11ddc64fea51973da0b4f332c85a0933600a981deb69",
+    "README.md": "e151ea7002e069bf67a5cf9ddc374f11a56dfa424353ef09fd3f092b81e0088d",
+    "recal.py": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+    "reference.md": "a0ed6d24a2de1382bcdbba58e99111733eaf0a4836f13df655f29223fc85f55b",
+    "rf_txn_C2_recal.csv": "46797f7b47e8fd0535af80a88213c6451be1b215f99ea0124871004c8ba98508",
+    "rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "station_recal.py": "493095ea86cf1fdd8499e81e895ff0567453c112dd779bb33b626f0d9d76e080",
+    "station_sweep_points_recal.csv": "3e3589b733258b41d27b7b5c7a79012574e63fcb970a88720a8e6f542fb9bace"
+  },
+  "package_sha256": {
+    "CIR_quickstart_128.zip": "28eb9fbd3015904f4bcfc00f5194acd2263f8e87605e5b7c8deb747463cd5ea2",
+    "CIR_measured_IQ.zip": "36b2562b4c9021132006416df20f4d1cc88d5513774079dff0254d5ca07c022c"
+  },
+  "input_sha256": {
+    "make_measured.py": "7b5dfb0d0268cdc1346db71d20d288e0d382b0c95ed4e51aa919db0e3b1b93ff",
+    "make_sim.py": "a78872509738f67c176ad56342b096a5aa2e9254d39ef55426950cf5bec9519b",
+    "source.json": "2e3616bab1be4b3ca5cad7f58eb526e625b3430b477387b7cb4ecd18c79c9d03"
+  },
+  "source_capture_sha256": {
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART2_of_2.zip": "05906676897e0619553888062246fdbd6ee6484ee2ded453714d87be824cd48c",
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART1_of_2.zip": "09301a612b6bc17a501fc551fca67afd85ee278f18da18d47ed12f37d5b3cf91",
+    "data/b_c2_r13_20261211/C2/collection/capture/rf_stream/route_001/route_1489517081/point_0001/attempt_01/tag_raw.rfb5": "847238ff03ca36b8027dcc35d0f7a43e9a51d067168134665c23654b35fe5c14",
+    "CIR_RAW_R5_SWEEP_R30_DRIVE_20261214.zip": "e0dfe034ba89efdf9fd4431300829d4cfcc762fcc912fa85fd8094f52ffed5f0"
+  },
+  "status": "PASS",
+  "end_utc": "2026-12-15T05:44:23.766515+00:00"
+}
+
+
+===== references.json =====
+{
+  "files": [
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/README.md",
+      "git_blob": "dafaf7ff62eda693b579913ee76a81a943c4ac93",
+      "sha256": "e151ea7002e069bf67a5cf9ddc374f11a56dfa424353ef09fd3f092b81e0088d",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/README.md",
+      "included_as": null
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/drive_recal.py",
+      "git_blob": "10cb99f555a4624455961eb21bdfe3946951207b",
+      "sha256": "37d87aa0f5d0c268b6af6a8c57f2bb6b82f12e8f7adc9bfda54dd926142f5c6f",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/drive_recal.py",
+      "included_as": null
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/out/rf_txn_C2_recal.csv",
+      "git_blob": "7d061218dfea1e03f4d293569b1ae494ecaa08c8",
+      "sha256": "46797f7b47e8fd0535af80a88213c6451be1b215f99ea0124871004c8ba98508",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/out/rf_txn_C2_recal.csv",
+      "included_as": null
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/out/station_sweep_points_recal.csv",
+      "git_blob": "83eb034e1e88509a614f44b09afd22c2a16de86a",
+      "sha256": "3e3589b733258b41d27b7b5c7a79012574e63fcb970a88720a8e6f542fb9bace",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/out/station_sweep_points_recal.csv",
+      "included_as": null
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/recal.py",
+      "git_blob": "253520ec4d65365b806827a6947a64259b9718f4",
+      "sha256": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/recal.py",
+      "included_as": "calibration/recal.py"
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_mw_20261213/station_recal.py",
+      "git_blob": "2b2e31120f243fb9067a0af8318e204849bfb1ed",
+      "sha256": "493095ea86cf1fdd8499e81e895ff0567453c112dd779bb33b626f0d9d76e080",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213/station_recal.py",
+      "included_as": null
+    },
+    {
+      "commit": "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/README.md",
+      "git_blob": "36ef289acb85c71db2cc59f8cb007d2eadc931cc",
+      "sha256": "a0ed6d24a2de1382bcdbba58e99111733eaf0a4836f13df655f29223fc85f55b",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_20261213/reference/README.md",
+      "included_as": null
+    },
+    {
+      "commit": "75b7f65e8322135fc043e6b14058c37373e30b52",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/rx_indexed_correction.json",
+      "git_blob": "f7a41c815385f7f058f4dca598f053ba511ba1e7",
+      "sha256": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/75b7f65e8322135fc043e6b14058c37373e30b52/research/awpl_rxlevel_recal_20261213/reference/rx_indexed_correction.json",
+      "included_as": "calibration/rx_indexed_correction.json"
+    },
+    {
+      "commit": "75b7f65e8322135fc043e6b14058c37373e30b52",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/out_bench/bench_medians.csv",
+      "git_blob": "9c86efd38103e5494fb0b56cbe84cf49f339879e",
+      "sha256": "94c3aea4c3d74056b946f77714b00b01c78b256da401b9c5c40a54a8398c9716",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/75b7f65e8322135fc043e6b14058c37373e30b52/research/awpl_rxlevel_recal_20261213/reference/out_bench/bench_medians.csv",
+      "included_as": "calibration/bench_medians.csv"
+    },
+    {
+      "commit": "75b7f65e8322135fc043e6b14058c37373e30b52",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/out_bench/bench_curve_fits.csv",
+      "git_blob": "a6109dfe5c051301b80e5f0017f2a5fd0154b804",
+      "sha256": "07e330fd207584b61d37c2a55de710091807fe17c04428b77c17c4d501ec0c42",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/75b7f65e8322135fc043e6b14058c37373e30b52/research/awpl_rxlevel_recal_20261213/reference/out_bench/bench_curve_fits.csv",
+      "included_as": "calibration/bench_curve_fits.csv"
+    },
+    {
+      "commit": "75b7f65e8322135fc043e6b14058c37373e30b52",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/fit_bench_curves.py",
+      "git_blob": "85b3863c0c259e30d4d37987214de29a1963a554",
+      "sha256": "49c06f7de46e1d31fdba11ddc64fea51973da0b4f332c85a0933600a981deb69",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/75b7f65e8322135fc043e6b14058c37373e30b52/research/awpl_rxlevel_recal_20261213/reference/fit_bench_curves.py",
+      "included_as": "calibration/fit_bench_curves.py"
+    },
+    {
+      "commit": "75b7f65e8322135fc043e6b14058c37373e30b52",
+      "path": "research/awpl_rxlevel_recal_20261213/reference/earlier_checks/bench_fp_recompute.csv",
+      "git_blob": "346753901dfff88bbc26c3b9801e1552665e515e",
+      "sha256": "14bb09387c7324141175b978089c10274ffb43e36332882aee4b642c00ed4bed",
+      "url": "https://github.com/myoungsunk/sionna-resimulation/blob/75b7f65e8322135fc043e6b14058c37373e30b52/research/awpl_rxlevel_recal_20261213/reference/earlier_checks/bench_fp_recompute.csv",
+      "included_as": "calibration/bench_fp_recompute.csv"
+    }
+  ],
+  "scope": "Original calibration Python sources are references. They were not executed or refitted. fit_bench_curves.py needs the original in3, in4 and in5 sets. Curve parameters correct FP estimates using RX level. They are not validated as a complex I/Q gain or adopted as a filter change. See diagnostic_checks.json for the packaging self-check."
+}
+
+
+===== bench_sessions.csv =====
+dataset,source_id,session,label,gt_distance_m,gt_note,tx_level,tx_step_db,tx_gain_db,tx_reg,manifest_sha256,inner_zip_sha256
+absorber_03,0,344540073,roundtrip_01_P0,1.040024,User supplied; not independently surveyed,0,0,16,1212696648,800c7c1c92a239ce30f1759d39915b1cf92d1919e27f434563d9fb4bed465919,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,1,3538440923,roundtrip_02_P1,1.040024,User supplied; not independently surveyed,1,-2,14,1145324612,0f1044653b2cfbae00b94a65ea75aab1bffea92313d73f9513ba2faa6e52f5b9,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,2,766238275,roundtrip_03_P2,1.040024,User supplied; not independently surveyed,2,-4,12,1077952576,0c2a1e822e316b37a7db98de0af5ef209c17563f29752265ac792148d2618f19,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,3,100230577,roundtrip_04_P3,1.040024,User supplied; not independently surveyed,3,-6,10,1650614882,3e7c15561ae4005766309d000265f115622d0ee9dea50ca3c9fec5fa6089c4ea,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,4,471189842,roundtrip_05_P4,1.040024,User supplied; not independently surveyed,4,-8,8,2223277188,c9d9542d643e077a60691623d31dd852357a156ebc32bc368b939b7567b39d23,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,5,189749350,roundtrip_06_P5,1.040024,User supplied; not independently surveyed,5,-10,6,2155905152,fe89e23c9eaad68582881372aa23ce524096fdfd0cf7342836c48abf85b7e819,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,6,3531001141,roundtrip_07_P6,1.040024,User supplied; not independently surveyed,6,-12,4,2728567458,beba756db014c342cb9b7af11c7f5ce6fe5c39b839ac46c6920ce6374e9553be,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,7,1033179991,roundtrip_08_P7,1.040024,User supplied; not independently surveyed,7,-14,2,3301229764,58fcef2d1029edf71219121700edcfaac76b368ef85ba8447e67b23b25ba4695,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,8,1718830279,roundtrip_09_P8,1.040024,User supplied; not independently surveyed,8,-16,0,3233857728,1cb06915acf5229a3f45ceaa5932fa3a2c67a2e80d8408cac33bc5ad38ef3a31,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,9,3141870013,roundtrip_10_P7,1.040024,User supplied; not independently surveyed,7,-14,2,3301229764,ad4865c814435161db88ec5ff69a61a32032227545f1817a07dc62978acca3fd,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,10,440587486,roundtrip_11_P6,1.040024,User supplied; not independently surveyed,6,-12,4,2728567458,7882e4d5ef13be98f983cb9e307f994fb67fbe5ad5a837b911c044752458edf3,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,11,4047875683,roundtrip_12_P5,1.040024,User supplied; not independently surveyed,5,-10,6,2155905152,dedb28d2caf8e93f3e259490fb6b92db10a5adc3fc507d0b746ae6a452dbbe71,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,12,3864903875,roundtrip_13_P4,1.040024,User supplied; not independently surveyed,4,-8,8,2223277188,924a3c892012f426298440fdec4f9f43e453df48e56e0ade8fe9c5f6401fdceb,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,13,3405776868,roundtrip_14_P3,1.040024,User supplied; not independently surveyed,3,-6,10,1650614882,c677db69b97f9b36219a7478ddf50d0792498711dde429cbe0b6816b4017c40d,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,14,4068558076,roundtrip_15_P2,1.040024,User supplied; not independently surveyed,2,-4,12,1077952576,326f8493fa95f797d9b5b8fbfef05b8d7169a2273f866f27a0ec1e3df047e074,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,15,2494416126,roundtrip_16_P1,1.040024,User supplied; not independently surveyed,1,-2,14,1145324612,219712e5dcf447c453275a11f5bd60f8d080efd946d8ac4b593dec00c043ead8,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+absorber_03,16,1236399117,roundtrip_17_P0,1.040024,User supplied; not independently surveyed,0,0,16,1212696648,fb4a67d64aaaf733f7d0530f2e3c6f92732e2007502272def271b6e5821a9363,f23562703d1458e69d44a85619e89aa01ad076128522e41891b0e2002edad243
+reflection_02,0,3610179043,roundtrip_01_P0,1.040024,User supplied; not independently surveyed,0,0,16,1212696648,eb67f3e463903ba31fd7ada785f0ffe31e3c8f447e0e5ce3eb433ac26016f3f3,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,1,2983694438,roundtrip_02_P1,1.040024,User supplied; not independently surveyed,1,-2,14,1145324612,ce67c8ae750e16d7c5da5afc3899a47fb58088b69dee91f85c1413d0f7b44a81,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,2,2503402549,roundtrip_03_P2,1.040024,User supplied; not independently surveyed,2,-4,12,1077952576,bf4a9bf3f90a836e396d0fcd57c791555ddbacb54da88990327b4c1ede2cf4ab,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,3,2970541550,roundtrip_04_P3,1.040024,User supplied; not independently surveyed,3,-6,10,1650614882,9845fb284daf9c759aa748823193d95c158f262ce551d142427ce45d52f44de6,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,4,878663197,roundtrip_05_P4,1.040024,User supplied; not independently surveyed,4,-8,8,2223277188,87239ed968bfee158907ce566dd052b4e5a3665afb14d21fbb48bb06a5aad9ca,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,5,1983259097,roundtrip_06_P5,1.040024,User supplied; not independently surveyed,5,-10,6,2155905152,3ab685dd32cf68cd5954062e234913bceb7fc78b8e0301921bf0fed3b99c98ac,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,6,2874307117,roundtrip_07_P6,1.040024,User supplied; not independently surveyed,6,-12,4,2728567458,13e0ff0b1031777ed9375f6534f63e0328ef70f89424af1657b1b19ffaf66a4c,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,7,2610433122,roundtrip_08_P7,1.040024,User supplied; not independently surveyed,7,-14,2,3301229764,d75283ee3c717bc51c41e4353d095d2538a096a7b9c656d53df5a04ee1daf626,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,8,3457161889,roundtrip_09_P8,1.040024,User supplied; not independently surveyed,8,-16,0,3233857728,ae9a52c42980aac0f8179a87085e459d8090b2cc6d3e52d671e363133ef27d68,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,9,2034915772,roundtrip_10_P7,1.040024,User supplied; not independently surveyed,7,-14,2,3301229764,01625bdbf81fe2f5b10c68e47d43911b91b9847eab1bdb0a49b25c8f46ff5f51,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,10,2461636226,roundtrip_11_P6,1.040024,User supplied; not independently surveyed,6,-12,4,2728567458,84e0d849bec275842bd797bce998d6d4a561499f5c50c4dd689ae009f36038dd,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,11,3001675668,roundtrip_12_P5,1.040024,User supplied; not independently surveyed,5,-10,6,2155905152,f088d7c92956b765dd9d905e6d4940e6c4da8625c0ba910482c193504c12eb96,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,12,3368278386,roundtrip_13_P4,1.040024,User supplied; not independently surveyed,4,-8,8,2223277188,149270ae52223af91d1259ea37e517c2d00fef1e2c185a6f40c407535a4b800c,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,13,3740007809,roundtrip_14_P3,1.040024,User supplied; not independently surveyed,3,-6,10,1650614882,b341cde2638bd5cfdd38b7cc06b6038d4e82ad1ad2a5d5607b32a6d00f0103be,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,14,1706600737,roundtrip_15_P2,1.040024,User supplied; not independently surveyed,2,-4,12,1077952576,8b6617a9c4e412d50cfb5103a7382876562f4ae1704d8649aa2b6bf32d70cb34,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,15,1104588928,roundtrip_16_P1,1.040024,User supplied; not independently surveyed,1,-2,14,1145324612,a68cde1e58d9387e2320581ee3a4f895bd50aa6b643a2f93f7100e700f3bc7da,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+reflection_02,16,185414342,roundtrip_17_P0,1.040024,User supplied; not independently surveyed,0,0,16,1212696648,ee4170af85c3afc681b336861248a520828e12d24a2e8dd5f1bf1d3681ecbe43,9fb608ad1339f5672b33758cbbadd71027f571210d721ea315a2f785268d5a6d
+

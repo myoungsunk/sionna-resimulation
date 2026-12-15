@@ -1,0 +1,161 @@
+{
+  "question": "CIR-MEASURED-UPPERBOUND-V3-20261215",
+  "role": "IMPLEMENTER",
+  "run_id": "29207488-d640-449f-a21e-07941663c5e9",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "source": "Text attachment, literal script_code in third event, no changes. Projectless local workspace. Frozen myoungsunk/sionna-resimulation inputs.",
+  "input_lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "scope": "Run original v3 on original full arrays, verify outputs. Sim uses same-frame cir_los to equalize. Coherent averaging does not provide measured LoS ground truth. No method adoption.",
+  "start": "2026-12-15T08:14:06.792068+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.2.4",
+  "code": "d02ce9519afa387b92ff9f3f47a3a056fb2a511018dd07329092fe2e761fe52b",
+  "attachment": "9c853db9df9d5c56370dd9aa4b0c7c763eb7d30de4a5460203c3958368c5dd1f",
+  "functions": {
+    "load_pair": 31,
+    "load_diag": 48,
+    "align_diag_by_frame_id": 64,
+    "load_rx_params": 81,
+    "_fwd_curve": 88,
+    "_inv_fwd_curve": 92,
+    "rx_corr_db": 101,
+    "summarize_errors": 112,
+    "extract_aligned_64_batch": 128,
+    "corridor_excess_delays_taps": 156,
+    "shift_template_64": 168,
+    "build_absorber_64_templates": 178,
+    "prep_mp_passband": 238,
+    "deconv_fb_mp_single": 249,
+    "deconv_fb_mp_joint_pair": 288,
+    "geom_multipath_subtract_single": 337,
+    "harmonic_fit": 363,
+    "evaluate_r5_pose_s": 383,
+    "run_measured_r5_and_c2": 475,
+    "run_sim_ffd_equalized_mp": 1018,
+    "main": 1104
+  },
+  "command": [
+    "python",
+    "-X",
+    "utf8",
+    "-u",
+    "work/cir_measured_upperbound_v3.py",
+    "--cir-dir",
+    "work/gemini_full",
+    "--diag-dir",
+    "work/diag",
+    "--out-dir",
+    "work/gemini_cir_v3_output"
+  ],
+  "env_threads": 1,
+  "inputs": {
+    "R2_aB_m45.npz": "890e5ebfbd4044f1b665872a60d2c7cf07b358f6d994e7536526eb7db4273fa0",
+    "R5_aA_m45.npz": "1ef543099618d5333a926d8a04e5beb43c507b0441e0cd0046893d8453a7c429",
+    "absorber_03.npz": "3d8f49575fe81d99c912efdde12d80367b9e1f7e6186eed7b05e5b42fab43d22",
+    "R5_sweep.npz": "88bdb0d77a82e3104cd33b6dc97054a9c5935c4f63656c2a6ebeaa02817e3c00",
+    "C2.npz": "4f78ef3132949b762987b56412f3a4e20e1983b019132b55790d46c6c67a1823",
+    "diag/full/absorber_03_diag.npz": "4e77f9d9f168b4c1d467c66ac9f15c970300ee54981fdc54df9980c689c33925",
+    "diag/full/R5_sweep_diag.npz": "b1264855624d1a365b7c501e40cb526c4a9a5157748da7386c9781d24619c890",
+    "diag/full/C2_diag.npz": "ca8c54847a7c97fc82bd98562b3080fd3a7558eb9e225436939909d6fb19934c",
+    "diag/calibration/rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "diag/R5_pose_PRIMARY.csv": "e11b32c1d84695750e6b383bd96a0c242be706748b8531e7532c9be795df951d",
+    "diag/geometry.json": "1815a7df2912e23cc4514cfce74af597e3be0ddf3f6430930f8425d71888aef9",
+    "reflection_02.npz": "6e7a4838ce8937a1d539c33d546dde0a6e9e95ae5cce130ea2712b3e9b8e35f3",
+    "diag/full/reflection_02_diag.npz": "d3a4fd3c561d799ba951c2cf84bb3e848354fe2542e52577ffa64c163b0c9d97"
+  },
+  "checks": {
+    "C2": {
+      "rows": 1415,
+      "probes": 4229,
+      "used": 1407,
+      "max_abs_s_error": 0.0
+    },
+    "R5_sweep": {
+      "rows": 29509,
+      "probes": 86048,
+      "used": 26090,
+      "max_abs_s_error": 3.3306690738754696e-16
+    },
+    "absorber_03": {
+      "rows": 1698,
+      "probes": 5058
+    },
+    "R2_aB_m45": {
+      "rows": 979,
+      "abs_error": true
+    },
+    "R5_aA_m45": {
+      "rows": 1415,
+      "abs_error": true
+    }
+  },
+  "verified_inputs_utc": "2026-12-15T08:14:07.605732+00:00",
+  "managed_run": {
+    "id": "bbbbb387-5eec-4882-b7e3-be78f3c6ab93",
+    "creator": "29207488-d640-449f-a21e-07941663c5e9",
+    "request_id": "measured-upperbound-v3-full",
+    "state": "exited",
+    "exit_code": 0,
+    "termination": "natural",
+    "started": "2026-12-15T17:14:18.036331+09:00",
+    "ended": "2026-12-15T17:14:37.492076+09:00",
+    "Actual": "absent",
+    "Supervisor": "absent",
+    "Active": null,
+    "Job": "absent",
+    "ref_count": 0
+  },
+  "outputs": {
+    "01_measured_upperbound_v3_report.json": {
+      "bytes": 16023,
+      "sha256": "b3a9e3a24f1bb63f1d98c8025b1107b142b478c28450f7f13627efa390bae82f"
+    },
+    "02_r5_v3_station_summary.csv": {
+      "bytes": 45164,
+      "sha256": "279f36b82af9a73e85e00116d30029fd79ce5e9714ca00a7cee17854493b4c1a"
+    },
+    "03_measured_angle_templates.csv": {
+      "bytes": 12731,
+      "sha256": "025feba622f220ac2aaa3c595bd2bdbe39ecde9ca21143aa6c111a71f84355c1"
+    }
+  },
+  "result": {
+    "status": "PASS",
+    "verified_at": "2026-12-15T08:15:39.377418+00:00",
+    "R5_methods": 11,
+    "stations": 22,
+    "poses": 895,
+    "C2_methods": 6,
+    "station_rows": 242,
+    "angle_rows": 286,
+    "primary_station_max_diff_v2": 0.0,
+    "template_dx_minus_summary_dx_by_repeated_id_m": {
+      "P013": 0.016711,
+      "P019": 0.0088,
+      "P020": 0.012982,
+      "P021": 0.013911
+    },
+    "checks": "v2 simulation and measured baseline, complete CSV pair sets/finite values, angle profiles, zonal LOSO reconstruction, strict JSON, byte-for-byte outputs. Join tables on station_id. No claim of an empirical +15 dB gain or physically measured FFD."
+  }
+}

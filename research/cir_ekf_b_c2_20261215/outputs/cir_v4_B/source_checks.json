@@ -1,0 +1,313 @@
+{
+  "question": "CIR-v4-B-loop-R13",
+  "role": "IMPLEMENTER",
+  "scope": "Historical B partial loop. Same 6 methods, R5 tables, 3 noise regimes and gate as C2. No tuning, no adoption. R2 primary comparison, box sensitivity.",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "input_lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "upstream": {
+    "filter": "fd350ad2dde07a2c541e37e3760d304cc6f206f7",
+    "drive_data": "b2438d92d12e396defb014817c4ec099623e49ab",
+    "station_eq5": "a5b3b7e0b6019b55e1adac20ce34f37bb57f2470",
+    "nine_station_reference": "564419c24a88aadd2a40de24e7e7a1a7f506ce46"
+  },
+  "run": "ab2f442c-179c-4efb-b225-e79f4e15bcf7",
+  "start": "2026-12-15T09:08:59.530502+00:00",
+  "end": "2026-12-15T09:14:04.051196+00:00",
+  "checks": {
+    "question": "CIR-v4-B-20261215",
+    "time": "2026-12-15T18:13:06.374769+09:00",
+    "methods": [
+      "PRIMARY",
+      "CIR_3tap",
+      "Deconv_MP_indep",
+      "Deconv_MP_cons",
+      "Hybrid_RX_3tap_MP",
+      "Hybrid_Zone_Geom_MP"
+    ],
+    "summary_rows": 152,
+    "seed_rows": 3040,
+    "s2_rows": 48,
+    "primary_comparison_deltas": {
+      "head_rmse_med_deg": 1.4210854715202004e-14,
+      "head_p95_med_deg": 5.5067062021407764e-14,
+      "last60_rmse_med_deg": 8.881784197001252e-14,
+      "xy_rmse_med_cm": 1.5987211554602254e-13,
+      "nees3_med": 5.826450433232822e-13,
+      "mirror_seeds": 0.0,
+      "n_eval_txn": 0.0
+    },
+    "gate_recalculation": {
+      "CIR_3tap": [
+        false,
+        false,
+        false
+      ],
+      "Deconv_MP_indep": [
+        true,
+        true,
+        true
+      ],
+      "Deconv_MP_cons": [
+        true,
+        true,
+        true
+      ],
+      "Hybrid_RX_3tap_MP": [
+        false,
+        false,
+        false
+      ],
+      "Hybrid_Zone_Geom_MP": [
+        true,
+        false,
+        false
+      ]
+    },
+    "sha256": {
+      "01_v4_extract_and_loso_report.json": "b11b3b73cf39cabd6062992b51b9dda6df28ea0a1baf4fb613c9ec8e53fa474a",
+      "02_b_ekf_v4_per_seed.csv": "051429685bad72c5c9970d23974757bc40952fe25535d63fe4dfddbd5ef1104a",
+      "03_b_ekf_v4_summary.csv": "e980a1a1a2b9dcc9bd5b2f1ed6fd811b3e81c0bf3e1275faa70bd7dd7bdd2ba5",
+      "04_b_v4_drive_residuals.csv": "b56e04b459511c173f7b1f1b058970c11acea2e67afcef11c53445f9507e3ad8",
+      "05_v4_showdown_verdict.json": "a7d383eb4cae5482cc03cebb513f788759e6e80edc2637c3ffe76105eb3131ff"
+    },
+    "script_hashes": {
+      "assemble.py": "5a397e97e9661298890e5bc796ed05a7bd9f96e38badbdbae71544accd84cebc",
+      "check_replay_b.py": "3ab93edb39671262e4805dda7cb354713dd2e4c625f88407fcba9b495f86be8d",
+      "extract_b.py": "0229febf489d00c5e84d354dba10b321cf6cabfb3e962055a4ea6ff29c4f36b0",
+      "plot.py": "958ef0567838a673cf70b18d7301d5de5497b9d79c393614d17923beaac07508",
+      "prepare_b.py": "ad4e69e39effbed6a0653266cf130d8262e1ca4531d2bfb11a089ea1fd0fc407",
+      "replay_b.py": "354fcbc9b9c9fefdf0046577e5d54055ba230ca1c4c678af93c51abe3649398e"
+    },
+    "status": "self-check passed"
+  },
+  "raw": {
+    "frames": 2772,
+    "matched_pairs": 2716,
+    "complete_triplets": 2700,
+    "unpaired": 56,
+    "stored_probes": 8152,
+    "crc_checked": 8152,
+    "source_count": 2,
+    "source_files_no_tag_result": 0,
+    "sequence_counts": {
+      "ABA": 1386,
+      "BAB": 1386
+    },
+    "probe_gap_ms": 32.0,
+    "abs_gap_ms_min_median_max": [
+      31.99970956655649,
+      31.99972646859976,
+      31.999879651191907
+    ],
+    "mode": 6,
+    "rate_kbps": 850,
+    "preamble": 256,
+    "period_us": 300000,
+    "switch_config_us": 100,
+    "s_max_abs_error_to_csv": 4.9988005049739215e-06,
+    "icp_joined": 2700,
+    "csv_not_in_tag_results": 14
+  },
+  "controls": {
+    "R2": {
+      "run": "B",
+      "basis": "R2",
+      "scope": "same pre-existing v4 runner functions, R13 B start offsets. H0/H1 checked across all methods. No retuning.",
+      "time": "2026-12-15T09:10:51.424504+00:00",
+      "code": "354fcbc9b9c9fefdf0046577e5d54055ba230ca1c4c678af93c51abe3649398e",
+      "resource": "e8c64049-3414-431e-b3af-e2708e621c95",
+      "managed_run": "ab2f442c-179c-4efb-b225-e79f4e15bcf7",
+      "threads": "1",
+      "status": "PASS",
+      "control_comparisons": 22,
+      "primary_errors": {
+        "head_rmse_med_deg": 1.4210854715202004e-14,
+        "xy_rmse_med_cm": 1.580957587066223e-13,
+        "head_p95_med_deg": 5.062616992290714e-14,
+        "last60_rmse_med_deg": 7.993605777301127e-14,
+        "nees3_med": 5.861977570020827e-13,
+        "n_eval_txn": 0.0,
+        "mirror_seeds": 0.0
+      },
+      "interval_s": [
+        23920.842,
+        24634.807744064
+      ],
+      "lap_boundary_s": 24342.661,
+      "end": "2026-12-15T09:12:52.772970+00:00"
+    },
+    "box": {
+      "run": "B",
+      "basis": "box",
+      "scope": "same pre-existing v4 runner functions, R13 B start offsets. H0/H1 checked across all methods. No retuning.",
+      "time": "2026-12-15T09:10:51.823969+00:00",
+      "code": "354fcbc9b9c9fefdf0046577e5d54055ba230ca1c4c678af93c51abe3649398e",
+      "resource": "f179ff33-3eb0-416a-80b2-22362d3224e9",
+      "managed_run": "ab2f442c-179c-4efb-b225-e79f4e15bcf7",
+      "threads": "1",
+      "status": "PASS",
+      "control_comparisons": 22,
+      "primary_errors": {
+        "head_rmse_med_deg": 1.0658141036401503e-14,
+        "xy_rmse_med_cm": 1.2612133559741778e-13,
+        "head_p95_med_deg": 5.5067062021407764e-14,
+        "last60_rmse_med_deg": 9.059419880941277e-14,
+        "nees3_med": 6.394884621840902e-14,
+        "n_eval_txn": 0.0,
+        "mirror_seeds": 0.0
+      },
+      "interval_s": [
+        23848.261,
+        24634.807744064
+      ],
+      "lap_boundary_s": 24342.661,
+      "end": "2026-12-15T09:13:03.715468+00:00"
+    }
+  },
+  "commands": [
+    "python -B -X utf8 work/v4b/prepare_b.py",
+    "python -B -X utf8 work/v4b/extract_b.py",
+    "python -B -X utf8 -u work/v4b/replay_b.py R2",
+    "python -B -X utf8 -u work/v4b/replay_b.py box",
+    "python -B -X utf8 work/v4b/assemble.py",
+    "python -B -X utf8 work/v4b/check_replay_b.py",
+    "python -B -X utf8 work/v4b/plot.py",
+    "python -B -X utf8 work/v4b/deliver.py"
+  ],
+  "environ": {
+    "OPENBLAS_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1,
+    "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.2.4",
+    "pandas": "2.2.3"
+  },
+  "managed": [
+    {
+      "id": "e8c64049-3414-431e-b3af-e2708e621c95",
+      "request_id": "v4b-R2-main",
+      "started": "2026-12-15T18:10:50.743743+09:00",
+      "ended": "2026-12-15T18:12:52.901499+09:00",
+      "exit_code": 0,
+      "state": "exited",
+      "termination": "natural",
+      "ref_count": 0
+    },
+    {
+      "id": "f179ff33-3eb0-416a-80b2-22362d3224e9",
+      "request_id": "v4b-box-main",
+      "started": "2026-12-15T18:10:51.149626+09:00",
+      "ended": "2026-12-15T18:13:03.84441+09:00",
+      "exit_code": 0,
+      "state": "exited",
+      "termination": "natural",
+      "ref_count": 0
+    }
+  ],
+  "archived_code_and_inputs": {
+    "cir_v4_extract_and_fit.py": "ec9c06de1eaa68a4d82c26a6a1415c8b6fccdef6c06b7dc4195f9055d282e2c8",
+    "cir_v4_run_ekf_c2.py": "16ecc53250520920388c63a5d7039b477bc73220be64e3949976079788e1a6e2",
+    "absorber_03.npz": "3d8f49575fe81d99c912efdde12d80367b9e1f7e6186eed7b05e5b42fab43d22",
+    "absorber_03_diag.npz": "4e77f9d9f168b4c1d467c66ac9f15c970300ee54981fdc54df9980c689c33925",
+    "rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "R5_pose_PRIMARY.csv": "e11b32c1d84695750e6b383bd96a0c242be706748b8531e7532c9be795df951d",
+    "run_rs.py": "3d9d8babec68fc9d90831c6e66d8ec0a93caf2cca048b06e2671f3013872c533",
+    "common_rs.py": "3c7be6f541761dd6b2ef09a5da8d0db70f06179a526acf811e3acff8bb74ce81",
+    "route_start_times.csv": "b94b995ba95c53fef6109512e273505dde0f39116244f72fcb042bbbc4113b71",
+    "v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+    "run_v4.py": "b9dd8a2496448b25f32ebe86d70fadc3d01d821a4706c0652a4236604e31261e",
+    "run_v3.py": "b8187a398bb39cc985c0bdb80d9a8261155ff201f68f30d4bb50b79056d79bf6",
+    "ekf_v2.py": "ae1999b935ecb1b3cfbe456fd9512c1648a2761b5d0c5696d28c79775a2b978c",
+    "ekf_meas.py": "9347516bfab657a17279c546d848e61ec8c93d92c40bbad82c4489de9651f2f4",
+    "model.py": "0798eea3bfdaf8f86b9759893ba6dedc58cb669491c9c52bf9d4a919c28f99b2",
+    "sweep.py": "9816d0583f6b33dbfc89ae8606c9364e2b222298bebb7894c74666b8b278f1a0",
+    "load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "truth.py": "5d1e1f2612e81ccf074206aa0329c483dd056970abb150aad96234fa9675c06c",
+    "still.py": "e0578f45e6aae2051ca47aa7185e48f8023863589d2e11e6e911557e367abc6a",
+    "mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+    "ekf_rs_summary.csv": "fab34c52ab8c8d31dc4b2599d08a61b17deb8fd2cac061c95b1083660dc2d238",
+    "station_fits.csv": "598c9468a2f112bc285c6a8108a27ec8c36e4138272312dc11c555dab9b2b5b9",
+    "bagread.py": "c7472d2fd14a199076f84d5b78481fe01ca154310de6f7511cc6174fac24f4d8",
+    "rf_txn_C2.csv": "68626d9e6cbec14726688edb9da75026f4ec1728496bb97acd0c27f7bcff119c",
+    "rf_probes_r5.csv": "04afdf92fcc248d24ebf3301402fd3381c3fc7d50e22b72d37d395a77fa398d7",
+    "yaw_points.csv": "b5013dbc5dc8388f69e4fa53c609f24d546b1c3a19a23e0fd14bed86b65c3bdb",
+    "lidar_estimate.jsonl": "74778f2455d7ff497b814d72ebf54d13bb729f213c850cc0c037010c3c845c1b",
+    "rf_odom.jsonl": "361f450e793f760a332b0c6e33692226f567219f049dbacfbc69ed7b0b1097af",
+    "clock_fit.json": "711da25ba6cceb269811f850339c26579580c8f12b2538d8662a4ca168251884",
+    "rosbag_0.db3": "70fe8e56e264b03d7266a8eadb8b79b130b8f38eb43e2d294293d24af2bf3784",
+    "sweep_txn.pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0",
+    "mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+    "mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+    "station_sweep_points.csv": "d0373a831198b696da5cf1e5da38425f052115a5a9a37b63aacaa758603a8df8",
+    "stage/inputs/ekf_export/rf_txn_B.csv": "fc398adb1ca4314e385dacb7ad7f3ff6d806b49c1f6aada33c1faa05d4d55f61",
+    "stage/inputs/B/collection/capture/lidar_estimate.jsonl": "a2b6b127d6f058f43bee4c44c3c2c767932d8bef028fc91db121391709b13187",
+    "stage/inputs/B/collection/capture/rf_odom.jsonl": "8b95f9806b2ea21efa18687584939aae10b04b830df9ff63e3cb9c09917c708a",
+    "stage/inputs/B/collection/capture/rf_stream/route_001/clock_fit.json": "cc322d12c459ef85792bda6f84d7f566fbe1c614f8fd25913d9c7cbeeb946aae",
+    "stage/inputs/B/collection/rosbag/rosbag_0.db3": "5c217dffd7b66f913ea5accbf8b66b0aef9e8261d247b3e800c24783d7d3eeec",
+    "station_model_v4.csv": "06c2892ced76fca5268dfc7d989a93cff05aaadf0a4860bf5e190af65baae46c",
+    "zone_table_v4.csv": "2d33675da82a1d7740c0b9c81598473a80e5d9a386095cd8c33bd0f88f215c06",
+    "drive_recal.py": "37d87aa0f5d0c268b6af6a8c57f2bb6b82f12e8f7adc9bfda54dd926142f5c6f",
+    "recal.py": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+    "ekf_recal_summary.csv": "c32a9935f5464ba7be4cc2ed4453f16c2aad8cf82b08dfe2d31c16ea17649b10",
+    "drive_residuals_recal.csv": "1fc9276fda898ef1ee77391611b20aa64a4e8282332f1c3feb66f01811505b21",
+    "rf_txn_B_recal.csv": "dbf3d8d3f6397886d885b0e6061dc20f46ae6a30b9aced544009899e01ff0e5b",
+    "make_measured.py": "7b5dfb0d0268cdc1346db71d20d288e0d382b0c95ed4e51aa919db0e3b1b93ff",
+    "make_sim.py": "a78872509738f67c176ad56342b096a5aa2e9254d39ef55426950cf5bec9519b",
+    "RF_MEASUREMENTS.csv": "0151d7ae67446031cd56c16f736384b23b56fdd8474f740d6e92a3725f33e624",
+    "B.npz": "92bf3d7b5d77c1018a62c2732e1ba9152481e145e7dd9dad12409e79978bbe98",
+    "B_diag.npz": "03b17ff3cf2c3c069fe61bc8d7eb68ea5ed692235eec9df81212ce46babb3a12",
+    "rf_txn_B_v4.csv": "a80a2ec38164c5813436fd8fc8207215bb37bf7adc18ce6e68783bd9da6b3972",
+    "extract_b.py": "0229febf489d00c5e84d354dba10b321cf6cabfb3e962055a4ea6ff29c4f36b0"
+  },
+  "code_sha256": {
+    "assemble.py": "5a397e97e9661298890e5bc796ed05a7bd9f96e38badbdbae71544accd84cebc",
+    "check_replay_b.py": "3ab93edb39671262e4805dda7cb354713dd2e4c625f88407fcba9b495f86be8d",
+    "deliver.py": "671462743c58a60e23ad70eb951bbf4d0694b0a9cc6b888b900df66abf444139",
+    "extract_b.py": "0229febf489d00c5e84d354dba10b321cf6cabfb3e962055a4ea6ff29c4f36b0",
+    "plot.py": "958ef0567838a673cf70b18d7301d5de5497b9d79c393614d17923beaac07508",
+    "prepare_b.py": "ad4e69e39effbed6a0653266cf130d8262e1ca4531d2bfb11a089ea1fd0fc407",
+    "replay_b.py": "354fcbc9b9c9fefdf0046577e5d54055ba230ca1c4c678af93c51abe3649398e"
+  },
+  "sha256": {
+    "01_v4_extract_and_loso_report.json": "b11b3b73cf39cabd6062992b51b9dda6df28ea0a1baf4fb613c9ec8e53fa474a",
+    "02_b_ekf_v4_per_seed.csv": "051429685bad72c5c9970d23974757bc40952fe25535d63fe4dfddbd5ef1104a",
+    "03_b_ekf_v4_summary.csv": "e980a1a1a2b9dcc9bd5b2f1ed6fd811b3e81c0bf3e1275faa70bd7dd7bdd2ba5",
+    "04_b_v4_drive_residuals.csv": "b56e04b459511c173f7b1f1b058970c11acea2e67afcef11c53445f9507e3ad8",
+    "05_v4_showdown_verdict.json": "a7d383eb4cae5482cc03cebb513f788759e6e80edc2637c3ffe76105eb3131ff",
+    "06_b_box_laps.csv": "62be2064bc8fd62e8135073de88fadb4a93f573b78ca46fea48914beb213307b",
+    "07_B_C2_comparison.csv": "cedbaa1c6d88f45764f24fe3a6038792910c568abbe5341bdb954c7f16574915",
+    "B_C2_EKF.png": "e56d792d5e76421271e39503321704c43dee0d28606d17d99164a65e6c81b701",
+    "rf_txn_B_v4.csv": "a80a2ec38164c5813436fd8fc8207215bb37bf7adc18ce6e68783bd9da6b3972",
+    "station_model_v4.csv": "06c2892ced76fca5268dfc7d989a93cff05aaadf0a4860bf5e190af65baae46c",
+    "zone_table_v4.csv": "2d33675da82a1d7740c0b9c81598473a80e5d9a386095cd8c33bd0f88f215c06",
+    "inputs/B.npz": "92bf3d7b5d77c1018a62c2732e1ba9152481e145e7dd9dad12409e79978bbe98",
+    "inputs/B_diag.npz": "03b17ff3cf2c3c069fe61bc8d7eb68ea5ed692235eec9df81212ce46babb3a12",
+    "inputs/B.csv": "09c5727bf034f0e4b16b3adf45513373dba34e31c1059644b55421cd205ac0d3",
+    "inputs/B_sources.csv": "d9c9f9a6ea03a8fa64486998b60b93335e644279519a8aa45233ed3af5907242"
+  },
+  "exceptions": [
+    "Five ok B transactions missing RX power. Retain original range availability and omit s identically in each method.",
+    "R13 loop ends on partial second lap. Box begins 72.581 s before R2. Seeds represent initialization only.",
+    "The historical CURRENT archive is a separate reference. No refit, additional live capture or method adoption."
+  ]
+}

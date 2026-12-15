@@ -1,0 +1,58 @@
+{
+  "question": "CIR-v4-C2-transfer",
+  "task": "post hoc descriptive checks of fixed v4 outputs. No replay or new treatment. Truth-indexed diagnostics do not measure filter innovations.",
+  "role": "IMPLEMENTER",
+  "time": "2026-12-15T18:01:24.877799+09:00",
+  "command": "python -X utf8 work/v4/why.py",
+  "code": "a3c821db5c95c050d3578f5d663b19c1857bc2b646b84de60b4817630b4783ba",
+  "source": "CIR-v4-C2-20261215",
+  "upstream": {
+    "filter": "fd350ad2dde07a2c541e37e3760d304cc6f206f7",
+    "drive_data": "b2438d92d12e396defb014817c4ec099623e49ab",
+    "station_eq5": "a5b3b7e0b6019b55e1adac20ce34f37bb57f2470",
+    "nine_station_reference": "564419c24a88aadd2a40de24e7e7a1a7f506ce46"
+  },
+  "input_lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "runtime": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3"
+  ],
+  "hashes": {
+    "outputs\\cir_v4_out\\01_v4_extract_and_loso_report.json": "236ed758a72c386d8a5f39216b8c22a0a89e4066f6dbbdb0342b0dce12db18fe",
+    "outputs\\cir_v4_out\\02_c2_ekf_v4_per_seed.csv": "1e0ed884e62d4595e5bd84edfe34bde1b33b88a4741d1ba471a990f183405c7c",
+    "outputs\\cir_v4_out\\03_c2_ekf_v4_summary.csv": "cce98f52def15533eb9ba8b746453bcdad44700e1e6f85342660c9c462cd30b1",
+    "outputs\\cir_v4_out\\04_c2_v4_drive_residuals.csv": "8dafb9c7b41b2d7fb186eb57031a0278ff943e71e0c91a7ada9063112c46bc24",
+    "outputs\\cir_v4_out\\05_v4_showdown_verdict.json": "003a961dc2e8700cf16e112a5cb122448bba1cb8854824d1cbdf45fc270146b9",
+    "work\\v4\\ekf_input\\rf_txn_C2_v4.csv": "cd330fb2f550833d1b7fbbd872d4fa2c0ecf2f057165b5fe7c429a8173617350",
+    "work\\v4\\ekf_input\\station_model_v4.csv": "06c2892ced76fca5268dfc7d989a93cff05aaadf0a4860bf5e190af65baae46c",
+    "work\\v4\\ekf_input\\zone_table_v4.csv": "2d33675da82a1d7740c0b9c81598473a80e5d9a386095cd8c33bd0f88f215c06",
+    "work\\gemini_full\\C2.npz": "4f78ef3132949b762987b56412f3a4e20e1983b019132b55790d46c6c67a1823",
+    "work\\diag\\geometry.json": "1815a7df2912e23cc4514cfce74af597e3be0ddf3f6430930f8425d71888aef9"
+  },
+  "abs_max_S2_diff": 1.1102230246251565e-16,
+  "status": "verified as descriptive analysis only",
+  "last60_count": 194,
+  "r2_count": 1375
+}

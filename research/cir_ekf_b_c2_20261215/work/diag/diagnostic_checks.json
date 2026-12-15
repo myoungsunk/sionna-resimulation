@@ -1,0 +1,140 @@
+{
+  "question": "CIR-DUAL-SCHEMA-20261215",
+  "role": "IMPLEMENTER",
+  "scope": "No experiment or coefficient refit. Match raw received slots on source_id, session, txn, type, rx_hw and CIR CRC, compare labels to frozen CSV. Max allowed abs s deviation 1e-6. No new adoption.",
+  "start_utc": "2026-12-15T05:44:15.939528+00:00",
+  "python": "3.13.15",
+  "numpy": "2.2.4",
+  "platform": "Windows",
+  "script": "diag_export.py",
+  "script_sha256": "064ccbf5567cf7739e2a002b6c68e572b526a661bcb8bda07485b02854bd49c1",
+  "governance_sha256": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "command": "python -X utf8 diag_export.py",
+  "results": {
+    "absorber_03": {
+      "rows": 1698,
+      "probes": 5058,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.999378688808065e-11,
+        "rx_dbm_uncorrected": 4.999378688808065e-11,
+        "fp_dbm": 4.999378688808065e-11,
+        "rx_dbm": 4.999378688808065e-11
+      },
+      "reported_saturation_count_available": 0
+    },
+    "reflection_02": {
+      "rows": 1700,
+      "probes": 5086,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.997957603336545e-11,
+        "rx_dbm_uncorrected": 4.999378688808065e-11,
+        "fp_dbm": 4.9965365178650245e-11,
+        "rx_dbm": 4.999378688808065e-11
+      },
+      "reported_saturation_count_available": 0
+    },
+    "C2": {
+      "rows": 1415,
+      "probes": 4229,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 0,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.930882369080791e-10,
+        "rx_dbm_uncorrected": 2.169997515011346e-10,
+        "fp_dbm": 4.930882369080791e-10,
+        "rx_dbm": 2.169997515011346e-10
+      },
+      "reported_saturation_count_available": 4229,
+      "primary_reference_unit": "transaction",
+      "primary_verified": 1407,
+      "max_abs_error_PRIMARY": 0.0
+    },
+    "R5_sweep": {
+      "rows": 29509,
+      "probes": 86048,
+      "agc_keys": [],
+      "fp_raw_64x_exact": true,
+      "rx_missing": 83,
+      "diagnostic_formula_max_abs_db": {
+        "fp_dbm_uncorrected": 4.999662905902369e-10,
+        "rx_dbm_uncorrected": 4.989999524696032e-10,
+        "fp_dbm": 4.999662905902369e-10,
+        "rx_dbm": 4.989999524696032e-10
+      },
+      "reported_saturation_count_available": 86048,
+      "primary_reference_unit": "station and angle (not per-frame)",
+      "poses": 899,
+      "primary_verified": 895,
+      "max_abs_error_PRIMARY": 3.3306690738754696e-16,
+      "max_abs_error_CURRENT": 3.3306690738754696e-16,
+      "primary_used_transactions": 26090,
+      "no_label_under_15": [
+        [
+          "R5/campaign/P004",
+          "P018",
+          14
+        ],
+        [
+          "R5/campaign_p019/P001",
+          "P008",
+          14
+        ],
+        [
+          "R5/campaign_p019/P004",
+          "P010",
+          14
+        ],
+        [
+          "R5/campaign_p019/P004",
+          "P036",
+          10
+        ]
+      ]
+    }
+  },
+  "reference_commits": [
+    "d74370a5bcdcb331b400d5a2402add79b313534d",
+    "75b7f65e8322135fc043e6b14058c37373e30b52"
+  ],
+  "reference_sha256": {
+    "bench_curve_fits.csv": "07e330fd207584b61d37c2a55de710091807fe17c04428b77c17c4d501ec0c42",
+    "bench_fp_recompute.csv": "14bb09387c7324141175b978089c10274ffb43e36332882aee4b642c00ed4bed",
+    "bench_medians.csv": "94c3aea4c3d74056b946f77714b00b01c78b256da401b9c5c40a54a8398c9716",
+    "drive_recal.py": "37d87aa0f5d0c268b6af6a8c57f2bb6b82f12e8f7adc9bfda54dd926142f5c6f",
+    "fit_bench_curves.py": "49c06f7de46e1d31fdba11ddc64fea51973da0b4f332c85a0933600a981deb69",
+    "README.md": "e151ea7002e069bf67a5cf9ddc374f11a56dfa424353ef09fd3f092b81e0088d",
+    "recal.py": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+    "reference.md": "a0ed6d24a2de1382bcdbba58e99111733eaf0a4836f13df655f29223fc85f55b",
+    "rf_txn_C2_recal.csv": "46797f7b47e8fd0535af80a88213c6451be1b215f99ea0124871004c8ba98508",
+    "rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "station_recal.py": "493095ea86cf1fdd8499e81e895ff0567453c112dd779bb33b626f0d9d76e080",
+    "station_sweep_points_recal.csv": "3e3589b733258b41d27b7b5c7a79012574e63fcb970a88720a8e6f542fb9bace"
+  },
+  "package_sha256": {
+    "CIR_quickstart_128.zip": "28eb9fbd3015904f4bcfc00f5194acd2263f8e87605e5b7c8deb747463cd5ea2",
+    "CIR_measured_IQ.zip": "36b2562b4c9021132006416df20f4d1cc88d5513774079dff0254d5ca07c022c"
+  },
+  "input_sha256": {
+    "make_measured.py": "7b5dfb0d0268cdc1346db71d20d288e0d382b0c95ed4e51aa919db0e3b1b93ff",
+    "make_sim.py": "a78872509738f67c176ad56342b096a5aa2e9254d39ef55426950cf5bec9519b",
+    "source.json": "2e3616bab1be4b3ca5cad7f58eb526e625b3430b477387b7cb4ecd18c79c9d03"
+  },
+  "source_capture_sha256": {
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART2_of_2.zip": "05906676897e0619553888062246fdbd6ee6484ee2ded453714d87be824cd48c",
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART1_of_2.zip": "09301a612b6bc17a501fc551fca67afd85ee278f18da18d47ed12f37d5b3cf91",
+    "data/b_c2_r13_20261211/C2/collection/capture/rf_stream/route_001/route_1489517081/point_0001/attempt_01/tag_raw.rfb5": "847238ff03ca36b8027dcc35d0f7a43e9a51d067168134665c23654b35fe5c14",
+    "CIR_RAW_R5_SWEEP_R30_DRIVE_20261214.zip": "e0dfe034ba89efdf9fd4431300829d4cfcc762fcc912fa85fd8094f52ffed5f0"
+  },
+  "status": "PASS",
+  "end_utc": "2026-12-15T05:44:23.766515+00:00"
+}

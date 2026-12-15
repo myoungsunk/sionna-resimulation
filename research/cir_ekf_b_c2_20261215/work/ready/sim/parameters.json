@@ -1,0 +1,91 @@
+{
+  "schema": "CIR-DUAL-20261215-v1",
+  "row_order": "CSV rows match NPZ. All indices zero-based. Source IDs and frame IDs are local to their named dataset.",
+  "loading": "NumPy allow_pickle=False. Run load_cir.py for a self-check. load_pair() preserves row positions.",
+  "simulation": {
+    "cases": [
+      "R2_aB_m45",
+      "R5_aA_m45"
+    ],
+    "domain": "archived simulated frequency responses, not the R5 station measurement",
+    "layout": "cir, cir_los: complex128 [frame, RX(+45,-45), tap]. TX0. Same pose and time. No noise. Both ports share fp_index. fp_index_los detected separately.",
+    "B_Hz": 499200000,
+    "Ts_s": 4.9885263893046e-10,
+    "tone_spacing_Hz": 1950000,
+    "tone_range_Hz": [
+      6250400000,
+      6749600000
+    ],
+    "N_frequency": 257,
+    "N_taps": 1028,
+    "pulse": "pulse = 257 * ifft(hanning(257), n=1028). Identical grid to CIR. No RRC. Zero padding changes grid spacing, not physical bandwidth.",
+    "frame_interval_s": 0.2,
+    "probe_gap_ms": 0,
+    "port_time_s": "two identical simulated times per row",
+    "gt_xy_yaw_rad": "x and y in m, body yaw in radians",
+    "index": "Earliest amplitude >= 30% of the strongest RX peak, zero-based. Full and LoS each use their own common two-port tap.",
+    "s": "(P1-P2)/(P1+P2), P=abs(CIR[fp])**2. Existing s and s_los are archived values. abs_error_before=abs(s-s_los).",
+    "reference": "Native LoS from the archived shortest path of each pose. Scoring only. No measurement label or measured bandpass assumed."
+  },
+  "measurement": {
+    "cases": [
+      "C2",
+      "R5_sweep",
+      "absorber_03",
+      "reflection_02"
+    ],
+    "N_taps": 992,
+    "Ts_s": 1.0016025641025641e-09,
+    "B_Hz": 499200000,
+    "B_evidence": "Nominal channel 5 in compatible RF_PLATFORM tag sources. Not measured occupied bandwidth. Per-capture register state and binary identity not verified.",
+    "config_evidence": [
+      {
+        "source": "FW_C7_07_BUILD_PREP_20261210/tag/TAG_RF_PLATFORM_V1/bench_impl.hpp",
+        "lines": "470-472",
+        "sha256": "ec97c1088c685d9acf5ce531bd28b62c824d5316de07b93a621ff795b235b189"
+      },
+      {
+        "source": "RF_PLATFORM_UWB_WIFI_R03_20261003_FINAL/firmware/TAG_RF_PLATFORM_V1/bench_impl.hpp",
+        "lines": "161-163",
+        "sha256": "d503922025d6eee04cfddb9cce768cc34c163c7863234b16def449a60a4afa40"
+      }
+    ],
+    "documents": [
+      "https://forum.qorvo.com/uploads/short-url/9wTyf4vAaBkReECig7wIppI9Ek9.pdf#page=56",
+      "https://forum.qorvo.com/uploads/short-url/r5PMb4zRBEinG9SXIqpaYYXMQYD.pdf#page=18",
+      "https://fccid.io/m/cf40510a78c9290b5604f17be378ed4ec01c43cd131d3dec75f2e279be62c553.pdf#page=70"
+    ],
+    "pulse": "No verified analytic pulse, no RRC assumption. Use absorber_03 as empirical reference only. Bench is a distinct capture at user-supplied 1.040024 m, not verified anechoic or same-frame LoS.",
+    "layout": "iq int16 [frame, first A / first B / repeat, tap, I / Q]. load_pair returns exact complex64 integer values as cir[N,2,992], repeat_cir[N,992]. No phase or gain normalization.",
+    "order": "ABA -> A1,B,A2. BAB -> A,B1,B2. cir_slot gives actual acquisition order. repeat_port: 0=A or 1=B. ctrl: A=1, B=0. Physical polarization identity unverified. No simultaneous coherent pair assumed.",
+    "masks": "valid_pair: A and B captured. complete_triplet: all 3 captured. txn_ok: original Tag OK. has_cir: per probe. Unavailable iq is zero fill, masked as NaN in load_pair. Missing integer fields -1, float NaN.",
+    "clocks": "rx_hw and tx_planned: separate local 40-bit clocks, 63897600000 ticks/s. Signed time differences within one clock use modular subtraction. dt_B_minus_A_ms uses RX. esp_us, switch_us and begin_us are local microseconds, not wall time. switch_us is an event timestamp. switch_config_us is a separate setting (100 us), not the probe gap.",
+    "matching": "Same file, session and txn only. probe_gap_ms is 32 for C2 and R5, 8 for both bench captures. source_id -> *_sources.csv. No time interpolation between probes.",
+    "fields": "fp_index in fractional accumulator taps, fp_dbm in dBm, rxpacc is accumulation count. All per-probe columns use A,B,repeat order. cir_crc is CRC32 of interleaved little-endian int16 I,Q.",
+    "s": "s_fp: average mW within port including repeats, exclude POLL, then (A-B)/(A+B). s_pair_only uses first two probes only. s is C2 CSV archive (s_existing, 5 decimals), otherwise s_fp. s_existing is NaN outside C2. No measured same-frame s_los.",
+    "C2": "t_begin_mono_ns and t_begin_wall_ns: archived transaction start. x_map_m,y_map_m,yaw_deg and icp_status: measured trajectory ICP table, 1407 joins. x_lidar_csv_m,y_lidar_csv_m are different frame: original LiDAR interpolation. Neither is independently surveyed ground truth.",
+    "R5": "Rows include failed attempts and superseded records. Join CSV probes by (rx_hw, txn, probe type). r5_csv_matched flags individual matches. Use finite s_from_probe_csv for matched pairs and add complete_triplet for all three. Rounded CSV vs raw txn max absolute s difference from this conversion is in measured_checks.json. This does not test a separate s_PRIMARY table.",
+    "source": "C2 and R5 probe table at b2438d92d12e396defb014817c4ec099623e49ab. R5 raw at ec42188d424127f4aaba88cd75d3b4ea25891983. Bench at 78435de39951859d050f906fa7b4bd0ebbf65355.",
+    "incomplete": "R5 unmatched raw probes are 420 triplets in campaign_superseded. R5_csv_only.csv has 94 reference probes without raw matches. No CIR was synthesized. No derived pulse fit or purification was performed."
+  },
+  "in_this_zip": {
+    "R2_aB_m45": {
+      "frames": 979,
+      "valid": 979,
+      "shape": [
+        979,
+        2,
+        1028
+      ]
+    },
+    "R5_aA_m45": {
+      "frames": 1415,
+      "valid": 1415,
+      "shape": [
+        1415,
+        2,
+        1028
+      ]
+    }
+  }
+}

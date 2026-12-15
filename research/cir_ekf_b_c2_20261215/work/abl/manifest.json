@@ -1,0 +1,90 @@
+{
+  "question": "EKF-v3-R13-B-C2-Step0-2",
+  "role": "IMPLEMENTER",
+  "scope": "Offline replay of user-supplied 8 frozen configurations, R13 B/C2, R2/box, 20 seeds. Compare A range-variance scale and B correlated error split. Self-check only. No tuning or adoption.",
+  "run": "446eda2f-c508-48b4-a437-4aa06a4ac191",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "upstream": {
+    "filter": "fd350ad2dde07a2c541e37e3760d304cc6f206f7",
+    "drive_data": "b2438d92d12e396defb014817c4ec099623e49ab",
+    "station_eq5": "a5b3b7e0b6019b55e1adac20ce34f37bb57f2470",
+    "nine_station_reference": "564419c24a88aadd2a40de24e7e7a1a7f506ce46"
+  },
+  "lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "attachment": "ceddc0ac1fb1a98559cc5dd811e3b6cf56a7de1201aca918a0c0368877317a65",
+  "script_source": "f0dad53011983a2e71eb34283db236177a349b23f3eb4a9411b3f4f525e93702",
+  "script_executed": "d3e33d6f17bb54ddf03f3f6e186008aa74621696ddd0a5efaaa9c7c28adf8c9f",
+  "prepare": "6480d239bae1ee3f09d39e03ee45214cfc2f5585b2a031465d202eb66f961948",
+  "stage": "stage",
+  "inputs": {
+    "stage/code/run_rs.py": "3d9d8babec68fc9d90831c6e66d8ec0a93caf2cca048b06e2671f3013872c533",
+    "stage/code/rs/common_rs.py": "3c7be6f541761dd6b2ef09a5da8d0db70f06179a526acf811e3acff8bb74ce81",
+    "stage/code/short_routes/route_start_times.csv": "b94b995ba95c53fef6109512e273505dde0f39116244f72fcb042bbbc4113b71",
+    "stage/code/v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+    "stage/code/run_v4.py": "b9dd8a2496448b25f32ebe86d70fadc3d01d821a4706c0652a4236604e31261e",
+    "stage/code/run_v3.py": "b8187a398bb39cc985c0bdb80d9a8261155ff201f68f30d4bb50b79056d79bf6",
+    "stage/code/ekf_v2.py": "ae1999b935ecb1b3cfbe456fd9512c1648a2761b5d0c5696d28c79775a2b978c",
+    "stage/code/ekf_meas.py": "9347516bfab657a17279c546d848e61ec8c93d92c40bbad82c4489de9651f2f4",
+    "stage/code/model.py": "0798eea3bfdaf8f86b9759893ba6dedc58cb669491c9c52bf9d4a919c28f99b2",
+    "stage/code/sweep.py": "9816d0583f6b33dbfc89ae8606c9364e2b222298bebb7894c74666b8b278f1a0",
+    "stage/code/load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "stage/code/truth.py": "5d1e1f2612e81ccf074206aa0329c483dd056970abb150aad96234fa9675c06c",
+    "stage/code/still.py": "e0578f45e6aae2051ca47aa7185e48f8023863589d2e11e6e911557e367abc6a",
+    "stage/code/mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+    "stage/code/out/ekf_rs_summary.csv": "fab34c52ab8c8d31dc4b2599d08a61b17deb8fd2cac061c95b1083660dc2d238",
+    "stage/eq5/station_fits.csv": "598c9468a2f112bc285c6a8108a27ec8c36e4138272312dc11c555dab9b2b5b9",
+    "stage/inputs/ekf_export/bagread.py": "c7472d2fd14a199076f84d5b78481fe01ca154310de6f7511cc6174fac24f4d8",
+    "stage/inputs/ekf_export/rf_txn_C2.csv": "68626d9e6cbec14726688edb9da75026f4ec1728496bb97acd0c27f7bcff119c",
+    "stage/inputs/station_sweep/DATA_FUSION_20261206/rf_probes_r5.csv": "04afdf92fcc248d24ebf3301402fd3381c3fc7d50e22b72d37d395a77fa398d7",
+    "stage/inputs/station_sweep/DATA_FUSION_20261206/yaw_points.csv": "b5013dbc5dc8388f69e4fa53c609f24d546b1c3a19a23e0fd14bed86b65c3bdb",
+    "stage/inputs/C2/collection/capture/lidar_estimate.jsonl": "74778f2455d7ff497b814d72ebf54d13bb729f213c850cc0c037010c3c845c1b",
+    "stage/inputs/C2/collection/capture/rf_odom.jsonl": "361f450e793f760a332b0c6e33692226f567219f049dbacfbc69ed7b0b1097af",
+    "stage/inputs/C2/collection/capture/rf_stream/route_001/clock_fit.json": "711da25ba6cceb269811f850339c26579580c8f12b2538d8662a4ca168251884",
+    "stage/inputs/C2/collection/rosbag/rosbag_0.db3": "70fe8e56e264b03d7266a8eadb8b79b130b8f38eb43e2d294293d24af2bf3784",
+    "stage/work/sweep_txn.pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0",
+    "stage/work/mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+    "stage/work/mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+    "stage/eq5/station_sweep_points.csv": "d0373a831198b696da5cf1e5da38425f052115a5a9a37b63aacaa758603a8df8",
+    "stage/inputs/ekf_export/rf_txn_B.csv": "fc398adb1ca4314e385dacb7ad7f3ff6d806b49c1f6aada33c1faa05d4d55f61",
+    "stage/inputs/B/collection/capture/lidar_estimate.jsonl": "a2b6b127d6f058f43bee4c44c3c2c767932d8bef028fc91db121391709b13187",
+    "stage/inputs/B/collection/capture/rf_odom.jsonl": "8b95f9806b2ea21efa18687584939aae10b04b830df9ff63e3cb9c09917c708a",
+    "stage/inputs/B/collection/capture/rf_stream/route_001/clock_fit.json": "cc322d12c459ef85792bda6f84d7f566fbe1c614f8fd25913d9c7cbeeb946aae",
+    "stage/inputs/B/collection/rosbag/rosbag_0.db3": "5c217dffd7b66f913ea5accbf8b66b0aef9e8261d247b3e800c24783d7d3eeec",
+    "rf_txn_C2_v4.csv": "cd330fb2f550833d1b7fbbd872d4fa2c0ecf2f057165b5fe7c429a8173617350",
+    "station_model_v4.csv": "06c2892ced76fca5268dfc7d989a93cff05aaadf0a4860bf5e190af65baae46c",
+    "zone_table_v4.csv": "2d33675da82a1d7740c0b9c81598473a80e5d9a386095cd8c33bd0f88f215c06",
+    "rf_txn_B_v4.csv": "a80a2ec38164c5813436fd8fc8207215bb37bf7adc18ce6e68783bd9da6b3972"
+  },
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.2.4",
+  "pandas": "2.2.3",
+  "time": "2026-12-15T18:35:28.181973+09:00",
+  "adjustments": [
+    "Event 3 signature fix",
+    "All 8 H2 configs for M4 and M5",
+    "Full R2 cadence on trace subset",
+    "B box lap NIS and rejection by actual update time",
+    "Fail on unsupported instrumentation",
+    "Parallel by route, time basis, model after parity checks"
+  ]
+}

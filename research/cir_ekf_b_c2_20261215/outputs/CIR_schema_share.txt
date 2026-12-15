@@ -1,0 +1,517 @@
+===== README_KO.md =====
+# 두 포트 CIR 분석 안내
+
+정화 전후의 오차를 비교하려면 `R2_aB_m45.npz`와 `R5_aA_m45.npz`부터 여세요. 같은 프레임의 Full과 Native LoS가 한 파일에 있습니다. 실제 포트 전환의 영향을 보려면 `C2.npz`나 `R5_sweep.npz`를 쓰세요. 이름이 비슷한 R5 시뮬레이션과 R5 정차 실측은 서로 다른 데이터입니다.
+
+## 파일 열기
+
+압축을 푼 폴더에서 Python과 NumPy로 `python load_cir.py`를 실행하면 파일마다 두 포트의 배열 크기와 유효한 페어 수가 나옵니다. `load_cir.py`의 `load_pair` 함수는 두 포트를 [프레임, 포트, 탭] 순서의 복소 배열로 읽습니다. CSV와 NPZ의 행 순서는 같습니다. 인덱스는 0부터 셉니다.
+
+샘플에는 각 파일에서 128행씩 담았습니다. 시뮬레이션에서는 기존 분석 구간의 첫 128행을 골랐습니다. 실측에서는 거래가 성공하고 세 probe가 모두 있는 행 중 처음 128행을 골랐습니다. 원본의 `frame_id`를 유지했습니다. 성능을 평가할 때는 전체 파일을 사용하세요.
+
+## 시뮬레이션에서 오차 비교하기
+
+기존 분석 구간은 R2가 979프레임, R5가 1,415프레임입니다. `cir`와 `cir_los`는 같은 `pose_id`와 시각에 대응합니다. TX0에서 두 수신 포트(+45°, −45°)를 동시에 계산했으므로 페어 간격은 0 ms입니다. 프레임 간격은 0.2 s입니다.
+
+257개 주파수에 Hann 창을 적용하고 뒤에 0을 채워 1,028점 IFFT를 한 뒤 257을 곱했습니다. 주파수 범위는 6,250.4~6,749.6 MHz이고 대역폭은 499.2 MHz입니다. 탭 간격은 약 0.498853 ns입니다. `pulse`는 같은 방식으로 평탄한 주파수 응답을 변환한 기준 파형입니다. RRC 모델은 적용하지 않았습니다.
+
+두 포트 중 최대 진폭이 더 큰 쪽에서 최대 진폭의 30%에 처음 도달한 탭을 찾습니다. 두 포트에 이 탭을 공통으로 씁니다. 그 탭의 전력을 P1, P2라 하면 s = (P1 − P2) / (P1 + P2)입니다. Full과 Native LoS에서 각각 검출한 탭은 `fp_index`와 `fp_index_los`입니다. `s`와 `s_los`는 기존 분석값입니다. 정화 전 오차 `abs_error_before`와 정화 후 오차 `abs(s_clean - s_los)`를 같은 행에서 비교하세요. Native LoS는 시뮬레이션에서 최단 지연 경로로 만든 비교 기준입니다. 정화 알고리즘의 입력과 분리해 두세요.
+
+## 실측에서 페어 고르기
+
+`iq`의 축은 [거래, A·B·반복, 992탭, I·Q]입니다. A는 ctrl=1, B는 ctrl=0입니다. 실측의 A와 B가 물리적으로 어느 편파에 연결됐는지는 확인하지 못했습니다. `sequence`가 ABA이면 A1·B·A2 순으로, BAB이면 A·B1·B2 순으로 저장했습니다. 실제 수신 순서는 `cir_slot`에 있습니다. `fp_index`에는 각 probe의 소수 탭 위치를 보존했습니다.
+
+두 포트가 모두 있으면 `valid_pair`, 세 probe가 모두 있으면 `complete_triplet`이 참입니다. `has_cir`가 거짓인 칸에 채운 0은 분석에서 빼세요. `dt_B_minus_A_ms`는 같은 거래에서 B의 첫 수신 시각과 A의 첫 수신 시각의 차이(B − A)입니다. BAB에서는 음수입니다. C2와 R5의 설정 간격은 32 ms이고 두 bench 세트는 8 ms입니다. 이 간격은 인접한 probe 사이의 시간입니다.
+
+실측 s는 probe별 FP 전력을 mW로 바꾼 뒤 같은 포트의 전력을 평균해 계산합니다. `s_pair_only`는 반복 probe를 빼고 계산한 값입니다. C2의 `s`는 기존 CSV 값이고 나머지 실측의 `s`는 원본에서 다시 계산했습니다. R5에서는 `s_from_probe_csv`가 유한한 28,183개 행을 기존 probe 표와 대조할 수 있습니다. 별도의 `s_PRIMARY` 원본과는 대조하지 못했습니다.
+
+흡수체 측정 `absorber_03`에는 1.040024 m에서 얻은 CIR 5,058개가 있습니다. `reflection_02`는 같은 거리에 둔 비교용 세트입니다. 두 세트 모두 별도 실험이므로 C2나 R5의 같은 프레임에 대한 LoS 참값으로 쓸 수 없습니다. 실측 탭 간격은 약 1.001603 ns입니다. 명목 대역폭 499.2 MHz는 펌웨어의 채널 5 설정을 근거로 했습니다. 세션마다 실제 점유 대역폭을 측정하지는 않았습니다.
+
+단위, 시계, 필드 정의와 근거는 `parameters.json`에 있습니다. 전체 패키지의 검사 기록은 파일명이 `_checks.json`으로 끝납니다.
+
+===== load_cir.py =====
+"""NumPy only. Run python load_cir.py after extracting the ZIP.
+
+from load_cir import load_pair, compare_s
+x = load_pair('R2_aB_m45.npz')
+port1, port2 = x['cir'][:, 0], x['cir'][:, 1]
+# Supply your own real vector of cleaned s in the original order.
+# before, after = compare_s(x, s_clean)
+#
+# y = load_pair('C2.npz')
+# keep = y['valid_pair']                # no shifting of rows
+# A, B = y['cir'][keep,0], y['cir'][keep,1]
+# y['fp_index'][keep,:2]                # per-probe, fractional
+"""
+from pathlib import Path
+import numpy as np
+
+def load_pair(path):
+    """Return all rows. cir[N,2,T] is always complex. Absent measured probes become NaN."""
+    with np.load(path,allow_pickle=False) as f:
+        x={key:f[key] for key in f.files if key!='iq'}
+        if 'iq' in f.files:
+            a=f['iq']
+            assert a.dtype==np.int16 and a.shape[1:]==(3,992,2)
+            c=np.empty(a.shape[:-1],dtype=np.complex64)
+            c.real=a[...,0]
+            c.imag=a[...,1]
+            c[~x['has_cir']]=complex(float('nan'),float('nan'))
+            x['cir']=c[:,:2,:]
+            x['repeat_cir']=c[:,2,:]
+        else:
+            x['valid_pair']=np.isfinite(x['cir']).all(axis=(1,2))
+    return x
+
+def compare_s(x,s_clean):
+    """Return matched absolute errors for simulation. No silent dropping or broadcasting."""
+    if 's_los' not in x:
+        raise ValueError('No same-frame LoS truth in measured captures.')
+    a=np.asarray(s_clean)
+    if a.shape!=x['s'].shape or not np.isrealobj(a) or not np.isfinite(a).all():
+        raise ValueError('Expected a finite real s vector with one entry per input frame.')
+    return np.abs(x['s']-x['s_los']),np.abs(a-x['s_los'])
+
+def check(x):
+    n,ports,t=x['cir'].shape
+    assert ports==2 and len(x['frame_id'])==n and len(np.unique(x['frame_id']))==n
+    assert np.allclose(np.diff(x['tap_time_s']),x['Ts_s'],atol=1e-20,rtol=1e-12)
+    if 'cir_los' in x:
+        assert np.array_equal(x['port_time_s'][:,0],x['port_time_s'][:,1])
+        assert x['cir_los'].shape==x['cir'].shape
+        for suffix in ('','_los'):
+            c=x['cir'+suffix]
+            m=np.abs(c)
+            strongest=m.max(axis=2).argmax(axis=1)
+            branch=m[np.arange(n),strongest]
+            fp=np.argmax(branch>=.30*np.max(branch,axis=1)[:,None],axis=1)
+            assert np.array_equal(fp,x['fp_index'+suffix])
+            p=m[np.arange(n),:,fp]**2
+            s=(p[:,0]-p[:,1])/p.sum(axis=1)
+            np.testing.assert_allclose(s,x['s'+suffix],rtol=0,atol=1e-12)
+        before,after=compare_s(x,x['s'])
+        np.testing.assert_array_equal(before,x['abs_error_before'])
+        np.testing.assert_array_equal(before,after)
+    else:
+        keep=x['valid_pair']
+        assert np.array_equal(keep,x['has_cir'][:,:2].all(axis=1))
+        assert np.array_equal(np.isfinite(x['s']),keep)
+        assert np.array_equal(np.isfinite(x['cir']).all(axis=2),x['has_cir'][:,:2])
+        delta=x['dt_B_minus_A_ms'][keep]
+        assert np.all(np.abs(np.abs(delta)-x['probe_gap_ms'])<0.01)
+        assert np.array_equal(delta>0,x['sequence'][keep]=='ABA')
+        assert np.all(x['ctrl'][keep,:2]==[1,0])
+        p=x['fp_dbm'][keep]
+        m=np.power(10.,p/10.)
+        a,b=m[:,0],m[:,1]
+        repeat=x['repeat_port'][keep]
+        a=np.where((repeat==0)&np.isfinite(m[:,2]),.5*(a+m[:,2]),a)
+        b=np.where((repeat==1)&np.isfinite(m[:,2]),.5*(b+m[:,2]),b)
+        np.testing.assert_allclose((a-b)/(a+b),x['s_fp'][keep],atol=1e-12,rtol=0)
+    return int(x['valid_pair'].sum())
+
+if __name__=='__main__':
+    for path in sorted(Path(__file__).resolve().parent.glob('*.npz')):
+        x=load_pair(path)
+        valid=check(x)
+        print(f'{path.stem}   {x["cir"].shape}   valid={valid}   Ts={x["Ts_s"]*1e9:.9f} ns   gap={x["probe_gap_ms"]} ms')
+        del x
+
+===== parameters.json =====
+{
+  "schema": "CIR-DUAL-20261215-v1",
+  "row_order": "CSV rows match NPZ. All indices zero-based. Source IDs and frame IDs are local to their named dataset.",
+  "loading": "NumPy allow_pickle=False. Run load_cir.py for a self-check. load_pair() preserves row positions.",
+  "simulation": {
+    "cases": [
+      "R2_aB_m45",
+      "R5_aA_m45"
+    ],
+    "domain": "archived simulated frequency responses, not the R5 station measurement",
+    "layout": "cir, cir_los: complex128 [frame, RX(+45,-45), tap]. TX0. Same pose and time. No noise. Both ports share fp_index. fp_index_los detected separately.",
+    "B_Hz": 499200000,
+    "Ts_s": 4.9885263893046e-10,
+    "tone_spacing_Hz": 1950000,
+    "tone_range_Hz": [
+      6250400000,
+      6749600000
+    ],
+    "N_frequency": 257,
+    "N_taps": 1028,
+    "pulse": "pulse = 257 * ifft(hanning(257), n=1028). Identical grid to CIR. No RRC. Zero padding changes grid spacing, not physical bandwidth.",
+    "frame_interval_s": 0.2,
+    "probe_gap_ms": 0,
+    "port_time_s": "two identical simulated times per row",
+    "gt_xy_yaw_rad": "x and y in m, body yaw in radians",
+    "index": "Earliest amplitude >= 30% of the strongest RX peak, zero-based. Full and LoS each use their own common two-port tap.",
+    "s": "(P1-P2)/(P1+P2), P=abs(CIR[fp])**2. Existing s and s_los are archived values. abs_error_before=abs(s-s_los).",
+    "reference": "Native LoS from the archived shortest path of each pose. Scoring only. No measurement label or measured bandpass assumed."
+  },
+  "measurement": {
+    "cases": [
+      "C2",
+      "R5_sweep",
+      "absorber_03",
+      "reflection_02"
+    ],
+    "N_taps": 992,
+    "Ts_s": 1.0016025641025641e-09,
+    "B_Hz": 499200000,
+    "B_evidence": "Nominal channel 5 in compatible RF_PLATFORM tag sources. Not measured occupied bandwidth. Per-capture register state and binary identity not verified.",
+    "config_evidence": [
+      {
+        "source": "FW_C7_07_BUILD_PREP_20261210/tag/TAG_RF_PLATFORM_V1/bench_impl.hpp",
+        "lines": "470-472",
+        "sha256": "ec97c1088c685d9acf5ce531bd28b62c824d5316de07b93a621ff795b235b189"
+      },
+      {
+        "source": "RF_PLATFORM_UWB_WIFI_R03_20261003_FINAL/firmware/TAG_RF_PLATFORM_V1/bench_impl.hpp",
+        "lines": "161-163",
+        "sha256": "d503922025d6eee04cfddb9cce768cc34c163c7863234b16def449a60a4afa40"
+      }
+    ],
+    "documents": [
+      "https://forum.qorvo.com/uploads/short-url/9wTyf4vAaBkReECig7wIppI9Ek9.pdf#page=56",
+      "https://forum.qorvo.com/uploads/short-url/r5PMb4zRBEinG9SXIqpaYYXMQYD.pdf#page=18",
+      "https://fccid.io/m/cf40510a78c9290b5604f17be378ed4ec01c43cd131d3dec75f2e279be62c553.pdf#page=70"
+    ],
+    "pulse": "No verified analytic pulse, no RRC assumption. Use absorber_03 as empirical reference only. Bench is a distinct capture at user-supplied 1.040024 m, not verified anechoic or same-frame LoS.",
+    "layout": "iq int16 [frame, first A / first B / repeat, tap, I / Q]. load_pair returns exact complex64 integer values as cir[N,2,992], repeat_cir[N,992]. No phase or gain normalization.",
+    "order": "ABA -> A1,B,A2. BAB -> A,B1,B2. cir_slot gives actual acquisition order. repeat_port: 0=A or 1=B. ctrl: A=1, B=0. Physical polarization identity unverified. No simultaneous coherent pair assumed.",
+    "masks": "valid_pair: A and B captured. complete_triplet: all 3 captured. txn_ok: original Tag OK. has_cir: per probe. Unavailable iq is zero fill, masked as NaN in load_pair. Missing integer fields -1, float NaN.",
+    "clocks": "rx_hw and tx_planned: separate local 40-bit clocks, 63897600000 ticks/s. Signed time differences within one clock use modular subtraction. dt_B_minus_A_ms uses RX. esp_us, switch_us and begin_us are local microseconds, not wall time. switch_us is an event timestamp. switch_config_us is a separate setting (100 us), not the probe gap.",
+    "matching": "Same file, session and txn only. probe_gap_ms is 32 for C2 and R5, 8 for both bench captures. source_id -> *_sources.csv. No time interpolation between probes.",
+    "fields": "fp_index in fractional accumulator taps, fp_dbm in dBm, rxpacc is accumulation count. All per-probe columns use A,B,repeat order. cir_crc is CRC32 of interleaved little-endian int16 I,Q.",
+    "s": "s_fp: average mW within port including repeats, exclude POLL, then (A-B)/(A+B). s_pair_only uses first two probes only. s is C2 CSV archive (s_existing, 5 decimals), otherwise s_fp. s_existing is NaN outside C2. No measured same-frame s_los.",
+    "C2": "t_begin_mono_ns and t_begin_wall_ns: archived transaction start. x_map_m,y_map_m,yaw_deg and icp_status: measured trajectory ICP table, 1407 joins. x_lidar_csv_m,y_lidar_csv_m are different frame: original LiDAR interpolation. Neither is independently surveyed ground truth.",
+    "R5": "Rows include failed attempts and superseded records. Join CSV probes by (rx_hw, txn, probe type). r5_csv_matched flags individual matches. Use finite s_from_probe_csv for matched pairs and add complete_triplet for all three. Rounded CSV vs raw txn max absolute s difference from this conversion is in measured_checks.json. This does not test a separate s_PRIMARY table.",
+    "source": "C2 and R5 probe table at b2438d92d12e396defb014817c4ec099623e49ab. R5 raw at ec42188d424127f4aaba88cd75d3b4ea25891983. Bench at 78435de39951859d050f906fa7b4bd0ebbf65355.",
+    "incomplete": "R5 unmatched raw probes are 420 triplets in campaign_superseded. R5_csv_only.csv has 94 reference probes without raw matches. No CIR was synthesized. No derived pulse fit or purification was performed."
+  },
+  "in_this_zip": {
+    "absorber_03": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "C2": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "R2_aB_m45": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        1028
+      ]
+    },
+    "R5_aA_m45": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        1028
+      ]
+    },
+    "R5_sweep": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "reflection_02": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    }
+  }
+}
+
+===== sample_checks.json =====
+{
+  "results": {
+    "absorber_03": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "C2": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "R2_aB_m45": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        1028
+      ]
+    },
+    "R5_aA_m45": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        1028
+      ]
+    },
+    "R5_sweep": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    },
+    "reflection_02": {
+      "frames": 128,
+      "valid": 128,
+      "shape": [
+        128,
+        2,
+        992
+      ]
+    }
+  },
+  "selection": "First 128 timeline frames per simulation and first 128 complete, tag-ok transactions per measurement. Original frame IDs preserved. CSV metadata, CIR CRC, FP indices and s checked.",
+  "sources": {
+    "R2_aB_m45": {
+      "rf_poses_R2.json": {
+        "sha256": "35af279692a15dc429263f88cfbb4db949c1260cb7cf9d9e0c292172a7505b0e",
+        "url": "https://raw.githubusercontent.com/myoungsunk/sionna-resimulation/9a6bc0cd9a08b8fa75de1d5f96cb7ed4e79654f4/results/DRIVE_SIM_20261007/S1/routes/rf_poses_R2.json"
+      },
+      "packets/R2_aB_m45_full_rf.npz": {
+        "sha256": "c8d5d5c8a695c071299312d7283c78ceb7b1417dcbdaab0667515ecc781db224"
+      },
+      "H_R2_aB_m45.npy": {
+        "sha256": "fb229e187f9498025847ca550e061d3ab2cd82624f1c6e20ed9b78a5e7a60f75",
+        "url": "https://raw.githubusercontent.com/myoungsunk/sionna-resimulation/6982e40ca563a4fed448621472f41480d97afdbb/research/V01B_DATA_REQUEST_20261011/DELIVERY_A_20261012/H_R2_aB_m45.npy"
+      },
+      "packets/R2_aB_m45_los_rf.npz": {
+        "sha256": "8c559fa4563996338a0700564cae26ab47121ae07fccc2c62032f94d2a9d4add"
+      },
+      "H_LoS_R2_aB_m45.npy": {
+        "sha256": "7046e0a8dc0eb21950f5d1d2d1876059c6311851d731b2b62e4a7a8317cb9831",
+        "url": "https://github.com/myoungsunk/sionna-resimulation/releases/download/v01b-r-los-h-m45-20261012/H_LoS_R2_aB_m45.npy"
+      }
+    },
+    "R5_aA_m45": {
+      "rf_poses_R5.json": {
+        "sha256": "cd0c1e202e4c99b4946de09a0a5a407d8397b6b8c19a768c6e2c5fe29ac0335a",
+        "url": "https://raw.githubusercontent.com/myoungsunk/sionna-resimulation/9a6bc0cd9a08b8fa75de1d5f96cb7ed4e79654f4/results/DRIVE_SIM_20261007/S1/routes/rf_poses_R5.json"
+      },
+      "packets/R5_aA_m45_full_rf.npz": {
+        "sha256": "67510bd3e36a331d9a21dbbdcf0536a769d0083aa738b510344339443192b3fc"
+      },
+      "H_R5_aA_m45.npy": {
+        "sha256": "1e2c2f36c8d4945e3868c418875b6f08e459c669bcdad981318daf4521ecfbc2",
+        "url": "https://raw.githubusercontent.com/myoungsunk/sionna-resimulation/6982e40ca563a4fed448621472f41480d97afdbb/research/V01B_DATA_REQUEST_20261011/DELIVERY_A_20261012/H_R5_aA_m45.npy"
+      },
+      "packets/R5_aA_m45_los_rf.npz": {
+        "sha256": "4d4112cf60f3c34c9d19a825293fbd22e5ed92eec9c25628b86fb33692472b65"
+      },
+      "H_LoS_R5_aA_m45.npy": {
+        "sha256": "848059092382e1a45ddbc2e0b01b0b31259236dee3d82733d7ab96a9e27a7136",
+        "url": "https://github.com/myoungsunk/sionna-resimulation/releases/download/v01b-r-los-h-m45-20261012/H_LoS_R5_aA_m45.npy"
+      }
+    }
+  },
+  "measurement_inputs": {
+    "data/b_c2_r13_20261211/ekf_export/rf_txn_C2.csv": {
+      "ref": "c2",
+      "commit": "b2438d92d12e396defb014817c4ec099623e49ab",
+      "blob": "61ea732b87f8a02e4b26baa9fafacb9c241ef286",
+      "size": 419866,
+      "sha256": "17587e1869368e061976d98d935821adf8c12128624a226ca5ec2244450ee473"
+    },
+    "data/b_c2_r13_20261211/C2/collection/capture/rf_stream/route_001/route_1489517081/point_0001/attempt_01/tag_raw.rfb5": {
+      "ref": "c2",
+      "commit": "b2438d92d12e396defb014817c4ec099623e49ab",
+      "blob": "6ad53ab8061b68e209747c5e1442459773f3c786",
+      "size": 28419084,
+      "sha256": "847238ff03ca36b8027dcc35d0f7a43e9a51d067168134665c23654b35fe5c14",
+      "lfs": true
+    },
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART2_of_2.zip": {
+      "ref": "bench",
+      "commit": "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "blob": "70b6c4c10f356f7b60a0450b9c03f568c47e9b28",
+      "size": 87622656,
+      "sha256": "05906676897e0619553888062246fdbd6ee6484ee2ded453714d87be824cd48c",
+      "lfs": true
+    },
+    "research/rf_lp_selected_7_datasets_20261002/RF_LP_SELECTED_7_DATASETS_20261002_PART1_of_2.zip": {
+      "ref": "bench",
+      "commit": "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "blob": "e707f0b2629c36445ac4f44f56af6f45b8b9cf47",
+      "size": 80651826,
+      "sha256": "09301a612b6bc17a501fc551fca67afd85ee278f18da18d47ed12f37d5b3cf91",
+      "lfs": true
+    },
+    "data/b_c2_r13_20261211/station_sweep/DATA_FUSION_20261206/rf_probes_r5.csv": {
+      "ref": "c2",
+      "commit": "b2438d92d12e396defb014817c4ec099623e49ab",
+      "blob": "454623cd34b3d8f7d1834385ff7a00a6757f2d59",
+      "size": 29125022,
+      "sha256": "04afdf92fcc248d24ebf3301402fd3381c3fc7d50e22b72d37d395a77fa398d7",
+      "lfs": true
+    },
+    "CIR_RAW_R5_SWEEP_R30_DRIVE_20261214.zip": {
+      "ref": "sweep",
+      "commit": "ec42188d424127f4aaba88cd75d3b4ea25891983",
+      "blob": "117c8e300931d935691767e6e416c028e373cdb7",
+      "size": 389241866,
+      "sha256": "e0dfe034ba89efdf9fd4431300829d4cfcc762fcc912fa85fd8094f52ffed5f0",
+      "lfs": true
+    }
+  }
+}
+
+===== R5_sweep.csv (header + 3 rows) =====
+frame_id,source_id,session,txn,begin_us,sequence,valid_pair,complete_triplet,txn_ok,dt_B_minus_A_ms,tx_dt_B_minus_A_ms,s,s_pair_only,angle_deg,s_from_probe_csv,has_cir_A,has_cir_B,has_cir_repeat,rx_hw_A,rx_hw_B,rx_hw_repeat,esp_us_A,esp_us_B,esp_us_repeat,fp_index_A,fp_index_B,fp_index_repeat,fp_dbm_A,fp_dbm_B,fp_dbm_repeat,cir_slot_A,cir_slot_B,cir_slot_repeat
+0,0,517698750,0,93786259,ABA,True,True,True,31.999817833533655,32.0,-0.14151633174868408,-0.15563158506171276,0.0,-0.1415209004979529,True,True,True,474849351222,476894062782,478938774292,93798025,93830048,93862027,746.15625,748.40625,749.75,-97.7410116962,-96.378137458,-97.4937830457,0,1,2
+1,0,517698750,1,94086215,BAB,True,True,True,-31.999815892928687,-32.0,-0.12670980532293366,-0.12958268107495485,0.0,-0.1267086351244642,True,True,True,496059710845,494014999409,498104422269,94129973,94097966,94161948,743.390625,743.078125,743.265625,-97.655234553,-96.5233295392,-96.574218844,1,0,2
+2,0,517698750,2,94386189,ABA,True,True,True,31.999814593975362,32.0,-0.14194280278217816,-0.12330047662297967,0.0,-0.14193901261788663,True,True,True,513185036350,515229747703,517274459052,94397964,94429962,94462015,746.28125,745.296875,744.125,-97.3939019557,-96.3174502286,-97.7300642381,0,1,2
+
+===== R5_aA_m45.csv (header + 3 rows) =====
+frame_id,pose_id,t_s,dt_B_minus_A_ms,fp_index,fp_index_los,s,s_los,abs_error_before,range_m,range_los_m
+0,0,0.0,0.0,21,21,0.07362127057375671,0.07758984694074793,0.003968576366991217,3.1405974348997305,3.1405974348997305
+1,1,0.2,0.0,21,20,0.06733439321372747,0.08302548021540047,0.015691087001673,3.1405974348997305,2.991045176094982
+2,2,0.4,0.0,21,20,0.051892474942538784,0.08180772320249334,0.029915248259954556,3.1405974348997305,2.991045176094982
+
+===== absorber_03.csv (header + 3 rows) =====
+frame_id,source_id,session,txn,begin_us,sequence,valid_pair,complete_triplet,txn_ok,dt_B_minus_A_ms,tx_dt_B_minus_A_ms,s,s_pair_only,gt_distance_m,has_cir_A,has_cir_B,has_cir_repeat,rx_hw_A,rx_hw_B,rx_hw_repeat,esp_us_A,esp_us_B,esp_us_repeat,fp_index_A,fp_index_B,fp_index_repeat,fp_dbm_A,fp_dbm_B,fp_dbm_repeat,cir_slot_A,cir_slot_B,cir_slot_repeat
+0,0,344540073,0,9895546557,ABA,True,True,True,7.999984068259215,8.0,0.3691058205829378,0.33075849219250064,1.040024,True,True,True,97454704113,97965883895,98477063600,9895558305,9895566322,9895574322,744.203125,744.171875,751.1875,-78.9572103876,-81.9423741604,-78.2284631997,0,1,2
+1,0,344540073,1,9895846521,ABA,True,True,True,7.999983661358173,8.0,0.292811144379107,0.23335205612763757,1.040024,True,True,True,116618208548,117129388304,117640567994,9895858160,9895866155,9895874145,748.875,748.6875,747.34375,-78.0002386541,-80.0651495233,-76.9530411453,0,1,2
+2,0,344540073,2,9896146513,ABA,True,True,True,7.999983254457131,8.0,0.23978878576376966,0.12337913419105809,1.040024,True,True,True,135788690347,136299870077,136811049748,9896158171,9896166168,9896174148,751.109375,750.640625,748.625,-78.8361188613,-79.9132643534,-76.9461571617,0,1,2
+
+===== reflection_02.csv (header + 3 rows) =====
+frame_id,source_id,session,txn,begin_us,sequence,valid_pair,complete_triplet,txn_ok,dt_B_minus_A_ms,tx_dt_B_minus_A_ms,s,s_pair_only,gt_distance_m,has_cir_A,has_cir_B,has_cir_repeat,rx_hw_A,rx_hw_B,rx_hw_repeat,esp_us_A,esp_us_B,esp_us_repeat,fp_index_A,fp_index_B,fp_index_repeat,fp_dbm_A,fp_dbm_B,fp_dbm_repeat,cir_slot_A,cir_slot_B,cir_slot_repeat
+0,0,3610179043,0,9151849780,ABA,True,True,True,7.999988450270433,8.0,-0.2529364037919764,-0.12259036773243022,1.040024,True,True,True,952880487841,953391667903,953902847908,9151861450,9151869463,9151877461,750.953125,747.546875,751.0,-78.7632279816,-77.6930388449,-81.5556070564,0,1,2
+1,0,3610179043,1,9152149683,ABA,True,True,True,7.999988293770032,8.0,-0.16841245337323343,-0.3457736822073105,1.040024,True,True,True,972045169197,972556349249,973067529243,9152161373,9152169373,9152177363,745.140625,749.578125,744.609375,-81.162763533,-78.0303233292,-78.311469335,0,1,2
+2,0,3610179043,2,9152449631,ABA,True,True,True,7.99998782426883,8.0,-0.16004444533781376,-0.28872704380430697,1.040024,True,True,True,991214370276,991725550298,992236730258,9152461330,9152469327,9152477322,743.875,747.59375,750.71875,-79.4461218798,-76.8648754214,-77.3407061623,0,1,2
+
+===== 2026-12-15 | CIR_diagnostics_KO.md | s_PRIMARY 추가 대조 결과 =====
+# CIR 샘플과 전체본을 함께 쓰는 법
+
+원본 패키지의 README_KO.md에는 당시 s_PRIMARY를 대조하지 못했다고 적혀 있습니다. 이번에 GitHub 재보정 브랜치에서 기준표를 찾아 원시 기록과 대조했습니다. 아래 내용은 기존 안내문에 덧붙이는 확인 결과입니다.
+
+## 샘플에서 전체본으로 옮기기
+
+여섯 데이터셋 모두 샘플과 전체본의 로더, NPZ 키와 자료형, CSV 열 이름과 순서가 같습니다. 데이터셋별로 frame_id를 맞춰 128행을 대조하니 모든 배열과 CSV 값도 일치했습니다. R5_sweep의 샘플은 전체본 0~135번 중에서 고른 128행입니다. 처음 128행을 그대로 자르면 일부 행이 어긋납니다.
+
+R5_sweep 전체본은 29,509행입니다. valid_pair로 두 포트를 모두 받은 28,603행을 고를 수 있습니다. 기존 probe 표와 연결된 28,183행을 고르려면 np.isfinite(x["s_from_probe_csv"])를 쓰세요. 세 번째 probe까지 모두 요구하면 이 중 162행이 빠집니다. 진단 NPZ의 행 순서는 sample 폴더에서는 같은 이름의 샘플에, full 폴더에서는 같은 이름의 전체본에 맞췄습니다. 원본과 frame_id를 대조한 뒤 마스크를 적용하세요.
+
+## 정규화와 FP 인덱스
+
+R5_sweep.csv에는 RXPACC, FP_AMPL1–3, AGC 레지스터, s_PRIMARY가 없습니다. 기존 NPZ에는 rxpacc가 있고 추가 진단 NPZ에는 f1, f2, f3, cir_pwr, std_noise, 보정 전 FP·RX 전력도 있습니다. 실측 네 세트의 모든 저장 probe에서 fp_index × 64가 원본 fp_raw와 일치했습니다. 소수부는 1/64탭 단위로 보존돼 있습니다.
+
+AGC 레지스터 값은 확인하지 못했습니다. C2와 R5에서 cir_saturated_samples는 모두 0이지만 이 값만으로 수신 전력의 압축을 배제할 수 없습니다. bench의 해당 필드는 기록이 없어 −1로 표시했습니다. calibration 폴더의 곡선은 흡수체 세트 03·04·05로 맞춘 FP 전력 보정 후보입니다. 송신 단계는 명목 2 dB로 가정했습니다. 복소 I/Q 진폭에 곧바로 곱할 계수는 검증되지 않았습니다.
+
+## s_PRIMARY의 단위
+
+R5_pose_PRIMARY.csv에는 정차 위치와 각도별로 한 행씩 있습니다. 원본 해시로 연결한 899개 중 기준값이 있는 895개를 재현했고 최대 절대차는 3.33 × 10⁻¹⁶입니다. 나머지 4개는 보정에 쓸 거래가 15개 미만이라 기존 표에도 값이 없습니다. R5에서는 probe별 보정 전력을 dBm 단위로 소수점 넷째 자리까지 반올림한 뒤 거래 안에서 포트별로 평균합니다. 거래별 s를 다시 평균한 값이 위치·각도별 s_PRIMARY입니다. 한 거래의 s와 직접 비교하지 마세요.
+
+R5 진단 파일에서 primary_used가 참인 26,090행이 이 평균에 쓰였습니다. s_primary_txn_rebuilt는 평균을 내기 전의 재계산값입니다. primary_pose_row를 R5_pose_PRIMARY.csv의 pose_row와 연결하세요. −1은 대응하는 기준 행이 없다는 뜻입니다. C2에서는 포트별로 전력을 mW 단위로 평균해 거래별 s_PRIMARY를 구했습니다. 게시된 1,407행 모두에서 값이 일치했습니다. 기존 패키지의 s는 그대로 두었습니다.
+
+## 결선과 기하
+
+네 실측 세트 모두 A는 ctrl=1, B는 ctrl=0입니다. 실제 안테나 결선이 네 세트에서 동일한지, A와 B가 각각 어느 편파인지는 확인하지 못했습니다. 시뮬레이션의 +45°·−45°를 실측에 그대로 적용하지 마세요.
+
+두 bench 세트는 각각 17개 세션에 송수신 거리 1.040024 m가 기록돼 있습니다. 사용자가 제공한 거리입니다. 송수신기 높이, 반사면 위치와 방향, 편파 각도는 확인되지 않았습니다. 파일명의 25 cm만으로 반사 지연을 정할 수 없습니다. geometry.json의 복도 모형은 앵커 높이 1.8 m, 태그 높이 0.232 m를 씁니다. 이 수치는 C2와 R5 복도 자료에만 해당합니다.
+
+===== calibration/rx_indexed_correction.json =====
+{"note":"RX-level-indexed FP correction from bench power sweep (RF_LP_SELECTED_7_DATASETS, absorber sets in3-5, nominal 2 dB TX steps). fwd(x,x0,w,s)=x-(1-s)*w*log(1+exp((x-x0)/w)). x=inverse of fwd(.,x0r,wr,sr) at rx_dbm_uncorrected; u=x-k; fp_true=fp_dbm_uncorrected+(u-fwd(u,x0f,wf,sf)). Per-probe, then per-txn port mean dB, D=A-B, s=tanh(D ln10/20).",
+ "params_sr0.05_sf0.05":{"x0r":-79.678,"wr":7.989,"x0f":-84.693,"wf":5.927,"k":2.697,"sr":0.05,"sf":0.05},
+ "grid":{"0.02_0.05":[-79.115,8.166,-84.693,5.927,2.734],"0.1_0.05":[-80.646,7.672,-84.693,5.927,2.632],"0.2_0.2":[-82.69,6.937,-87.194,4.721,2.849],"0.3_0.2":[-84.875,6.041,-87.194,4.721,2.67]},
+ "nine_station_result":{"current":{"eta_mean":0.852,"eta_std":0.120,"h6_abs_mean":0.110,"rms_mean":0.168},"rxidx_0.05_0.05":{"eta_mean":0.897,"eta_std":0.066,"h6_abs_mean":0.046,"rms_mean":0.129},"rxidx_0.3_0.2":{"eta_mean":0.861,"eta_std":0.083,"h6_abs_mean":0.067,"rms_mean":0.137}}}
+
+===== calibration/bench_medians.csv =====
+,fp_raw,fp_raw,rx_raw,rx_raw
+port,A,B,A,B
+P,,,,
+0,-84.928,-86.274,-81.495,-84.882
+1,-85.566,-87.403,-82.288,-86.279
+2,-86.209,-88.939,-83.095,-88.018
+3,-86.477,-89.64,-83.48,-88.824
+4,-86.787,-90.584,-83.93,-89.847
+5,-87.908,-92.764,-85.404,-92.204
+6,-88.754,-94.15,-86.416,-93.672
+7,-90.194,-94.587,-88.095,-94.223
+8,-92.335,-97.08,-90.468,-96.89
+
+===== sample/R5_sweep_diag_first3.csv =====
+frame_id,source_id,session,txn,has_cir_A,has_cir_B,has_cir_repeat,rx_hw_A,rx_hw_B,rx_hw_repeat,ctrl_A,ctrl_B,ctrl_repeat,cir_slot_A,cir_slot_B,cir_slot_repeat,fp_index_A,fp_index_B,fp_index_repeat,rxpacc_A,rxpacc_B,rxpacc_repeat,fp_dbm_A,fp_dbm_B,fp_dbm_repeat,cir_crc_A,cir_crc_B,cir_crc_repeat,f1_A,f1_B,f1_repeat,f2_A,f2_B,f2_repeat,f3_A,f3_B,f3_repeat,std_noise_A,std_noise_B,std_noise_repeat,fp_raw_A,fp_raw_B,fp_raw_repeat,cir_pwr_A,cir_pwr_B,cir_pwr_repeat,cir_saturated_samples_A,cir_saturated_samples_B,cir_saturated_samples_repeat,rx_dbm_A,rx_dbm_B,rx_dbm_repeat,fp_dbm_uncorrected_A,fp_dbm_uncorrected_B,fp_dbm_uncorrected_repeat,rx_dbm_uncorrected_A,rx_dbm_uncorrected_B,rx_dbm_uncorrected_repeat,fp_primary_dbm_A,fp_primary_dbm_B,fp_primary_dbm_repeat,primary_pose_row,primary_used,s_primary_txn_rebuilt
+0,0,517698750,0,True,True,True,474849351222,476894062782,478938774292,1,0,1,0,1,2,746.15625,748.40625,749.75,230,240,233,-97.7410116962,-96.378137458,-97.4937830457,3682651588,766917753,14118942,551,642,871,889,1265,1035,1013,1071,688,12,12,12,47754,47898,47984,59,58,61,0,0,0,-92.1209373411,-92.5648456357,-92.0887208075,-97.7410116962,-96.378137458,-97.4937830457,-92.1209373411,-92.5648456357,-92.0887208075,-96.51025990668765,-95.24617262062215,-96.25551622183562,0,True,-0.13012541565473043
+1,0,517698750,1,True,True,True,496059710845,494014999409,498104422269,1,0,0,1,0,2,743.390625,743.078125,743.265625,230,227,232,-97.655234553,-96.5233295392,-96.574218844,3684903272,1660882003,247127611,755,697,726,984,892,1109,790,1205,1032,12,16,12,47577,47557,47569,59,49,52,0,0,0,-92.1209373411,-92.8134570807,-92.7446269986,-97.655234553,-96.5233295392,-96.574218844,-92.1209373411,-92.8134570807,-92.7446269986,-96.42448276348765,-95.44300484514596,-95.47985056603173,0,True,-0.11042311035373255
+2,0,517698750,2,True,True,True,513185036350,515229747703,517274459052,1,0,1,0,1,2,746.28125,745.296875,744.125,227,233,236,-97.3939019557,-96.3174502286,-97.7300642381,2162024911,2652025028,2793869150,579,638,527,1050,1249,886,894,1026,1084,12,12,12,47762,47699,47624,57,55,62,0,0,0,-92.1566693243,-92.5383922627,-92.1292239015,-97.3939019557,-96.3174502286,-97.7300642381,-92.1566693243,-92.5383922627,-92.1292239015,-96.17142890476708,-95.17983944159029,-96.50123763256398,0,True,-0.13236570756260493
+
+===== R5_pose_PRIMARY.csv (header + 3 rows) =====
+pose_row,source_id,station,station_id,rf_dir,psi_deg,nominal_deg,x_m,y_m,dx_m,n_transactions_current,n_transactions_common,missing_rx_transactions,eligible_recal,s_CURRENT,s_PRIMARY,s_SENS,raw_sha256,s_CURRENT_rebuilt,err_CURRENT,s_PRIMARY_rebuilt,err_PRIMARY
+0,0,R5/campaign/P001,P001,P001,2.1,0,2.0449,0.0052,-3.3137,27,27,0,True,-0.10841279260193036,-0.08298811843922757,-0.08536867267596147,776cddca124b275e18564ae98e0843e9992517ff2eeef83ebf840fb206fe3838,-0.10841279260193037,1.3877787807814457e-17,-0.08298811843922757,0.0
+1,1,R5/campaign/P001,P001,P002,12.635,10,2.0449,0.0052,-3.3137,30,30,0,True,-0.3395186328658955,-0.35001590608117433,-0.3486753885610189,601a267210b204c6aa85a530bfc92cb5d8f0ab533cf80f7847a7914a1a943dd4,-0.3395186328658955,0.0,-0.3500159060811743,5.551115123125783e-17
+2,2,R5/campaign/P001,P001,P003,22.162,20,2.0449,0.0052,-3.3137,28,28,0,True,-0.626364464099132,-0.6204712276076467,-0.6215270910677425,4b872ec0fc9b1e76e9cc34d2f890ea3d0239e853627912b1de03a7293cbf50dd,-0.626364464099132,0.0,-0.6204712276076466,1.1102230246251565e-16
+
+===== C2_txn_PRIMARY.csv (header + 3 rows) =====
+frame_id,txn,begin_us,s_CURRENT,s_PRIMARY,s_PRIMARY_rebuilt,primary_used
+0,0,15080405042,0.11404,0.16801,0.16801,True
+1,1,15080705000,0.14791,0.17657,0.17657,True
+2,2,15081004984,0.12015,0.17644,0.17644,True
+
+===== diagnostic_schema.json (definitions) =====
+{
+  "source": "Same frame_id, source_id, session and txn as the corresponding unpacked NPZ. Use sample/ for CIR_quickstart_128.zip, full/ for CIR_measured_IQ.zip. Raw captures use a different format.",
+  "slot_axis": [
+    "A",
+    "B",
+    "repeat"
+  ],
+  "missing": "Mask absent slots with has_cir before computing. Unrecorded new integer diagnostics use -1, floating diagnostics use NaN. The original NPZ fields retain their own fill values.",
+  "field_notes": {
+    "fp_raw": "raw fixed-point FP_INDEX = 64 * fp_index in diagnostic NPZ only. In fit_bench_curves.py and bench_medians.csv fp_raw instead denotes uncorrected FP power (dBm).",
+    "f1,f2,f3": "FP_AMPL1, FP_AMPL2, FP_AMPL3 (per reception)",
+    "rxpacc": "RXPACC (per reception)",
+    "fp_dbm_uncorrected": "10*log10((f1**2 + f2**2 + f3**2)/rxpacc**2) - 113.77",
+    "rx_dbm_uncorrected": "10*log10(cir_pwr*131072/rxpacc**2) - 113.77. Cast integers to float64 before squaring or multiplying. 83 received R5 probes lack a finite RX level.",
+    "fp_dbm,rx_dbm": "Firmware estimate from uncorrected p in dBm: p + 2.3334*max(p + 88, 0).",
+    "fp_primary_dbm": "PRIMARY candidate in calibration/recal.py using fp_dbm_uncorrected and rx_dbm_uncorrected. C2 and R5 only.",
+    "cir_saturated_samples": "Reported count for a received CIR. Zero does not exclude RF compression, -1 means unavailable. No AGC register found in checked per-reception records.",
+    "primary_pose_row": "R5 only. Index into pose_row of R5_pose_PRIMARY.csv. -1 means there is no reference row. Check eligible_recal and s_PRIMARY as well.",
+    "primary_used": "Used for a published PRIMARY label. Independent of valid_pair and s_from_probe_csv selection.",
+    "s_primary_txn_rebuilt": "Recomputed only on primary_used. For R5 this is a component of the station-angle average, not a published per-frame label.",
+    "s_PRIMARY": "C2 NPZ and C2_txn_PRIMARY.csv have transaction values. R5_pose_PRIMARY.csv has station-angle values. Neither is same-frame LoS truth."
+  },
+  "R5_aggregation": "For txn_ok and all three finite fp_primary_dbm, round each with Python round(float(v),4), average dBm within port, compute tanh((A-B)*ln(10)/20), average over transactions in the same matched source (>=15). Use the full data to reproduce published pose means.",
+  "C2_aggregation": "For eligible transactions convert unrounded corrected dBm to mW first, average within each port and round (A-B)/(A+B) to 5 decimals."
+}

@@ -1,0 +1,467 @@
+# CIR v4 구현 전 확인 사항
+
+현재 측정 패키지의 주행 자료 중 R13 C2(Zigzag) 한 건만 바로 쓸 수 있습니다. C2는 부분 주행으로 99단계 중 17단계까지만 기록됐습니다. 이번에는 R5 정지 스윕으로 모델을 맞추고 C2에서 여섯 기법을 비교하는 방안을 권합니다. R13 B(Loop)와 별도 실험인 R30 여섯 주행의 원시 파일도 확인했습니다. 현재 패키지에는 이들 주행 자료가 C2와 같은 형식의 NPZ로 들어 있지 않습니다.
+
+## EKF에 넘길 표
+
+정지 스윕의 중간 결과인 station_sweep_points_recal.csv에는 899개 자세가 있습니다. 이 중 895개 자세에서 거래 26,090건을 사용합니다. 모델을 맞출 때는 station 전체 이름으로 26개를 구분해야 합니다. 짧은 station_id로 묶으면 P013, P019, P020, P021에서 서로 다른 기록이 합쳐져 22개만 남습니다.
+
+run_recal_ekf.py는 station_model_recal.csv에서 모델 계수를 읽고 zone_table_recal.csv에서 구간별 잡음 값을 읽습니다. 원본의 M5 PRIMARY에서 Near, Mid, Far의 LOSO RMS는 각각 0.185504, 0.201450, 0.298617입니다. 이 조건에서 Far가 악화되지 않았는지 판단할 때는 원본 표의 반올림 전 값과 비교하세요. 제안한 0.311을 상한으로 쓰면 일부 악화도 통과합니다.
+
+주행 표 rf_txn_C2_recal.csv는 원본 1,524행과 앞 34열의 순서와 값을 그대로 유지합니다. C2.npz의 1,415행을 txn과 begin_us로 연결하면 1,407건이 유효합니다. 나머지 8건은 ok가 False이고 CSV에만 있는 109건은 ok가 비어 있습니다. 행 번호만으로 두 표를 연결하면 관측 시각이 어긋납니다.
+
+## 거리와 잡음 처리
+
+R5 거래별 거리표의 range_direct_m은 보정 전 거리입니다. 최솟값이 1.9432 m여서 1.76 m 미만을 Near로 두면 한 건도 전환되지 않습니다. 기하 하이브리드를 비교하려면 R5와 C2에 공통으로 쓸 거리 보정식과 결측 처리 방법을 먼저 정해야 합니다. 원본 C2 필터는 거리를 갱신할 때 pair_leg가 A인 행만 사용합니다. 전환에 참위치나 dx_m을 쓰면 주행 중 얻을 수 없는 정보가 들어갑니다.
+
+원본은 B와 C2를 함께 실행하고 CURRENT, PRIMARY, SENS를 비교합니다. 시드는 10부터 29까지이며 초기 오차의 표준편차는 x와 y 각각 0.1 m, 방위각 3°입니다. 원본에서 PRIMARY의 구간별 분산은 LOSO RMS의 제곱과 sigma_p의 제곱을 더한 값입니다. 필터는 여기에 kappa_s(7.309)를 별도로 적용합니다. 고정 조건에서 잡음 설정을 통제하려면 구간별 분산과 kappa_s를 모두 PRIMARY에 맞추고 횡방향 배율도 동일하게 유지하세요.
+
+이번에 제공하는 코드는 원본 인터페이스 확인용입니다. C2 단독 실행, 여섯 기법의 잡음 조건별 비교, 시드별 결과 저장은 별도 구현이 필요합니다. v4는 실행하지 않았습니다.
+
+## CSV headers (verbatim)
+
+[out/station_sweep_points_recal.csv]   899 rows x 29 columns
+station,station_id,dx_m,x_m,y_m,rf_dir,psi_deg,nominal_deg,yaw_source,meas_A_dbm,meas_B_dbm,meas_A_probe_n,meas_B_probe_n,s_meas,s_sim,n_transactions_current,n_transactions_common,missing_rx_transactions,eligible_recal,raw_file,raw_sha256,s_CURRENT,packet_std_CURRENT,s_PRIMARY,packet_std_PRIMARY,s_SENS,packet_std_SENS,s_CURRENT_common,packet_std_CURRENT_common
+
+[out/rf_txn_C2_recal.csv]   1524 rows x 38 columns
+txn,ok,failure,pair_leg,probe_sequence,begin_us,t_begin_mono_ns,t_begin_wall_ns,n_A,n_B,fp_A_dbm,fp_B_dbm,fp_A_dbm_uncorrected,fp_B_dbm_uncorrected,rx_A_dbm,rx_B_dbm,s,D_db,P_dbm,poll_fp_dbm,range_direct_m,range_direct_ci3_m,range_a_direct_m,range_b_direct_m,range_ci_inst_m,range_ci3_m,anchor_fp_dbm,anchor_rx_dbm,anchor_ok,anchor_failure,anchor_range_direct_m,x_m,y_m,fit_gap_s,s_CURRENT,s_PRIMARY,s_SENS,s_common_valid
+
+[out/station_model_recal.csv]   78 rows x 12 columns
+station,dx,dy,c0,a,b,e0,ea,eb,r_med,rbias,calibration
+
+[out/zone_table_recal.csv]   18 rows x 14 columns
+model,zone,loso_s_rms,loso_r_rms,R_ss,R_rr,calibration,sigma_p,sigma_p_empirical,n_poses,baseline_common_loso_s_rms,baseline_common_sigma_p,baseline_common_n_poses,baseline_published_loso_s_rms
+
+[inputs/ekf_export/rf_txn_C2.csv]   1524 rows x 34 columns
+txn,ok,failure,pair_leg,probe_sequence,begin_us,t_begin_mono_ns,t_begin_wall_ns,n_A,n_B,fp_A_dbm,fp_B_dbm,fp_A_dbm_uncorrected,fp_B_dbm_uncorrected,rx_A_dbm,rx_B_dbm,s,D_db,P_dbm,poll_fp_dbm,range_direct_m,range_direct_ci3_m,range_a_direct_m,range_b_direct_m,range_ci_inst_m,range_ci3_m,anchor_fp_dbm,anchor_rx_dbm,anchor_ok,anchor_failure,anchor_range_direct_m,x_m,y_m,fit_gap_s
+
+[R5_range_direct_PRIMARY.csv]   26090 rows x 8 columns
+frame_id,source_id,pose_row,station,rf_dir,txn,pair_leg,range_direct_m
+
+[archive/drive_residuals_recal.csv]   48 rows x 9 columns
+run,calibration,model,zone,n_txn,n_pairs,rms,lag1_corr,kappa_s_diagnostic
+
+[archive/ekf_recal_summary.csv]   144 rows x 24 columns
+run,plan_name,basis,arm,t0_mono,duration_s,path_m,included,route_complete,n_txn,kappa_s,head_rmse_deg,head_p95_deg,last60_rmse_deg,xy_rmse_cm,nees3,mirror_seeds,model,calibration,segment,eval_start_mono,eval_end_mono,filter_end_mono,n_eval_txn
+
+[CIR-v4-IO-01 | Read-only reference for the proposed comparison]
+Repository  myoungsunk/sionna-resimulation
+Recal       https://github.com/myoungsunk/sionna-resimulation/tree/d74370a5bcdcb331b400d5a2402add79b313534d/research/awpl_rxlevel_recal_mw_20261213
+Filter      fd350ad2dde07a2c541e37e3760d304cc6f206f7
+R13         b2438d92d12e396defb014817c4ec099623e49ab
+R30 archive ec42188d424127f4aaba88cd75d3b4ea25891983
+
+[Original command syntax | requires a complete stage]
+python run_recal_ekf.py S2 STAGE --out OUT
+python run_recal_ekf.py S3 STAGE --out OUT
+S2 -> drive_residuals_recal.csv
+S3 -> ekf_recal_summary.csv + recal_judgement.txt
+The attached scripts and CSV examples are interface references. Full replay needs upstream modules, B+C2 data, map/odometry/gyro and truth inputs, EQ5 data, route metadata, sweep_txn.pkl, mapicp_B.pkl and mapicp_C2.pkl. The original CLI requires both drives. To run C2 alone, adapt the run loop, stage dependencies, coverage checks and judgement. Keep the original archived results separate.
+
+[Keys and invariants]
+R5 pose key (station, rf_dir). Join R5_sweep_diag.primary_pose_row to R5_pose_PRIMARY.pose_row after primary_used.
+R5_range_direct_PRIMARY.csv is an extra lookup for the 26,090 retained transactions, one row per R5 frame_id. Source rf_probes_r5.csv, non-POLL probes, join (new_name=station, rf_dir, txn), 3 identical direct ranges per transaction. No calibration or clipping applied. Do not use position truth as a runtime switch.
+Station model key (calibration, station). M4 uses c0,a,b. M5 uses e0,ea,eb from the signed EQ5 fit. Both triples required. Preserve all 26 identities.
+Zone table key (calibration, model, zone). PRIMARY rss[z] = loso_s_rms[z]^2 + sigma_p[z]^2. Changing only the R_ss CSV column has no effect. Variant A multiplies rss by kappa_s and a lateral variance factor from DYF = [1,1.68,1.27]. S2 lag1_corr and kappa_s_diagnostic are drive diagnostics, not sweep-calibrated inputs.
+C2 join (txn, begin_us). Preserve the original 34 columns and 1,524 rows exactly. Append s_CURRENT,s_PRIMARY,s_SENS,s_common_valid. Enforce the same valid mask, finite |s| <= 1, and s_CURRENT equal to the old s on valid rows. Preserve the original s. C2 PRIMARY max absolute difference vs C2_txn_PRIMARY.csv on the 1,407 valid rows = 0.
+Original extraction differs by dataset. station_recal.s_from_ports averages corrected dBm rounded per probe to 4 decimals by ctrl. drive_recal.mw_s averages linear mW by A/B and rounds s to 5 decimals. Document any change to either aggregation when establishing a common v4 baseline.
+Original C2 R2/full H2 M5 window starts at 25955.867 s (monotonic), n_txn = n_eval_txn = 1375. The input has 1407 valid rows before this time restriction. The 20 seeds vary initialization within one recording.
+Archive only, R2/full H2 M5 median heading RMSE (degrees), CURRENT -> PRIMARY
+B   3.667149 -> 5.851413
+C2  3.451527 -> 2.157214
+Archived decision for PRIMARY and SENS was reject under that version's two-drive rule. No v4 result or adoption decision is implied.
+The supplied run_recal_ekf.py is the original runner. The six-method comparison, fixed/matched variance control, per-seed exports, IQR, worst seed, and peak heading error require changes. Capture per-seed errors before summary_row aggregates them.
+
+[BEGIN run_recal_ekf.py]
+"""Run S2 residual diagnostics or S3 v5 replay with fixed range inputs."""
+
+import argparse
+import os
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import pandas as pd
+
+
+RUNS = ("B", "C2")
+CALIBRATIONS = ("CURRENT", "PRIMARY", "SENS")
+MODELS = ("M5", "M4")
+ARMS = ("H0", "H1", "H2", "H2s")
+ZONES = ("near", "mid", "far")
+COEFFICIENTS = ["c0", "a", "b", "e0", "ea", "eb"]
+BOX_OFFSET = {"B": 49.8, "C2": 41.7}
+B_LAP_BOUNDARY = 544.2
+KAPPA_S = 7.309
+DYF = np.array([1.0, 1.68, 1.27])
+TIE_DEG = 0.5
+MODEL_MIN_IMPROVEMENT = 0.10
+
+
+def baseline(stage, work):
+    """Keep upstream import outputs separate from its pinned stage and S0 evidence."""
+    code = stage / "code"
+    for name in ("sweep_txn.pkl", "mapicp_B.pkl", "mapicp_C2.pkl"):
+        shutil.copyfile(stage / "work" / name, work / name)
+    (work / "out").mkdir()
+    os.environ.update(BC2_ROOT=str(stage / "inputs"), BC2_WORK=str(work), WORK=str(work),
+                      SR_ROOT=str(stage / "short_inputs"), SR_WORK=str(work),
+                      EQ5_DATA=str(stage / "eq5"))
+    os.environ.pop("TRUTH_DELTA", None)
+    sys.path[:0] = [str(code), str(code / "rs")]
+    import common_rs
+    from ekf_v2 import GATE, SEEDS
+
+    if GATE != 10.83 or list(SEEDS) != list(range(10, 30)):
+        raise ValueError("Upstream EKF gate or seed configuration differs from the handover")
+    return common_rs
+
+
+def filter_with_trace(rs):
+    """Expose additional per-seed diagnostics only at the upstream return statement."""
+    old = 'return per,ex,trace,(np.array([o["t"] for o in out]),eh)'
+    new = ('return per,ex,trace,(np.array([o["t"] for o in out]),eh,exy,NE,\n'
+           '                         np.array([o["ex"] for o in out]),\n'
+           '                         np.array([o["ey"] for o in out]),\n'
+           '                         np.array([o["rb"] for o in out]))')
+    if rs.src.count(old) != 1:
+        raise ValueError("Inspect upstream run_ekf5f return format before using the trace")
+    namespace = dict(rs.run_ekf5f.__globals__)
+    exec(compile(rs.src.replace(old, new), "<upstream run_ekf5f with trace>", "exec"), namespace)
+    return namespace["run_ekf5f"]
+
+
+def station_policies(out, rs):
+    coeff = pd.read_csv(out / "station_model_recal.csv").set_index(["calibration", "station"])
+    zone = pd.read_csv(out / "zone_table_recal.csv").set_index(["calibration", "model", "zone"])
+    if not coeff.index.is_unique or not zone.index.is_unique:
+        raise ValueError("Duplicate station or zone model keys")
+    if set(coeff.index.get_level_values("calibration")) != set(CALIBRATIONS):
+        raise ValueError("Station coefficients must cover the three calibration modes")
+    if set(zone.index) != {(cal, model, z) for cal in CALIBRATIONS for model in MODELS for z in ZONES}:
+        raise ValueError("Zone table must cover all calibration, model, zone combinations")
+
+    policies = {}
+    for cal in CALIBRATIONS:
+        st = rs.ST.copy(deep=True)
+        side = coeff.loc[cal]
+        if set(side.index) != set(st.station):
+            raise ValueError(f"{cal}: station identities differ from the baseline")
+        values = side.loc[st.station, COEFFICIENTS].to_numpy(dtype=float)
+        if not np.isfinite(values).all():
+            raise ValueError(f"{cal}: nonfinite station coefficients")
+        if cal == "CURRENT":
+            np.testing.assert_allclose(values, st[COEFFICIENTS].to_numpy(), atol=5e-7, rtol=0,
+                                       err_msg="CURRENT must retain published station coefficients")
+        else:
+            st[COEFFICIENTS] = values
+        for model in MODELS:
+            noise = zone.loc[cal, model].loc[list(ZONES), ["loso_s_rms", "sigma_p"]].to_numpy(float)
+            rss = np.sum(noise**2, axis=1)
+            if not np.isfinite(noise).all() or np.any(noise < 0) or np.any(rss <= 0):
+                raise ValueError(f"{cal} {model}: invalid s noise parameters")
+            if cal == "CURRENT":
+                rss = rs.ZS[model]
+                np.testing.assert_allclose(noise[:, 0]**2 + rs.SIG_SP**2, rss, atol=1e-7, rtol=0,
+                                           err_msg="CURRENT must retain published LOSO")
+            policies[cal, model] = rs.Model4(st, model, "elev"), rss
+    return policies, zone
+
+
+def drive_input(out, stage, rs, run):
+    rs.use_run(run)
+    u, truth, base_loaded = rs.load_run(run)
+    original = pd.read_csv(stage / "inputs" / "ekf_export" / f"rf_txn_{run}.csv")
+    recal = pd.read_csv(out / f"rf_txn_{run}_recal.csv")
+    if recal.columns[:len(original.columns)].to_list() != original.columns.to_list():
+        raise ValueError(f"{run}: baseline CSV columns must be retained in order")
+    pd.testing.assert_frame_equal(recal[original.columns], original, check_dtype=False, check_exact=True)
+    recal = recal.loc[recal.ok.eq(True)]
+    np.testing.assert_array_equal(recal.txn, base_loaded.txn)
+    if not base_loaded.t.is_monotonic_increasing or not np.isfinite(base_loaded.t).all():
+        raise ValueError(f"{run}: baseline transaction time is invalid")
+    original_s = base_loaded.s.to_numpy(float)
+    observations = recal[[f"s_{cal}" for cal in CALIBRATIONS]].to_numpy(float)
+    valid = np.isfinite(observations)
+    np.testing.assert_array_equal(valid, np.repeat(valid[:, :1], len(CALIBRATIONS), axis=1))
+    np.testing.assert_array_equal(valid[:, 0], recal.s_common_valid.to_numpy(dtype=bool))
+    np.testing.assert_array_equal(observations[valid[:, 0], 0], original_s[valid[:, 0]])
+    if np.isinf(observations).any() or np.any(np.abs(observations[valid]) > 1):
+        raise ValueError(f"{run}: invalid s observation")
+    return u, truth, base_loaded, observations
+
+
+def corr(x, y):
+    if len(x) < 2 or np.ptp(x) == 0 or np.ptp(y) == 0:
+        return np.nan
+    return float(np.corrcoef(x, y)[0, 1])
+
+
+def residual_rows(rs, run, truth, x, observations, policies):
+    xx, yy, psi = (np.interp(x.t, truth.t, truth[v]) for v in ("x", "y", "yaw"))
+    zone = rs.zidx(xx - rs.AXd)
+    rows = []
+    for i, cal in enumerate(CALIBRATIONS):
+        for model in MODELS:
+            residual = observations[:, i] - policies[cal, model][0].hs(xx, psi)[0]
+            valid = np.isfinite(residual)
+            for j, label in enumerate((*ZONES, "all")):
+                chosen = valid & (zone == j) if label != "all" else valid
+                paired = chosen[1:] & chosen[:-1]
+                rho = corr(residual[:-1][paired], residual[1:][paired])
+                rows.append(dict(run=run, calibration=cal, model=model, zone=label,
+                                 n_txn=int(chosen.sum()), n_pairs=int(paired.sum()),
+                                 rms=float(np.sqrt(np.mean(residual[chosen]**2))) if chosen.any() else np.nan,
+                                 lag1_corr=rho, kappa_s_diagnostic=(1 + rho)/(1 - rho) if rho < 1 else np.nan))
+    return rows
+
+
+def segment_definitions(rs, run, x, truth):
+    row = rs.STARTS.loc[run]
+    end = min(x.t.max(), truth.t.max())
+    r2 = dict(rs.bases(run, x, truth))["R2"]
+    box = float(row.p01_mono) + BOX_OFFSET[run]
+    boundary = float(row.p01_mono) + B_LAP_BOUNDARY
+    if not (truth.t.min() <= min(r2, box) < max(r2, box) < end):
+        raise ValueError(f"{run}: an evaluation start is outside the usable record")
+    if run == "B" and not box < boundary < end:
+        raise ValueError("B: specified lap split is outside the box interval")
+    return (("R2", r2, end, None), ("box", box, end, boundary if run == "B" else None))
+
+
+def summary_row(meta, run, basis, arm, start, end, model, cal, segment, lo, hi, end_exclusive,
+                truth, obs_t, traces, per):
+    tt, heading, horizontal, nees, *_ = traces
+    def in_window(t):
+        return (t >= lo) & ((t < hi) if end_exclusive else (t <= hi))
+
+    within = in_window(tt)
+    if not within.any():
+        raise ValueError(f"Empty condition {run} {basis} {segment} {arm} {model} {cal}")
+    h, xy, ne, t = heading[within], horizontal[within], nees[within], tt[within]
+    relative_t = t - t[0]
+    last60 = relative_t > relative_t[-1] - 60
+    head_rmse = np.sqrt(np.mean(h**2, axis=0))
+    head_p95 = np.percentile(np.abs(h), 95, axis=0)
+    xy_rmse = np.sqrt(np.mean(xy**2, axis=0))
+    nees_mean = np.mean(ne, axis=0)
+    mirror = (np.abs(h) > 30).mean(axis=0) > 0.10
+    if segment == "full":
+        if not within.all() or not np.array_equal(per.seed, np.arange(10, 30)):
+            raise ValueError(f"{run} {basis}: per-seed or time coverage changed")
+        for expected, actual in ((per.head_rmse, head_rmse), (per.head_p95, head_p95),
+                                 (per.xy_rmse, xy_rmse), (per.nees3, nees_mean), (per.mirror, mirror)):
+            np.testing.assert_array_equal(expected, actual)
+    pose = truth[in_window(truth.t)]
+    route_complete = meta.route_complete
+    return dict(run=run, plan_name=meta.plan_name, basis=basis, arm=arm,
+                t0_mono=start, duration_s=hi-lo, path_m=float(np.hypot(np.diff(pose.x), np.diff(pose.y)).sum()),
+                included=(route_complete == True or hi-lo >= 200), route_complete=route_complete,
+                n_txn=int(in_window(obs_t).sum()), kappa_s=(KAPPA_S if arm in ("H2", "H2s") else np.nan),
+                head_rmse_deg=float(np.median(head_rmse)), head_p95_deg=float(np.median(head_p95)),
+                last60_rmse_deg=float(np.median(np.sqrt(np.mean(h[last60]**2, axis=0)))),
+                xy_rmse_cm=float(100*np.median(xy_rmse)), nees3=float(np.median(nees_mean)),
+                mirror_seeds=int(mirror.sum()), model=model, calibration=cal, segment=segment,
+                eval_start_mono=lo, eval_end_mono=hi, filter_end_mono=end, n_eval_txn=len(t))
+
+
+def filter_rows(rs, run, u, truth, x, observations, policies, traced_ekf):
+    rows = []
+    for basis, start, end, lap in segment_definitions(rs, run, x, truth):
+        control = {}
+        segments = [("full", start, end, False)]
+        if lap is not None:
+            segments += [("lap1", start, lap, True), ("lap2_partial", lap, end, False)]
+        for i, cal in enumerate(CALIBRATIONS):
+            obs = x.assign(s=observations[:, i])
+            for model in MODELS:
+                geometry, rss = policies[cal, model]
+                for arm in ARMS:
+                    per, _, _, traces = traced_ekf(
+                        U=u, X=obs, Tr=truth, model=geometry, arm=arm, t0=start, t1=end,
+                        rss=rss, rrr=rs.RR["elev"], dyf=DYF, variant="A", kappa_s=KAPPA_S,
+                        zupt=True, s_far_off=False,
+                    )
+                    if any(not np.isfinite(value).all() for value in traces):
+                        raise ValueError(f"Nonfinite EKF trace {run} {basis} {arm} {model} {cal}")
+                    if arm in ("H0", "H1"):
+                        if arm not in control:
+                            control[arm] = traces
+                        for actual, expected in zip(traces, control[arm]):
+                            np.testing.assert_array_equal(actual, expected, err_msg=f"{run} {basis} {arm} changed")
+                    for segment, lo, hi, exclusive in segments:
+                        rows.append(summary_row(rs.STARTS.loc[run], run, basis, arm, start, end, model, cal,
+                                                segment, lo, hi, exclusive, truth, x.t, traces, per))
+        print(f"{run} {basis}: H0/H1 seed-by-seed residual and NEES traces identical", flush=True)
+    return rows
+
+
+def filter_verdict(delta):
+    """Changes are new minus CURRENT in degrees, one value per route."""
+    if any(x > TIE_DEG for x in delta):
+        return "채택 안 함"
+    if any(x < -TIE_DEG for x in delta):
+        return "채택"
+    return "차이 없음"
+
+
+def judgement(summary, zone):
+    selected = summary.query("basis == 'R2' and segment == 'full' and arm == 'H2' and model == 'M5'")
+    scores = selected.pivot(index="run", columns="calibration", values="head_rmse_deg").loc[list(RUNS)]
+    deltas = scores[["PRIMARY", "SENS"]].sub(scores.CURRENT, axis=0)
+    decisions = {cal: filter_verdict(deltas[cal]) for cal in ("PRIMARY", "SENS")}
+    lines = ["R2 H2 M5 heading RMSE (deg, seed medians)"]
+    for run in RUNS:
+        lines.append(f"{run} CURRENT={scores.CURRENT[run]:.6f} "
+                     f"PRIMARY={scores.PRIMARY[run]:.6f} ({deltas.PRIMARY[run]:+.6f}) "
+                     f"SENS={scores.SENS[run]:.6f} ({deltas.SENS[run]:+.6f})")
+    lines += [f"{cal} 필터 판정 = {decision}" for cal, decision in decisions.items()]
+    if decisions["PRIMARY"] != decisions["SENS"]:
+        lines.append("최종 필터 판정 = 곡선 위쪽에 의존, 보류")
+    else:
+        lines.append(f"최종 필터 판정 = {decisions['PRIMARY']}")
+    for model in MODELS:
+        for cal in ("PRIMARY", "SENS"):
+            pct = []
+            for z in ("near", "mid"):
+                current = zone.loc[("CURRENT", model, z), "loso_s_rms"]
+                new = zone.loc[(cal, model, z), "loso_s_rms"]
+                pct.append((current - new) / current)
+            label = "모델 개선" if all(value >= MODEL_MIN_IMPROVEMENT for value in pct) else "모델 개선 기준 미달"
+            lines.append(f"{model} {cal} near={pct[0]:+.2%} mid={pct[1]:+.2%} {label}")
+    lines.append("H0/H1 동등성 = PASS (공통 평가 시각, 각 seed 위치·heading 오차, range bias, NEES trace)")
+    return "\n".join(lines) + "\n"
+
+
+def main(step, stage, out):
+    file = out / ("drive_residuals_recal.csv" if step == "S2" else "ekf_recal_summary.csv")
+    decision = out / "recal_judgement.txt"
+    if file.exists() or (step == "S3" and decision.exists()):
+        raise FileExistsError(f"Refusing to overwrite existing {step} outputs")
+    with TemporaryDirectory(prefix="awpl_rxlevel_ekf_", dir=stage.parent) as directory:
+        rs = baseline(stage, Path(directory))
+        policies, zone = station_policies(out, rs)
+        traced = filter_with_trace(rs) if step == "S3" else None
+        rows = []
+        for run in RUNS:
+            u, truth, x, observations = drive_input(out, stage, rs, run)
+            if step == "S2":
+                rows += residual_rows(rs, run, truth, x, observations, policies)
+            else:
+                rows += filter_rows(rs, run, u, truth, x, observations, policies, traced)
+        table = pd.DataFrame(rows)
+        if step == "S2":
+            expected = len(RUNS) * len(CALIBRATIONS) * len(MODELS) * (len(ZONES) + 1)
+            if len(table) != expected or table.duplicated(["run", "calibration", "model", "zone"]).any():
+                raise ValueError("S2 condition coverage is incomplete")
+        else:
+            expected = (4 + 2) * len(CALIBRATIONS) * len(MODELS) * len(ARMS)
+            if len(table) != expected or table.duplicated(["run", "basis", "segment", "arm", "model", "calibration"]).any():
+                raise ValueError("S3 condition coverage is incomplete")
+            verdict = judgement(table, zone)
+            with decision.open("x", encoding="utf-8") as target:
+                target.write(verdict)
+        with file.open("x", newline="", encoding="utf-8") as target:
+            table.to_csv(target, index=False)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("step", choices=("S2", "S3"))
+    parser.add_argument("stage", type=Path)
+    parser.add_argument("--out", type=Path, default=Path(__file__).parent / "out")
+    args = parser.parse_args()
+    main(args.step, args.stage.resolve(), args.out.resolve())
+
+[END run_recal_ekf.py]
+
+[BEGIN filter/code/ekf_v2.py]
+"""EKF v2 (MSK's changes, 2026-12-11):
+- range: HZ fixed at the measured 1.568 m, rbias(dx) absorbs the rest, plus a range-bias state (sigma0 0.1 m);
+- s: kappa_s separate from range (variant A: kappa from residual lag-1 autocorr, (1+rho)/(1-rho));
+     variant B: pose-indexed s-error state, Gauss-Markov in travelled distance (L_d 0.2 m) and heading change (L_psi 10 deg);
+- R_ss(dx,|dy|): zone LOSO variance times a |dy| factor (variance only, no mean correction);
+- range from pair leg A only (leg B range is noisier and slowly varying; set in run_v2.py);
+- Q: ARW 0.08 deg/sqrt(s) and rate random walk 0.0003 deg/s/sqrt(s) from a fit of the gyro-vs-mapICP Allan deviation while driving
+  (angle white noise 0.06-0.07 deg separated out), gyro bias sigma0 0.03 deg/s."""
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from ekf_meas import *
+HZ2=1.568
+ST2=ST.copy(); ST2['rbias']=ST2.r_med-np.sqrt(ST2.dx**2+ST2.dy**2+HZ2**2)
+class Model2(Model):
+    def hr(s,x,y):
+        dx,dy=x-AXd,y-AYd; rh=np.sqrt(dx**2+dy**2+HZ2**2)
+        return rh+np.interp(np.clip(dx,s.dx[0],s.dx[-1]),s.dx,s.RB), dx/rh, dy/rh
+def loso_r2():
+    rows=[]
+    for i,r in ST2.iterrows():
+        Mi=Model2(ST2.drop(i).reset_index(drop=True),'M4'); tt=T[(T.new_name==r.station)&(T.rng>0.5)&(T.rng<15)]
+        e=tt.rng.values-Mi.hr(tt.dx.values+AXd,tt.dy.values+AYd)[0]; rows+=[(r.dx,v) for v in e]
+    L=pd.DataFrame(rows,columns=['dx','e']); L['z']=zidx(L.dx)
+    return L.groupby('z').e.apply(lambda v: np.mean(v**2)).reindex([0,1,2]).values
+DYB=np.array([0.15,0.35])
+def dyfac(dy,fac): return fac[np.searchsorted(DYB,np.abs(dy))]
+def run_ekf2(U,X,Tr,model,arm,t0,t1,rss,rrr,dyf,variant='A',kappa_s=1.0,kappa_r=1.0,
+             arw_deg=0.08,scale=0.01,wheel=0.01,bg0_deg=0.03,bgrw=np.deg2rad(0.0003)**2,rzones=(0,1,2),
+             rb0=0.1,rbrw=0.01**2/100,slow=0.7,Ld=0.2,Lpsi=np.deg2rad(10)):
+    u=U[(U.t>=t0)&(U.t<=t1)].reset_index(drop=True); x=X[(X.t>=t0)&(X.t<=t1)].reset_index(drop=True)
+    S=len(SEEDS); rng=[np.random.default_rng(s) for s in SEEDS]
+    tx,ty,tp=(lambda t: np.interp(t,Tr.t,Tr.x)),(lambda t: np.interp(t,Tr.t,Tr.y)),(lambda t: np.interp(t,Tr.t,Tr.yaw))
+    ARW=np.deg2rad(arw_deg); NS=6; St=np.zeros((S,NS)); a=u.t.iloc[0]
+    St[:,0]=tx(a)+np.array([g.normal(0,0.1) for g in rng]); St[:,1]=ty(a)+np.array([g.normal(0,0.1) for g in rng])
+    St[:,2]=tp(a)+np.array([g.normal(0,np.deg2rad(3)) for g in rng])
+    use_es=(variant=='B')
+    def rs(xx,yy): return rss[zidx(xx-AXd)]*dyfac(yy-AYd,dyf)
+    P=np.zeros((S,NS,NS)); P[:,0,0]=P[:,1,1]=0.01; P[:,2,2]=np.deg2rad(3)**2; P[:,3,3]=np.deg2rad(bg0_deg)**2; P[:,4,4]=rb0**2
+    P[:,5,5]=slow*rs(St[:,0],St[:,1]) if use_es else 0.0
+    ups=(['r'] if arm in ('H1','H2') else [])+(['s'] if arm in ('H2','H2s') else [])
+    xi=0; out=[]; nis={'r':[],'s':[]}; rej={'r':0,'s':0}; nupd={'r':0,'s':0}
+    ut,uw,ud=u.t.values,u.wz.values,u.ds.values
+    for k in range(1,len(u)):
+        dt=ut[k]-ut[k-1]; ds=ud[k]; dpm=0.5*(uw[k]+uw[k-1])*dt
+        dpe=dpm-St[:,3]*dt; pm=St[:,2]+dpe/2; c,s=np.cos(pm),np.sin(pm)
+        St[:,0]+=ds*c; St[:,1]+=ds*s; St[:,2]=St[:,2]+dpe
+        F=np.tile(np.eye(NS),(S,1,1)); F[:,0,2]=-ds*s; F[:,1,2]=ds*c; F[:,2,3]=-dt
+        Q=np.zeros((S,NS,NS)); qs=(wheel*ds)**2+1e-8
+        Q[:,0,0]=qs*c*c+1e-8; Q[:,1,1]=qs*s*s+1e-8; Q[:,0,1]=Q[:,1,0]=qs*c*s
+        Q[:,2,2]=ARW**2*dt+(scale*dpm)**2; Q[:,3,3]=bgrw*dt; Q[:,4,4]=rbrw*dt
+        if use_es:
+            phi=np.exp(-abs(ds)/Ld-abs(dpm)/Lpsi); St[:,5]*=phi; F[:,5,5]=phi; Q[:,5,5]=slow*rs(St[:,0],St[:,1])*(1-phi**2)
+        P=F@P@F.transpose(0,2,1)+Q
+        while xi<len(x) and x.t.iloc[xi]<=ut[k]:
+            row=x.iloc[xi]; xi+=1
+            for q in ups:
+                Hr=np.zeros((S,NS))
+                if q=='r':
+                    zm=row.range_direct_m
+                    if not (0.5<zm<15): continue
+                    if zidx(np.median(St[:,0])-AXd) not in rzones: continue
+                    hv,hx,hy=model.hr(St[:,0],St[:,1]); hv=hv+St[:,4]; Hr[:,0],Hr[:,1],Hr[:,4]=hx,hy,1.0
+                    Rv=kappa_r*rrr[zidx(St[:,0]-AXd)]
+                else:
+                    zm=row.s
+                    if not np.isfinite(zm): continue
+                    hv,hx,hp=model.hs(St[:,0],St[:,2]); Hr[:,0],Hr[:,2]=hx,hp
+                    if use_es: hv=hv+St[:,5]; Hr[:,5]=1.0; Rv=(1-slow)*rs(St[:,0],St[:,1])
+                    else: Rv=kappa_s*rs(St[:,0],St[:,1])
+                nu=zm-hv; PH=np.einsum('sij,sj->si',P,Hr); Sn=np.einsum('si,si->s',Hr,PH)+Rv; ni=nu**2/Sn; ok=ni<=GATE
+                nis[q]+=ni.tolist(); rej[q]+=int((~ok).sum()); nupd[q]+=S
+                K=PH/Sn[:,None]; K[~ok]=0; St=St+K*nu[:,None]
+                IKH=np.tile(np.eye(NS),(S,1,1))-np.einsum('si,sj->sij',K,Hr)
+                P=IKH@P@IKH.transpose(0,2,1)+np.einsum('si,sj->sij',K,K)*Rv[:,None,None]
+            tt=row.t; e=np.stack([St[:,0]-tx(tt),St[:,1]-ty(tt),wrap(St[:,2]-tp(tt))],1)
+            nees=np.einsum('si,sij,sj->s',e,np.linalg.inv(P[:,:3,:3]),e)
+            out.append(dict(t=tt,ex=e[:,0],ey=e[:,1],eh=e[:,2],nees=nees,rb=St[:,4].copy()))
+    eh=np.rad2deg(np.array([o['eh'] for o in out])); exy=np.hypot(np.array([o['ex'] for o in out]),np.array([o['ey'] for o in out]))
+    NE=np.array([o['nees'] for o in out])
+    per=pd.DataFrame(dict(seed=SEEDS,head_rmse=np.sqrt((eh**2).mean(0)),head_p95=np.percentile(np.abs(eh),95,axis=0),
+        xy_rmse=np.sqrt((exy**2).mean(0)),nees3=NE.mean(0),mirror=((np.abs(eh)>30).mean(0)>0.10).astype(int),
+        rb_final=out[-1]['rb']))
+    ex=dict(nis_r=np.mean(nis['r']) if nis['r'] else np.nan,nis_s=np.mean(nis['s']) if nis['s'] else np.nan,
+            rej_s=rej['s']/max(nupd['s'],1),dur_s=u.t.iloc[-1]-u.t.iloc[0])
+    trace=pd.DataFrame(dict(t=[o['t'] for o in out],eh_med=np.median(eh,1),exy_med=np.median(exy,1)))
+    return per,ex,trace
+
+[END filter/code/ekf_v2.py]

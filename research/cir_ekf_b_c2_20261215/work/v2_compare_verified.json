@@ -1,0 +1,81 @@
+{
+  "question": "CIR-134-V2-COMPARE-20261215",
+  "role": "IMPLEMENTER",
+  "scope": "Descriptive comparison of frozen outputs, offline self-check. No new method training, EKF or independent audit. No adoption.",
+  "source": "myoungsunk/sionna-resimulation, frozen v2 products of local script. No local Git checkout.",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "source_run": "0416f8c4-9eb1-458b-8e22-341d4efc8bfd",
+  "source_code": "c47e2c4d525afeb5255e08cd462b49c1d446010fa3ee88aa0b3f945f74b2e75f",
+  "start": "2026-12-15T06:45:02.270259+00:00",
+  "args": [
+    "work/v2_compare.py"
+  ],
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.2.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "script": "44f8072771a8309dbddff966ba18f1c1068c95b38d25e9c164ab3f48686e2757",
+  "inputs": {
+    "01_tracks_134_v2_report.json": "2283976e2e7338ef402bbe4ba92a9611d0b6f542d7a22f9465268e97c5ab74a5",
+    "02_r5_v2_station_summary.csv": "af03c4f4647e09fee2f43225432c7852a9d11ea3025bcb0f6bf87e6f9acefa8d",
+    "03_c2_txn_methods.csv": "9eaf8161ceeba272d039f04e3c3482913f6a22b988d5c4db80de8d9ceee2b455",
+    "R2_aB_m45.npz": "890e5ebfbd4044f1b665872a60d2c7cf07b358f6d994e7536526eb7db4273fa0",
+    "R5_aA_m45.npz": "1ef543099618d5333a926d8a04e5beb43c507b0441e0cd0046893d8453a7c429",
+    "C2.npz": "4f78ef3132949b762987b56412f3a4e20e1983b019132b55790d46c6c67a1823",
+    "diag/geometry.json": "1815a7df2912e23cc4514cfce74af597e3be0ddf3f6430930f8425d71888aef9"
+  },
+  "checks": {
+    "sim_baseline_and_4_neighbors": "PASS on each original frame array and both references. 219 retained frequency bins.",
+    "R5": "176 unique method-station combinations. Pooled zone LOSO verified against v2 to 5 decimal places.",
+    "C2": "Checked predictions from station harmonics on common transactions, matched and fixed model and all zones vs report (within rounding)."
+  },
+  "contract": [
+    "Within-simulation raw frame aggregation of 30/15/10 percent and FP offset estimates against tap/band vs v2 summaries. Pool MAE and squared RMSE by frame count for the remaining six methods.",
+    "R5 LOSO pooled by pose count, equal-station sensitivity, 22 paired scores.",
+    "Rebuild C2 method-specific & common PRIMARY prediction from station coefficients. Compare on the same 1407 rows. Consecutive transaction differences only.",
+    "Exploratory deletion diagnostics: remove one station score without refitting, or one of 10 sequential nearly equal C2 blocks, no independence or significance claim."
+  ],
+  "end": "2026-12-15T06:45:03.744651+00:00",
+  "status": "PASS",
+  "output_sha256": {
+    "C2_blocks.csv": "c2f4c7320a2b4c6a25f2916ad5bfd1b9dc8aa7b65e5fc5c2667c5a67b3a5b83f",
+    "measured.csv": "3e345e6d1e61a74f4d65ba0a87aeaec3d0d96bb32ea84d53c1d0b236064c9c68",
+    "R5_stations.csv": "63060efb103175e2ec92aa54572970d14ae086db677a66610bfd7f366e307085",
+    "simulation.csv": "b27fcff2be7cff82e88515b2995ce985d8c9e590061aae3c9244f2f1c58be2f6"
+  },
+  "figures_script_sha256": "ba0185ca76d8a058a9db2738c6639a8f28272fb9ea6e4b7dd78527c253a00507",
+  "outputs": {
+    "01_simulation.png": "47f6d5db3b44f428d6b68b885eae237cc62625e744e63b10288ec1e4854233be",
+    "02_tail.png": "b26ce8fa8e6da91505f6702b8dc85c10a4ee6d39639e4d004be4915f216bc747",
+    "03_measured.png": "a60cf1eb8f349156e2b56efb149884249dfb1dc98396c0682d23e2a317c7f0dc",
+    "04_3tap.png": "ab6aeb78a230cd6a61c7c56cf694fb6c15bb75a9af6b965d724c4bbde14f4b60",
+    "C2_blocks.csv": "c2f4c7320a2b4c6a25f2916ad5bfd1b9dc8aa7b65e5fc5c2667c5a67b3a5b83f",
+    "CIR_v2_analysis_KO.md": "62fa7568287a3eb660b3ce8b1330c4779514fb26a80a2d4d7022b3dc70c5614e",
+    "CIR_v2_figures.pdf": "be95958a3ce264a16359c1d570b4a5a1a0cca02f99b531a58056bd4afca35859",
+    "measured.csv": "3e345e6d1e61a74f4d65ba0a87aeaec3d0d96bb32ea84d53c1d0b236064c9c68",
+    "R5_stations.csv": "63060efb103175e2ec92aa54572970d14ae086db677a66610bfd7f366e307085",
+    "simulation.csv": "b27fcff2be7cff82e88515b2995ce985d8c9e590061aae3c9244f2f1c58be2f6"
+  },
+  "final_check": "All report links checked. Rendered PDF reviewed. Prose numbers and Latin terms compared. Primary rows and summary checked.",
+  "verified_utc": "2026-12-15T06:49:01.955547+00:00"
+}

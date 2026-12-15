@@ -1,0 +1,1047 @@
+{
+  "source": "Same frame_id, source_id, session and txn as the corresponding unpacked NPZ. Use sample/ for CIR_quickstart_128.zip, full/ for CIR_measured_IQ.zip. Raw captures use a different format.",
+  "slot_axis": [
+    "A",
+    "B",
+    "repeat"
+  ],
+  "missing": "Mask absent slots with has_cir before computing. Unrecorded new integer diagnostics use -1, floating diagnostics use NaN. The original NPZ fields retain their own fill values.",
+  "field_notes": {
+    "fp_raw": "raw fixed-point FP_INDEX = 64 * fp_index in diagnostic NPZ only. In fit_bench_curves.py and bench_medians.csv fp_raw instead denotes uncorrected FP power (dBm).",
+    "f1,f2,f3": "FP_AMPL1, FP_AMPL2, FP_AMPL3 (per reception)",
+    "rxpacc": "RXPACC (per reception)",
+    "fp_dbm_uncorrected": "10*log10((f1**2 + f2**2 + f3**2)/rxpacc**2) - 113.77",
+    "rx_dbm_uncorrected": "10*log10(cir_pwr*131072/rxpacc**2) - 113.77. Cast integers to float64 before squaring or multiplying. 83 received R5 probes lack a finite RX level.",
+    "fp_dbm,rx_dbm": "Firmware estimate from uncorrected p in dBm: p + 2.3334*max(p + 88, 0).",
+    "fp_primary_dbm": "PRIMARY candidate in calibration/recal.py using fp_dbm_uncorrected and rx_dbm_uncorrected. C2 and R5 only.",
+    "cir_saturated_samples": "Reported count for a received CIR. Zero does not exclude RF compression, -1 means unavailable. No AGC register found in checked per-reception records.",
+    "primary_pose_row": "R5 only. Index into pose_row of R5_pose_PRIMARY.csv. -1 means there is no reference row. Check eligible_recal and s_PRIMARY as well.",
+    "primary_used": "Used for a published PRIMARY label. Independent of valid_pair and s_from_probe_csv selection.",
+    "s_primary_txn_rebuilt": "Recomputed only on primary_used. For R5 this is a component of the station-angle average, not a published per-frame label.",
+    "s_PRIMARY": "C2 NPZ and C2_txn_PRIMARY.csv have transaction values. R5_pose_PRIMARY.csv has station-angle values. Neither is same-frame LoS truth."
+  },
+  "R5_aggregation": "For txn_ok and all three finite fp_primary_dbm, round each with Python round(float(v),4), average dBm within port, compute tanh((A-B)*ln(10)/20), average over transactions in the same matched source (>=15). Use the full data to reproduce published pose means.",
+  "C2_aggregation": "For eligible transactions convert unrounded corrected dBm to mW first, average within each port and round (A-B)/(A+B) to 5 decimals.",
+  "arrays": {
+    "absorber_03": {
+      "frame_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1698
+        ]
+      },
+      "source_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1698
+        ]
+      },
+      "session": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1698
+        ]
+      },
+      "txn": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1698
+        ]
+      },
+      "has_cir": {
+        "dtype": "bool",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "rx_hw": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "ctrl": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "cir_slot": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "fp_index": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "rxpacc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "fp_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "cir_crc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "f1": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "f2": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "f3": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "std_noise": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "fp_raw": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "cir_pwr": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "cir_saturated_samples": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "rx_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "fp_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      },
+      "rx_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1698,
+          3
+        ]
+      }
+    },
+    "reflection_02": {
+      "frame_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1700
+        ]
+      },
+      "source_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1700
+        ]
+      },
+      "session": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1700
+        ]
+      },
+      "txn": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1700
+        ]
+      },
+      "has_cir": {
+        "dtype": "bool",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "rx_hw": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "ctrl": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "cir_slot": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "fp_index": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "rxpacc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "fp_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "cir_crc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "f1": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "f2": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "f3": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "std_noise": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "fp_raw": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "cir_pwr": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "cir_saturated_samples": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "rx_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "fp_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      },
+      "rx_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1700,
+          3
+        ]
+      }
+    },
+    "C2": {
+      "frame_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "source_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "session": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "txn": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "has_cir": {
+        "dtype": "bool",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "rx_hw": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "ctrl": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "cir_slot": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "fp_index": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "rxpacc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "fp_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "cir_crc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "f1": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "f2": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "f3": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "std_noise": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "fp_raw": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "cir_pwr": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "cir_saturated_samples": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "rx_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "fp_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "rx_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "fp_primary_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          1415,
+          3
+        ]
+      },
+      "s_PRIMARY": {
+        "dtype": "float64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "primary_used": {
+        "dtype": "bool",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      },
+      "s_primary_txn_rebuilt": {
+        "dtype": "float64",
+        "sample": [
+          128
+        ],
+        "full": [
+          1415
+        ]
+      }
+    },
+    "R5_sweep": {
+      "frame_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "source_id": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "session": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "txn": {
+        "dtype": "int64",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "has_cir": {
+        "dtype": "bool",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "rx_hw": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "ctrl": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "cir_slot": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "fp_index": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "rxpacc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "fp_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "cir_crc": {
+        "dtype": "int64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "f1": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "f2": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "f3": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "std_noise": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "fp_raw": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "cir_pwr": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "cir_saturated_samples": {
+        "dtype": "int32",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "rx_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "fp_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "rx_dbm_uncorrected": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "fp_primary_dbm": {
+        "dtype": "float64",
+        "sample": [
+          128,
+          3
+        ],
+        "full": [
+          29509,
+          3
+        ]
+      },
+      "primary_pose_row": {
+        "dtype": "int32",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "primary_used": {
+        "dtype": "bool",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      },
+      "s_primary_txn_rebuilt": {
+        "dtype": "float64",
+        "sample": [
+          128
+        ],
+        "full": [
+          29509
+        ]
+      }
+    }
+  }
+}

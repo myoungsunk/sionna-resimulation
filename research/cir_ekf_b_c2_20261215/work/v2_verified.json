@@ -1,0 +1,158 @@
+{
+  "question": "CIR-GEMINI-134-v2-20261215",
+  "role": "IMPLEMENTER",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "input_lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "run_id": "0416f8c4-9eb1-458b-8e22-341d4efc8bfd",
+  "timestamp": "2026-12-15T06:40:27.871112+00:00",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.2.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scope": "Local export of user-supplied Track 1/3/4 v2 script, incl. template build, not a filter run or adoption. Self-check only.",
+  "source": "Local user attachment, no code repository commit. Frozen myoungsunk/sionna-resimulation data from existing workspace.",
+  "attachment_sha256": "c40c061a8bff2724e6ec65912bff480b2f88e6bc2a5d9c663edb472ccf1e43ee",
+  "script_sha256": "c47e2c4d525afeb5255e08cd462b49c1d446010fa3ee88aa0b3f945f74b2e75f",
+  "code": "Literal source in event 5, then the five exact user replacements of event 6.",
+  "patches": [
+    "block",
+    "bank",
+    "alloc",
+    "fit",
+    "ret"
+  ],
+  "functions": {
+    "load_pair": 25,
+    "load_diag": 42,
+    "align_diag_by_frame_id": 59,
+    "summarize_errors": 77,
+    "load_rx_indexed_params": 93,
+    "_fwd_curve": 104,
+    "_inv_fwd_curve": 108,
+    "rx_indexed_corr_db": 119,
+    "sim_pulse_bank": 134,
+    "sim_fb_matrix_pencil": 142,
+    "sim_varpro_fixed": 194,
+    "run_track1_v2": 272,
+    "extract_aligned_window": 334,
+    "build_power_stratified_templates": 348,
+    "build_fine_template_bank": 446,
+    "build_shifted_core_bank": 468,
+    "extract_all_cir_dbm": 488,
+    "harmonic_fit_station": 681,
+    "evaluate_r5_method": 701,
+    "run_track3_v2": 818,
+    "eval_sweep_pred": 898,
+    "run_track4_c2": 908,
+    "main": 1027
+  },
+  "args": [
+    "python",
+    "-X",
+    "utf8",
+    "-u",
+    "work/cir_tracks_134_v2.py",
+    "--cir-dir",
+    "work/gemini_full",
+    "--diag-dir",
+    "work/diag",
+    "--out-dir",
+    "work/gemini_cir_v2_output"
+  ],
+  "blas_threads": 1,
+  "inputs": {
+    "R2_aB_m45.npz": "890e5ebfbd4044f1b665872a60d2c7cf07b358f6d994e7536526eb7db4273fa0",
+    "R5_aA_m45.npz": "1ef543099618d5333a926d8a04e5beb43c507b0441e0cd0046893d8453a7c429",
+    "absorber_03.npz": "3d8f49575fe81d99c912efdde12d80367b9e1f7e6186eed7b05e5b42fab43d22",
+    "R5_sweep.npz": "88bdb0d77a82e3104cd33b6dc97054a9c5935c4f63656c2a6ebeaa02817e3c00",
+    "C2.npz": "4f78ef3132949b762987b56412f3a4e20e1983b019132b55790d46c6c67a1823",
+    "diag/full/absorber_03_diag.npz": "4e77f9d9f168b4c1d467c66ac9f15c970300ee54981fdc54df9980c689c33925",
+    "diag/full/R5_sweep_diag.npz": "b1264855624d1a365b7c501e40cb526c4a9a5157748da7386c9781d24619c890",
+    "diag/full/C2_diag.npz": "ca8c54847a7c97fc82bd98562b3080fd3a7558eb9e225436939909d6fb19934c",
+    "diag/calibration/rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "diag/R5_pose_PRIMARY.csv": "e11b32c1d84695750e6b383bd96a0c242be706748b8531e7532c9be795df951d",
+    "diag/geometry.json": "1815a7df2912e23cc4514cfce74af597e3be0ddf3f6430930f8425d71888aef9"
+  },
+  "checks": {
+    "R2_aB_m45.npz": {
+      "rows": 979,
+      "valid": 979,
+      "windows_match": true,
+      "fft_bins": 219
+    },
+    "R5_aA_m45.npz": {
+      "rows": 1415,
+      "valid": 1415,
+      "windows_match": true,
+      "fft_bins": 219
+    },
+    "absorber_03.npz": {
+      "rows": 1698,
+      "valid": 1680
+    },
+    "R5_sweep.npz": {
+      "rows": 29509,
+      "valid": 28603,
+      "n_primary": 26090,
+      "poses": 895,
+      "primary_max_error": 4.440892098500626e-16
+    },
+    "C2.npz": {
+      "valid": 1411,
+      "used": 1407,
+      "max_error": 0.0
+    }
+  },
+  "outputs": {
+    "01_tracks_134_v2_report.json": {
+      "bytes": 21596,
+      "sha256": "2283976e2e7338ef402bbe4ba92a9611d0b6f542d7a22f9465268e97c5ab74a5"
+    },
+    "02_r5_v2_station_summary.csv": {
+      "bytes": 33286,
+      "sha256": "af03c4f4647e09fee2f43225432c7852a9d11ea3025bcb0f6bf87e6f9acefa8d"
+    },
+    "03_c2_txn_methods.csv": {
+      "bytes": 150086,
+      "sha256": "9eaf8161ceeba272d039f04e3c3482913f6a22b988d5c4db80de8d9ceee2b455"
+    }
+  },
+  "checks_done": {
+    "utc": "2026-12-15T06:41:43.280950+00:00",
+    "simulation": "2x11 methods, dual references, frame coverage and prior baseline",
+    "templates": 5058,
+    "stations": 22,
+    "R5_rows": 176,
+    "C2_rows": 1407,
+    "R5_max_abs_error": 3.3306690738754696e-16,
+    "R5_primary_station_max_diff_vs_previous_table": 5.329070518200751e-15,
+    "C2_max_abs_error": 0.0,
+    "zones": {
+      "all": 1407,
+      "near": 426,
+      "mid": 572,
+      "far": 409
+    },
+    "csv_check": "all row IDs, column sets, finite fields, PRIMARY and transaction MAEs, exact file copies",
+    "limits": "C2 output is observation-level. Not an EKF run. Matrix Pencil uses baseline on exception and does not log fallback counts. No result adoption."
+  }
+}

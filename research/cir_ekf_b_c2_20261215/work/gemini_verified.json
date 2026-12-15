@@ -1,0 +1,137 @@
+{
+  "question": "CIR-GEMINI-TRACKS-123-20261215",
+  "role": "IMPLEMENTER",
+  "scope": "Export four files from user code on full datasets, local offline self-check only, no adoption. Track1: simulation benchmark. Track2: bench. Track3: R5 + 22 station IDs.",
+  "start_utc": "2026-12-15T06:01:46.241160+00:00",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.2.4",
+  "run_id": "25e3ce92-af43-4e6a-822c-fd5eace9d314",
+  "source": "User code fence, projectless local file (no git worktree). Data myoungsunk/sionna-resimulation, frozen checks referenced below.",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "original_sha256": "04234af7c5ccc2d3f53bb931487abc5423d3f9b7f1414c2d0d6161fc9d6908db",
+  "script_sha256": "5d3119f5cffc502f4be2d92b4220e8c564207a1867e59348eef2c19a26757f68",
+  "diff": "--- \n+++ \n@@ -160 +160 @@\n-    Y = cir[np.arange(n_frames)[:, None, None], np.arange(2)[None, :, None], idx] * w_sqrt[None, None, :]\n+    Y = cir[np.arange(n_frames)[:, None, None], np.arange(2)[None, :, None], idx[:, None, :]] * w_sqrt[None, None, :]\n@@ -204 +204 @@\n-    Y = cir[np.arange(n_frames)[:, None, None], np.arange(2)[None, :, None], idx]\n+    Y = cir[np.arange(n_frames)[:, None, None], np.arange(2)[None, :, None], idx[:, None, :]]\n",
+  "fix": "IndexError with shapes (N,1,1) (1,2,1) (N,W). Broadcast frame-specific indices over ports in both simulation windows.",
+  "inputs": {
+    "diag/bench_sessions.csv": "6ca987525e45034a390f14d93229476ffcfafe06db57af8096bf6b4829229847",
+    "diag/calibration/bench_curve_fits.csv": "07e330fd207584b61d37c2a55de710091807fe17c04428b77c17c4d501ec0c42",
+    "diag/calibration/bench_fp_recompute.csv": "14bb09387c7324141175b978089c10274ffb43e36332882aee4b642c00ed4bed",
+    "diag/calibration/bench_medians.csv": "94c3aea4c3d74056b946f77714b00b01c78b256da401b9c5c40a54a8398c9716",
+    "diag/calibration/fit_bench_curves.py": "49c06f7de46e1d31fdba11ddc64fea51973da0b4f332c85a0933600a981deb69",
+    "diag/calibration/recal.py": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+    "diag/calibration/rx_indexed_correction.json": "c384809b78fe69f4d0400192f1b71d0cb424a04d6ef1581aecba093cf9be81b8",
+    "diag/diagnostic_checks.json": "46e71d40d86fe6392efb27490817de5fbd98f6b0b69586522569053605d8f8aa",
+    "diag/full/absorber_03_diag.npz": "4e77f9d9f168b4c1d467c66ac9f15c970300ee54981fdc54df9980c689c33925",
+    "diag/full/C2_diag.npz": "ca8c54847a7c97fc82bd98562b3080fd3a7558eb9e225436939909d6fb19934c",
+    "diag/full/R5_sweep_diag.npz": "b1264855624d1a365b7c501e40cb526c4a9a5157748da7386c9781d24619c890",
+    "diag/full/reflection_02_diag.npz": "d3a4fd3c561d799ba951c2cf84bb3e848354fe2542e52577ffa64c163b0c9d97",
+    "diag/geometry.json": "1815a7df2912e23cc4514cfce74af597e3be0ddf3f6430930f8425d71888aef9",
+    "diag/R5_pose_PRIMARY.csv": "e11b32c1d84695750e6b383bd96a0c242be706748b8531e7532c9be795df951d",
+    "diag/references.json": "ffec50e765f0f58f05c780119a23e4730d24365a19057b0148999668687b734f",
+    "R2_aB_m45.npz": "890e5ebfbd4044f1b665872a60d2c7cf07b358f6d994e7536526eb7db4273fa0",
+    "R5_aA_m45.npz": "1ef543099618d5333a926d8a04e5beb43c507b0441e0cd0046893d8453a7c429",
+    "absorber_03.npz": "3d8f49575fe81d99c912efdde12d80367b9e1f7e6186eed7b05e5b42fab43d22",
+    "reflection_02.npz": "6e7a4838ce8937a1d539c33d546dde0a6e9e95ae5cce130ea2712b3e9b8e35f3",
+    "R5_sweep.npz": "88bdb0d77a82e3104cd33b6dc97054a9c5935c4f63656c2a6ebeaa02817e3c00"
+  },
+  "checks": {
+    "R2_aB_m45": {
+      "rows": 979,
+      "valid": 979,
+      "windows_match": true,
+      "fft_bins": 219
+    },
+    "R5_aA_m45": {
+      "rows": 1415,
+      "valid": 1415,
+      "windows_match": true,
+      "fft_bins": 219
+    },
+    "absorber_03": {
+      "rows": 1698,
+      "valid": 1680
+    },
+    "reflection_02": {
+      "rows": 1700,
+      "valid": 1694
+    },
+    "R5_sweep": {
+      "rows": 29509,
+      "valid": 28603,
+      "n_primary": 26090,
+      "poses": 895,
+      "primary_max_error": 4.440892098500626e-16
+    }
+  },
+  "command": [
+    "python",
+    "-X",
+    "utf8",
+    "-u",
+    "work/cir_tracks_123_and_pack_fixed.py",
+    "--cir-dir",
+    "work/gemini_full",
+    "--diag-dir",
+    "work/diag",
+    "--out-dir",
+    "work/gemini_cir_output"
+  ],
+  "threads": 1,
+  "input_lineage": {
+    "raw": [
+      "78435de39951859d050f906fa7b4bd0ebbf65355",
+      "b2438d92d12e396defb014817c4ec099623e49ab",
+      "ec42188d424127f4aaba88cd75d3b4ea25891983"
+    ],
+    "recal": [
+      "d74370a5bcdcb331b400d5a2402add79b313534d",
+      "75b7f65e8322135fc043e6b14058c37373e30b52"
+    ],
+    "simulation": "ready/sim/simulation_checks.json per-source URLs and commits",
+    "branches": [
+      "data/b-c2-r13-20261211",
+      "data/cir-r5-sweep-20261214",
+      "analysis/awpl-rxlevel-recal-mw-20261213",
+      "analysis/awpl-rxlevel-recal-20261213"
+    ]
+  },
+  "checks_utc": "2026-12-15T06:01:50.094562+00:00",
+  "files": {
+    "01_meta_and_cal_bundle.txt": {
+      "bytes": 34823,
+      "sha256": "bd71824fec11b077b6ee238a1c78f500ca22c7631d00c575ea3a84a509e6ce27"
+    },
+    "02_tracks_123_report.json": {
+      "bytes": 10838,
+      "sha256": "2b9bdb6e56944b004a387a5324c72b1802d117f8ab7c5d7f66790f8c6edbd366"
+    },
+    "03_r5_station_summary.csv": {
+      "bytes": 36297,
+      "sha256": "28cc5040d8990506e207eca862b220833fd0acb958a5c69ba90a0540ec6ad06d"
+    },
+    "04_cir_waveforms_pack.csv": {
+      "bytes": 49129,
+      "sha256": "a85974d73daed9805fa285d36a37d9a605dbeb84eeaa10fdaa42cc63956375ed"
+    }
+  },
+  "outputs_check": {
+    "timestamp": "2026-12-15T06:02:54.422359+00:00",
+    "station_rows": 198,
+    "waveform_rows": 616,
+    "waveform_counts": {
+      "R2_aB_m45": 200,
+      "R5_aA_m45": 150,
+      "absorber_03": 31,
+      "reflection_02": 31,
+      "R5_sweep": 204
+    },
+    "n_meta": 9,
+    "repro_max": 3.3306690738754696e-16,
+    "checks": "Metadata roundtrip, strict JSON and counts, simulation baseline, matched PRIMARY and 22 station IDs, unique complete CSV, finite numbers, waveform group windows and simulation/R5 complex samples, byte-identical copy",
+    "warning": "reflection_02 re/im encode A/B residual magnitudes. Matrix Pencil threshold selects 219 tones, not 255. No physical path identification or method validation."
+  }
+}
