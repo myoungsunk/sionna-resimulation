@@ -1,0 +1,61 @@
+{
+  "question": "V5-DESCRIPTIVE-R5-C6-BC2",
+  "parent": "CIR-v5-R5-B-C2-C6-C7",
+  "role": "IMPLEMENTER (secondary analysis) then AUDITOR self-check; no new replay",
+  "policy": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da",
+    "ROLE_AUDITOR.md": "e1bdc2f231c71cdc27201c688e041b078576a6adf6c0290acc16ce4d8218291a"
+  },
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "input_commit": "b4209d8d1e39ef1cbf40d0d8b30711d3edf6f5c7",
+  "local_v5": "ef1299ec05d77ac209e7ebba0f8bbf08d30834646726b8d14efa89c71376c6df",
+  "parent_run": "8bc77490-2725-433d-b31f-64dab21f1dee",
+  "hashes": {
+    "01_v5_bench_r5_ekf_report.json": "5ce6955fcee70c096f2b1cf7834cae967cde07f8553bbef7afa369923b1ef1d7",
+    "02_v5_r5_station_summary.csv": "e9635587b69ea689473a89aa1c5e128cc72296c4480bd99ab7e211f496b70e51",
+    "03_v5_drive_residuals_S2.csv": "3f5e142b5aa21b029ae59fd715d60f49cbe9088381a78ea005905ccc5a41e6c6",
+    "04_v5_ekf_C6_summary.csv": "141ff2e0bdad6243e66c1d48c8a8740f3daa83ed1d37974915b9635ddfcc277c",
+    "05_v5_ekf_C6_per_seed.csv": "00ddafa1ab274aeec82805712ac9ed1eb251538fca3cf9f121d11bd592015052"
+  },
+  "extra": {
+    "01_v5_bench_r5_ekf_report.json": "6186455755ffa0437362d2d694ca506875b69270ebd3f1daa2dd3518e2d77413",
+    "02_v5_r5_station_summary.csv": "e9635587b69ea689473a89aa1c5e128cc72296c4480bd99ab7e211f496b70e51",
+    "rf_txn_B_v5.csv": "09928cdaeef0b53613efcb2ac3dc7c37c841e0e32eb6b6159799e35d71961c86",
+    "rf_txn_C2_v5.csv": "18116f4e1b469a9a048b363f5c4c186ef22e3143951d179c4d2f018333e21812",
+    "station_model_v5.csv": "b2b45d26418ec8631a5f9ce70883570889eaa41d4d8dc7593a447d41c3639f80",
+    "station_sweep_points_v5.csv": "31f120d2dad7971d44d75892f408507daeae4ab379398b1b6494487eb3b908d9",
+    "zone_table_v5.csv": "ad96e64705dfc8cdafa79c2d100a9af2ba5274253d58011d0908ffef284245b0"
+  },
+  "analysis": "9fb0ac2231edcaa24d7832df82f16a42e1b6a96b93863c995d29b8385e714b23",
+  "utc": "2026-12-15T10:49:20.339972+00:00",
+  "version": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.3",
+    "2.2.4"
+  ],
+  "scope": "Existing R13 logs. Station leave-one-out residuals, paired median RMSE ratios and paired seed wins. Post hoc, no inference on independent drives, no adoption or LoS truth.",
+  "max_loso_abs_diff": 5.551115123125783e-17,
+  "max_seed_median_abs_diff": 0.0,
+  "output_sha": {
+    "drive_s2.csv": "73ec5bb58f3ba635fbd752bfcaaa51a25ed8073ece104c0a23a96121d54579ba",
+    "ekf_summary.csv": "1648d4d681bf1ec723dcf3a3731248f51e497ced7bdedb12622d270915722df0",
+    "paired_seeds.csv": "71d83646df04db4f455a2193f84a120ee6ce8f460137c10e4804e25f6ffe44e8",
+    "r5_stations.csv": "28040538ed7fcfc0d219f48c7f40a028cb6159391b3925c0278014595ec07dd4",
+    "r5_summary.csv": "ef91c412da07fadd2e71870fdbba98ac000351f6dc603f2763527d68abcc64be"
+  },
+  "checks": "ACCEPT for observed summaries; restricted to existing recordings. No independent audit.",
+  "checks_report": "Three embedded figures match, 24 rendering conditions checked in JS. All source CSV digests match. No EKF rerun.",
+  "results": {
+    "01_R5_LOSO.png": "0883c672383957a68076723255541ea0df258df2c0e7cbbdc90fe18d4c204057",
+    "02_C6_EKF.png": "8f6108d41385f5144b6ced6e329fb908a5fc49b6f9d51b6292c78bfb878725eb",
+    "03_Hybrid_last60.png": "ce5e95985218e280b47d9c203f4f7ab8eb708e3c3a7ff60c0b1ceb11695d3783",
+    "CIR_v5_report.html": "017ee3e1e75060d09f168adf984f1400fb0182fb35ca7c143046bb05bdded2b2",
+    "drive_s2.csv": "73ec5bb58f3ba635fbd752bfcaaa51a25ed8073ece104c0a23a96121d54579ba",
+    "ekf_summary.csv": "1648d4d681bf1ec723dcf3a3731248f51e497ced7bdedb12622d270915722df0",
+    "paired_seeds.csv": "71d83646df04db4f455a2193f84a120ee6ce8f460137c10e4804e25f6ffe44e8",
+    "r5_stations.csv": "28040538ed7fcfc0d219f48c7f40a028cb6159391b3925c0278014595ec07dd4",
+    "r5_summary.csv": "ef91c412da07fadd2e71870fdbba98ac000351f6dc603f2763527d68abcc64be"
+  }
+}

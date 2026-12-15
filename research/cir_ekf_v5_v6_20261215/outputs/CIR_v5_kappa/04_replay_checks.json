@@ -1,0 +1,216 @@
+{
+  "question": "V5-C6-R5-KAPPA-S-BC2",
+  "role": "IMPLEMENTER, self-check",
+  "run": "3bf6812a-e9a6-4089-b493-5840cafabcf0",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "commit": "b4209d8d1e39ef1cbf40d0d8b30711d3edf6f5c7",
+  "v5_execution": "8bc77490-2725-433d-b31f-64dab21f1dee",
+  "v5_script": "ef1299ec05d77ac209e7ebba0f8bbf08d30834646726b8d14efa89c71376c6df",
+  "inputs": {
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/ekf_meas.py": "9347516bfab657a17279c546d848e61ec8c93d92c40bbad82c4489de9651f2f4",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/ekf_v2.py": "ae1999b935ecb1b3cfbe456fd9512c1648a2761b5d0c5696d28c79775a2b978c",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/model.py": "0798eea3bfdaf8f86b9759893ba6dedc58cb669491c9c52bf9d4a919c28f99b2",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/out/ekf_rs_summary.csv": "fab34c52ab8c8d31dc4b2599d08a61b17deb8fd2cac061c95b1083660dc2d238",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/rs/common_rs.py": "3c7be6f541761dd6b2ef09a5da8d0db70f06179a526acf811e3acff8bb74ce81",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_rs.py": "3d9d8babec68fc9d90831c6e66d8ec0a93caf2cca048b06e2671f3013872c533",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_v3.py": "b8187a398bb39cc985c0bdb80d9a8261155ff201f68f30d4bb50b79056d79bf6",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_v4.py": "b9dd8a2496448b25f32ebe86d70fadc3d01d821a4706c0652a4236604e31261e",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/short_routes/route_start_times.csv": "b94b995ba95c53fef6109512e273505dde0f39116244f72fcb042bbbc4113b71",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/still.py": "e0578f45e6aae2051ca47aa7185e48f8023863589d2e11e6e911557e367abc6a",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/sweep.py": "9816d0583f6b33dbfc89ae8606c9364e2b222298bebb7894c74666b8b278f1a0",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/truth.py": "5d1e1f2612e81ccf074206aa0329c483dd056970abb150aad96234fa9675c06c",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/code/v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/eq5_code.zip": "e55dee8b23de4074ff56ffb57dbf5cd870014d5dccac707d611a29680ef22c5e",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/station_fits.csv": "598c9468a2f112bc285c6a8108a27ec8c36e4138272312dc11c555dab9b2b5b9",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/station_sweep_eq5.py": "68c43ccf4aebf544f6af79754791e5bd0f9bb122fbd15347e23f43b946db86d4",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/station_sweep_points.csv": "d0373a831198b696da5cf1e5da38425f052115a5a9a37b63aacaa758603a8df8",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/lidar_estimate.jsonl": "a2b6b127d6f058f43bee4c44c3c2c767932d8bef028fc91db121391709b13187",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/rf_odom.jsonl": "8b95f9806b2ea21efa18687584939aae10b04b830df9ff63e3cb9c09917c708a",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/rf_stream/route_001/clock_fit.json": "cc322d12c459ef85792bda6f84d7f566fbe1c614f8fd25913d9c7cbeeb946aae",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/B/collection/rosbag/rosbag_0.db3": "5c217dffd7b66f913ea5accbf8b66b0aef9e8261d247b3e800c24783d7d3eeec",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/lidar_estimate.jsonl": "74778f2455d7ff497b814d72ebf54d13bb729f213c850cc0c037010c3c845c1b",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/rf_odom.jsonl": "361f450e793f760a332b0c6e33692226f567219f049dbacfbc69ed7b0b1097af",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/rf_stream/route_001/clock_fit.json": "711da25ba6cceb269811f850339c26579580c8f12b2538d8662a4ca168251884",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/C2/collection/rosbag/rosbag_0.db3": "70fe8e56e264b03d7266a8eadb8b79b130b8f38eb43e2d294293d24af2bf3784",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/ekf_export/bagread.py": "c7472d2fd14a199076f84d5b78481fe01ca154310de6f7511cc6174fac24f4d8",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/ekf_export/rf_txn_B.csv": "fc398adb1ca4314e385dacb7ad7f3ff6d806b49c1f6aada33c1faa05d4d55f61",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/ekf_export/rf_txn_C2.csv": "68626d9e6cbec14726688edb9da75026f4ec1728496bb97acd0c27f7bcff119c",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/station_sweep/DATA_FUSION_20261206/rf_probes_r5.csv": "04afdf92fcc248d24ebf3301402fd3381c3fc7d50e22b72d37d395a77fa398d7",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/inputs/station_sweep/DATA_FUSION_20261206/yaw_points.csv": "b5013dbc5dc8388f69e4fa53c609f24d546b1c3a19a23e0fd14bed86b65c3bdb",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/work/mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/work/mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+    "work/publish/research/cir_ekf_b_c2_20261215/stage/work/sweep_txn.pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0",
+    "work/v5/extract-1/01_v5_bench_r5_ekf_report.json": "6186455755ffa0437362d2d694ca506875b69270ebd3f1daa2dd3518e2d77413",
+    "work/v5/extract-1/02_v5_r5_station_summary.csv": "e9635587b69ea689473a89aa1c5e128cc72296c4480bd99ab7e211f496b70e51",
+    "work/v5/extract-1/rf_txn_B_v5.csv": "09928cdaeef0b53613efcb2ac3dc7c37c841e0e32eb6b6159799e35d71961c86",
+    "work/v5/extract-1/rf_txn_C2_v5.csv": "18116f4e1b469a9a048b363f5c4c186ef22e3143951d179c4d2f018333e21812",
+    "work/v5/extract-1/station_model_v5.csv": "b2b45d26418ec8631a5f9ce70883570889eaa41d4d8dc7593a447d41c3639f80",
+    "work/v5/extract-1/station_sweep_points_v5.csv": "31f120d2dad7971d44d75892f408507daeae4ab379398b1b6494487eb3b908d9",
+    "work/v5/extract-1/zone_table_v5.csv": "ad96e64705dfc8cdafa79c2d100a9af2ba5274253d58011d0908ffef284245b0",
+    "outputs/cir_v5_out/01_v5_bench_r5_ekf_report.json": "5ce6955fcee70c096f2b1cf7834cae967cde07f8553bbef7afa369923b1ef1d7",
+    "outputs/cir_v5_out/02_v5_r5_station_summary.csv": "e9635587b69ea689473a89aa1c5e128cc72296c4480bd99ab7e211f496b70e51",
+    "outputs/cir_v5_out/03_v5_drive_residuals_S2.csv": "3f5e142b5aa21b029ae59fd715d60f49cbe9088381a78ea005905ccc5a41e6c6",
+    "outputs/cir_v5_out/04_v5_ekf_C6_summary.csv": "141ff2e0bdad6243e66c1d48c8a8740f3daa83ed1d37974915b9635ddfcc277c",
+    "outputs/cir_v5_out/05_v5_ekf_C6_per_seed.csv": "00ddafa1ab274aeec82805712ac9ed1eb251538fca3cf9f121d11bd592015052",
+    "work/v5/B_R2-1/seed_check_all_models.csv": "5331f2345b851c2c8d6165b7b7d3b27aeb21cc375ed041bea927c26a359c444d",
+    "work/v5/B_box-1/seed_check_all_models.csv": "1225f0b0b739a0fa68a5a2caffea8db068f97964f4fd34e771e4614612de4953",
+    "work/v5/C2_R2-1/seed_check_all_models.csv": "9ac39778072d6adb6288180bf0ab8703e92c31178a7d54fd7067d78c4418008e",
+    "work/v5/C2_box-1/seed_check_all_models.csv": "61f2b95673379106e4f5529335b6235f2aba139c84e7fd3ad435096bf6edb366"
+  },
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.2.4",
+  "pandas": "2.2.3",
+  "scipy": "1.15.2",
+  "time": "2026-12-15T20:04:50.966819+09:00",
+  "scripts": {
+    "prepare.py": "fac38bb534e72e9774619c1aa2be7b6a5496fefec50973b4fa70c4ca2ed94b22",
+    "replay.py": "fbcb5d06dc6d1af72c53448d6fd9d02c5940471e804fff6c772adb4947460fd0",
+    "launch.py": "2ccbafdfd72a1e2c36680246720b78f7dc31f319358c3bdbc03847597fba5e52"
+  },
+  "contract": "Frozen v5 s and models, C6 H2 A, 22 stations, R_s and R_r continuous, kappa_r=6.98. Change only kappa_s 7.309 to (1+c1)/(1-c1) per method and model from R5 pooled adjacent in-pose LOSO residuals. One multiplier across zones, before s update after range. No fitting on drives. M5 R2 main; box and M4 sensitivity. 20 common initialization seeds on one partial recording per route. Compare each metric median vs original PRIMARY, same method fixed, and updated PRIMARY. Recovery = median no higher than original PRIMARY, separately for heading and position. No independent statistical or adoption claim.",
+  "parity_B": {
+    "run": "B",
+    "basis": "R2",
+    "t0": 23920.842,
+    "t1": 24634.807744064,
+    "n_txn": 2316,
+    "eval_time_sha256": "f62cd69d767c163a50112b34da069a38675e1d69e35e534ea44076c00031d300",
+    "n_rows": 40,
+    "max_abs_diff": {
+      "head_rmse_deg": 0.0,
+      "xy_rmse_cm": 0.0,
+      "last60_rmse_deg": 0.0,
+      "nees3": 0.0
+    }
+  },
+  "parity_C2": {
+    "run": "C2",
+    "basis": "R2",
+    "t0": 25955.867,
+    "t1": 26372.351174747,
+    "n_txn": 1375,
+    "eval_time_sha256": "8b4c5e26e82d01cab9a509b461429daea4407854cd2f8f6e4b31462b37f68e15",
+    "n_rows": 40,
+    "max_abs_diff": {
+      "head_rmse_deg": 0.0,
+      "xy_rmse_cm": 0.0,
+      "last60_rmse_deg": 0.0,
+      "nees3": 0.0
+    }
+  },
+  "runs": [
+    {
+      "id": "f45deda1-b085-448a-a784-c97a6d9a9827",
+      "exit_code": 0,
+      "started": "2026-12-15T11:05:11.597901+00:00",
+      "finished": "2026-12-15T11:05:35.777066+00:00",
+      "args": [
+        "B_R2",
+        "B_R2-1"
+      ],
+      "result": {
+        "run": "B",
+        "basis": "R2",
+        "t0": 23920.842,
+        "t1": 24634.807744064,
+        "n_txn": 2316,
+        "eval_time_sha256": "f62cd69d767c163a50112b34da069a38675e1d69e35e534ea44076c00031d300",
+        "n_rows": 280
+      },
+      "hashes": {
+        "B_seeds.csv": "26b008e80691ea595fd0fdd2c87ef774a4bdcac0f9181ff7bfa61ea6fb78d8c7",
+        "B_stats.csv": "b03ba6c0f1a3fbd7adfd18fe311bd2d4a7662c944101a25947753776cee0f4bc"
+      }
+    },
+    {
+      "id": "5ce8cb1a-180e-4cb1-b7e5-462b5587384c",
+      "exit_code": 0,
+      "started": "2026-12-15T11:05:12.493515+00:00",
+      "finished": "2026-12-15T11:05:38.022708+00:00",
+      "args": [
+        "B_box",
+        "B_box-1"
+      ],
+      "result": {
+        "run": "B",
+        "basis": "box",
+        "t0": 23848.261,
+        "t1": 24634.807744064,
+        "n_txn": 2536,
+        "eval_time_sha256": "62e40e46d92cb88dc633fc3c6d5727d055a6d810b3b41b8bee8f6d0936dbbf02",
+        "n_rows": 280
+      },
+      "hashes": {
+        "B_seeds.csv": "b6f417a67c253242fc78d62cadcbd5184075c969517e68a35d0ceb05f9ee3101",
+        "B_stats.csv": "4919125b699278f33bcf75f8d818e68e93be1ccd9d6961176dd89965b87fe382"
+      }
+    },
+    {
+      "id": "5dce6ba6-f6f9-4cc8-a85d-10238e470891",
+      "exit_code": 0,
+      "started": "2026-12-15T11:05:12.035870+00:00",
+      "finished": "2026-12-15T11:05:27.674855+00:00",
+      "args": [
+        "C2_R2",
+        "C2_R2-1"
+      ],
+      "result": {
+        "run": "C2",
+        "basis": "R2",
+        "t0": 25955.867,
+        "t1": 26372.351174747,
+        "n_txn": 1375,
+        "eval_time_sha256": "8b4c5e26e82d01cab9a509b461429daea4407854cd2f8f6e4b31462b37f68e15",
+        "n_rows": 280
+      },
+      "hashes": {
+        "C2_seeds.csv": "89adbad8857457719a4272077cb4f3d46a06c6ffefcab51a32bb4c45bde89b33",
+        "C2_stats.csv": "f5596b18c6c195b524f1ceb70a44bdbed5386bce30015136c8e8168c805dfe4d"
+      }
+    },
+    {
+      "id": "58991b29-3438-49d3-a167-c266c7fc493e",
+      "exit_code": 0,
+      "started": "2026-12-15T11:05:12.837205+00:00",
+      "finished": "2026-12-15T11:05:27.354554+00:00",
+      "args": [
+        "C2_box",
+        "C2_box-1"
+      ],
+      "result": {
+        "run": "C2",
+        "basis": "box",
+        "t0": 25987.433,
+        "t1": 26372.351174747,
+        "n_txn": 1270,
+        "eval_time_sha256": "fde3c3acb1a98d7be70c16d838db72d24893b8d044d0a67ab3fefdb0bfb759ac",
+        "n_rows": 280
+      },
+      "hashes": {
+        "C2_seeds.csv": "736283df4dc7e21e70135f3deefe1065be76700d4cfd14f85f07dbddb391d0f6",
+        "C2_stats.csv": "a79a4932c983134c82471c6ac2b5fa5781ecc149da0934c19da67c7461113e88"
+      }
+    }
+  ],
+  "max_abs_vs_original_summary": 0.0,
+  "output_rows": [
+    56,
+    1120,
+    14
+  ],
+  "output_sha": {
+    "01_C6_R5_kappa_summary.csv": "4a558ad1a68644945662597891931a9ec63d68f4e13f47d6843c248c6ff2ff13",
+    "02_C6_R5_kappa_paired.csv": "f291ec26af9fe90cad457dafd82e71f8b96229433d0a8661855ece91410cbd77",
+    "03_R5_kappa_s.csv": "ce79b26ef810cb5a1a152b0b17f31462a96007d7dedfa7b6767e9316cd933f11"
+  },
+  "verification_code": "2cbb91a8ae4e904ba23c6ff69ae8179083cb3135c6ef0fac48c3434bdfb7dbd4",
+  "scope": "Existing C6 stages and measured inputs only. All kernels completed and metrics checked as implementation self-check. No internal covariance identity or generalization claim. Supplied R5 lag-1 pooled per method/model from adjacent transactions in the same pose; between-pose bias can contribute. No kappa tuning on drive outputs.",
+  "status": "verified descriptive results"
+}

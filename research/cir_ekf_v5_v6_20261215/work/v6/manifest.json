@@ -1,0 +1,46 @@
+{
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "upstream": "b4209d8d1e39ef1cbf40d0d8b30711d3edf6f5c7",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "role": "IMPLEMENTER / self-check after earlier review",
+  "r30_raw_commit": "1690fb5b0ded3da3ac2642715ceac0dfb3cae6d8",
+  "cir_commit": "ec42188d424127f4aaba88cd75d3b4ea25891983",
+  "run": "9a2cfc2b-1c0e-4b22-8525-13a9e2f9d995",
+  "question": "CIR-v6-JOINTMP-R5-R13-R30",
+  "time": "2026-12-15T20:49:01.790103+09:00",
+  "dirty": "",
+  "attachment_sha256": "1075411137a586a06685a1d71c6ce4d5e3cbaa506bc67b2e186c351404f441fb",
+  "prior_lock": "08abea205d3cc54366faccad9759b3e1d7c961146a47172e5a8aedfd292e325a",
+  "prior_stage": "0a23bbf863fb12666b1d5589f6a1ccb34f738705044e063621aefc8aa12d324d",
+  "versions": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3",
+    "1.15.2"
+  ],
+  "code": {
+    "as_supplied.py": "8ab48cef050e50e6bf5cec1c5d3e1a877bcaa67ca3b19eda67a1fb1744be7852",
+    "init6.py": "94c9ac668da87a138b8ae48407155f9caa5ad8bf254682dcd7a245d7f461fd7a",
+    "cir_purification_v6.py": "d5dc0137435d7f64e90996b5d67713f5f4889938418af3153302e2ee310f9213",
+    "common6.py": "1d7eba67fa5bdcc8fa31a5a7803ef21bcdc3d489b77b6617f606f537923bd7fd",
+    "extract6.py": "71a6fcb17f1c900ea0e168069f263396441765ee8425dc63cb3819f397f7ff81"
+  },
+  "contract": "Run supplied v6 formulas unchanged including blending in dBm, station and LOSO fits on R5 only. Use published R13 R2/box, prior R30 R2/P01 starts and references, 20 paired initializations, H2 A ZUPT 22-station continuous variance at current state after range, gate 10.83, k_r=6.98. C6 matched vs C7 fixed vs C6 ratio. Compare R2 M5 by drive. Same records as v5. No new holdout or adoption. Preserve counts; verify sensors, PRIMARY and historical comparisons before inference.",
+  "adaptations": [
+    "preserve first 34 columns verbatim; snapshot bench and R5; count exceptions; isolate jobs, reuse existing maps."
+  ],
+  "routes": [
+    "B",
+    "C2",
+    "r30_b_loop3",
+    "r30_b_seam055",
+    "r30_c2a",
+    "r30_c2orig",
+    "r30_c2s",
+    "r30_c2t"
+  ]
+}
