@@ -1,0 +1,179 @@
+{
+  "question_id": "C6-H012-BC2-20261215",
+  "question": "What is the paired H1 to H2 effect on R13 B and C2 for CURRENT and PRIMARY under C6?",
+  "base_commit": "b4209d8d1e39ef1cbf40d0d8b30711d3edf6f5c7",
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.2.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2"
+  },
+  "config": {
+    "model": "M5",
+    "config": "C6_st22_contR_kr6.98_matched",
+    "stations": 22,
+    "merge_gap_m": 0.05,
+    "continuous_variances": true,
+    "kappa_r": 6.98,
+    "kappa_s": 7.309,
+    "dyf": [
+      1,
+      1.68,
+      1.27
+    ],
+    "gate": 10.83,
+    "zupt": true,
+    "variant": "A",
+    "s_far_off": false,
+    "per_calibration_rss": true,
+    "seed_first": 10,
+    "seed_last": 29,
+    "main": "R2",
+    "sensitivity": "box",
+    "cir_purification": false
+  },
+  "scope": "One partial R13 recording per route. Seeds perturb initial conditions. Offline implementation checks only. No adoption decision.",
+  "outputs": [
+    "summary.csv",
+    "per_seed.csv",
+    "paired.csv",
+    "figure.svg"
+  ],
+  "input_sha256": {
+    "cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/lidar_estimate.jsonl": "a2b6b127d6f058f43bee4c44c3c2c767932d8bef028fc91db121391709b13187",
+    "cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/rf_odom.jsonl": "8b95f9806b2ea21efa18687584939aae10b04b830df9ff63e3cb9c09917c708a",
+    "cir_ekf_b_c2_20261215/stage/inputs/B/collection/capture/rf_stream/route_001/clock_fit.json": "cc322d12c459ef85792bda6f84d7f566fbe1c614f8fd25913d9c7cbeeb946aae",
+    "cir_ekf_b_c2_20261215/stage/inputs/B/collection/rosbag/rosbag_0.db3": "5c217dffd7b66f913ea5accbf8b66b0aef9e8261d247b3e800c24783d7d3eeec",
+    "cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/lidar_estimate.jsonl": "74778f2455d7ff497b814d72ebf54d13bb729f213c850cc0c037010c3c845c1b",
+    "cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/rf_odom.jsonl": "361f450e793f760a332b0c6e33692226f567219f049dbacfbc69ed7b0b1097af",
+    "cir_ekf_b_c2_20261215/stage/inputs/C2/collection/capture/rf_stream/route_001/clock_fit.json": "711da25ba6cceb269811f850339c26579580c8f12b2538d8662a4ca168251884",
+    "cir_ekf_b_c2_20261215/stage/inputs/C2/collection/rosbag/rosbag_0.db3": "70fe8e56e264b03d7266a8eadb8b79b130b8f38eb43e2d294293d24af2bf3784",
+    "cir_ekf_b_c2_20261215/SHA256SUMS": "9337af573271ce4c78afae6e4f9b6105df7c3125239bcf4f2c8bc41de89cb6df",
+    "cir_ekf_b_c2_20261215/requirements.txt": "809a3b3a4d55b12d88cd745af227ff8bfd87d37d3c85f00b12ece25c043ca679",
+    "awpl_rxlevel_recal_mw_20261213/out/recal_manifest.json": "9313c9b8193faa1d12a1b53198c4783311147ee1406f9ce7b6beb5261c787485",
+    "cir_ekf_b_c2_20261215/outputs/ekf_v3_continuity_out/02_continuity_per_seed.csv": "f63f8ff6b5fbc45f4f846eb9ccb01ac10a5cbbc522032ba88535b7b4776ed173",
+    "cir_ekf_b_c2_20261215/stage/code/ekf_meas.py": "9347516bfab657a17279c546d848e61ec8c93d92c40bbad82c4489de9651f2f4",
+    "cir_ekf_b_c2_20261215/stage/code/ekf_v2.py": "ae1999b935ecb1b3cfbe456fd9512c1648a2761b5d0c5696d28c79775a2b978c",
+    "cir_ekf_b_c2_20261215/stage/code/load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+    "cir_ekf_b_c2_20261215/stage/code/mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+    "cir_ekf_b_c2_20261215/stage/code/model.py": "0798eea3bfdaf8f86b9759893ba6dedc58cb669491c9c52bf9d4a919c28f99b2",
+    "cir_ekf_b_c2_20261215/stage/code/out/ekf_rs_summary.csv": "fab34c52ab8c8d31dc4b2599d08a61b17deb8fd2cac061c95b1083660dc2d238",
+    "cir_ekf_b_c2_20261215/stage/code/rs/common_rs.py": "3c7be6f541761dd6b2ef09a5da8d0db70f06179a526acf811e3acff8bb74ce81",
+    "cir_ekf_b_c2_20261215/stage/code/run_rs.py": "3d9d8babec68fc9d90831c6e66d8ec0a93caf2cca048b06e2671f3013872c533",
+    "cir_ekf_b_c2_20261215/stage/code/run_v3.py": "b8187a398bb39cc985c0bdb80d9a8261155ff201f68f30d4bb50b79056d79bf6",
+    "cir_ekf_b_c2_20261215/stage/code/run_v4.py": "b9dd8a2496448b25f32ebe86d70fadc3d01d821a4706c0652a4236604e31261e",
+    "cir_ekf_b_c2_20261215/stage/code/short_routes/route_start_times.csv": "b94b995ba95c53fef6109512e273505dde0f39116244f72fcb042bbbc4113b71",
+    "cir_ekf_b_c2_20261215/stage/code/still.py": "e0578f45e6aae2051ca47aa7185e48f8023863589d2e11e6e911557e367abc6a",
+    "cir_ekf_b_c2_20261215/stage/code/sweep.py": "9816d0583f6b33dbfc89ae8606c9364e2b222298bebb7894c74666b8b278f1a0",
+    "cir_ekf_b_c2_20261215/stage/code/truth.py": "5d1e1f2612e81ccf074206aa0329c483dd056970abb150aad96234fa9675c06c",
+    "cir_ekf_b_c2_20261215/stage/code/v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+    "cir_ekf_b_c2_20261215/stage/eq5/eq5_code.zip": "e55dee8b23de4074ff56ffb57dbf5cd870014d5dccac707d611a29680ef22c5e",
+    "cir_ekf_b_c2_20261215/stage/eq5/station_fits.csv": "598c9468a2f112bc285c6a8108a27ec8c36e4138272312dc11c555dab9b2b5b9",
+    "cir_ekf_b_c2_20261215/stage/eq5/station_sweep_eq5.py": "68c43ccf4aebf544f6af79754791e5bd0f9bb122fbd15347e23f43b946db86d4",
+    "cir_ekf_b_c2_20261215/stage/eq5/station_sweep_points.csv": "d0373a831198b696da5cf1e5da38425f052115a5a9a37b63aacaa758603a8df8",
+    "cir_ekf_b_c2_20261215/stage/inputs/ekf_export/bagread.py": "c7472d2fd14a199076f84d5b78481fe01ca154310de6f7511cc6174fac24f4d8",
+    "cir_ekf_b_c2_20261215/stage/inputs/ekf_export/rf_txn_B.csv": "fc398adb1ca4314e385dacb7ad7f3ff6d806b49c1f6aada33c1faa05d4d55f61",
+    "cir_ekf_b_c2_20261215/stage/inputs/ekf_export/rf_txn_C2.csv": "68626d9e6cbec14726688edb9da75026f4ec1728496bb97acd0c27f7bcff119c",
+    "cir_ekf_b_c2_20261215/stage/work/mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+    "cir_ekf_b_c2_20261215/stage/work/mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+    "cir_ekf_b_c2_20261215/stage/work/sweep_txn.pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0",
+    "cir_ekf_b_c2_20261215/work/cont/ekf_v3_model_continuity_test.py": "ad2673e197bd87bb2ceb9e1a80538ff1883d68cb8a5dc9a4e9efa10bb23796d6",
+    "awpl_rxlevel_recal_mw_20261213/run_recal_ekf.py": "19d687ba85ad4d597e422c04539a0f24e8d73d9f54bccef251106ff6857e07db",
+    "awpl_rxlevel_recal_mw_20261213/out/station_model_recal.csv": "02daa661614e6ffb3baa2ec58a29c2c5c42ce1c49462ac5195be908c230cc050",
+    "awpl_rxlevel_recal_mw_20261213/out/zone_table_recal.csv": "a89e23b6eec7fbf972e7984d95d15f48b57f0503c663aae9c7790077b1bd9c4b",
+    "awpl_rxlevel_recal_mw_20261213/out/ekf_recal_summary.csv": "c32a9935f5464ba7be4cc2ed4453f16c2aad8cf82b08dfe2d31c16ea17649b10",
+    "awpl_rxlevel_recal_mw_20261213/out/rf_txn_B_recal.csv": "dbf3d8d3f6397886d885b0e6061dc20f46ae6a30b9aced544009899e01ff0e5b",
+    "awpl_rxlevel_recal_mw_20261213/out/rf_txn_C2_recal.csv": "46797f7b47e8fd0535af80a88213c6451be1b215f99ea0124871004c8ba98508"
+  },
+  "checks": "All 20 H2 PRIMARY rows per window checked against C6 reference. H0 medians checked against the previous baseline. CURRENT and PRIMARY agree exactly on H0/H1 traces. Common observation masks and update times verified.",
+  "reference_metric_order": [
+    "head_rmse_deg",
+    "xy_rmse_cm",
+    "last60_rmse_deg",
+    "nees3",
+    "head_max_abs_deg"
+  ],
+  "runs": [
+    {
+      "route": "B",
+      "basis": "R2",
+      "start_utc": "2026-12-15T11:13:02.116377+00:00",
+      "end_utc": "2026-12-15T11:13:13.023765+00:00",
+      "window_mono_s": [
+        23920.842,
+        24634.807744064
+      ],
+      "pre_window_txn_count": 2700,
+      "pre_window_valid_s": 2695,
+      "archive_max_abs_difference": [
+        8.881784197001252e-16,
+        1.7763568394002505e-15,
+        8.881784197001252e-16,
+        1.7763568394002505e-15,
+        1.7763568394002505e-15
+      ],
+      "command": "python -B -X utf8 scripts/replay.py B R2"
+    },
+    {
+      "route": "C2",
+      "basis": "R2",
+      "start_utc": "2026-12-15T11:13:23.880482+00:00",
+      "end_utc": "2026-12-15T11:13:30.371357+00:00",
+      "window_mono_s": [
+        25955.867,
+        26372.351174747
+      ],
+      "pre_window_txn_count": 1407,
+      "pre_window_valid_s": 1407,
+      "archive_max_abs_difference": [
+        4.440892098500626e-16,
+        1.7763568394002505e-15,
+        4.440892098500626e-16,
+        1.7763568394002505e-15,
+        8.881784197001252e-16
+      ],
+      "command": "python -B -X utf8 scripts/replay.py C2 R2"
+    },
+    {
+      "route": "B",
+      "basis": "box",
+      "start_utc": "2026-12-15T11:13:35.641990+00:00",
+      "end_utc": "2026-12-15T11:13:45.331179+00:00",
+      "window_mono_s": [
+        23848.261,
+        24634.807744064
+      ],
+      "pre_window_txn_count": 2700,
+      "pre_window_valid_s": 2695,
+      "archive_max_abs_difference": [
+        8.881784197001252e-16,
+        1.7763568394002505e-15,
+        8.881784197001252e-16,
+        0,
+        8.881784197001252e-16
+      ],
+      "command": "python -B -X utf8 scripts/replay.py B box"
+    },
+    {
+      "route": "C2",
+      "basis": "box",
+      "start_utc": "2026-12-15T11:13:47.151526+00:00",
+      "end_utc": "2026-12-15T11:13:53.414163+00:00",
+      "window_mono_s": [
+        25987.433,
+        26372.351174747
+      ],
+      "pre_window_txn_count": 1407,
+      "pre_window_valid_s": 1407,
+      "archive_max_abs_difference": [
+        4.440892098500626e-16,
+        1.7763568394002505e-15,
+        4.440892098500626e-16,
+        0,
+        0
+      ],
+      "command": "python -B -X utf8 scripts/replay.py C2 box"
+    }
+  ],
+  "execution_note": "CSV measurements come from the original in-memory run at the listed UTC times. Commands below use the packaged replay, which verifies those measurements and does not overwrite them."
+}
