@@ -1,0 +1,94 @@
+{
+  "question": "AWPL-C6-fixed-range-release-20261217",
+  "role": "IMPLEMENTER, packaging and self-check",
+  "base_commit": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "created": "2026-12-17T12:13:11+09:00",
+  "configuration_sha256": "0a7ee43c3d03f879aaa42c821f55d3c8bcc601daa78da20b2f3dc3f7c44342a2",
+  "frozen_configuration": "coefficients.json",
+  "inputs": [
+    "calibration/station_residuals_22.csv",
+    "calibration/stations_22.csv",
+    "calibration/sweeps_26.csv",
+    "calibration/variance_knots.csv",
+    "figures/Fig6.pdf",
+    "figures/Fig6.png",
+    "figures/Fig6_Loop.csv",
+    "figures/Fig6_Zigzag.csv",
+    "inputs/Loop.npz",
+    "inputs/polarization.csv",
+    "inputs/poses.csv",
+    "inputs/range_for_kappa.csv",
+    "inputs/range_for_Vr.csv",
+    "inputs/Zigzag.npz",
+    "results/comparison.csv",
+    "results/H1_to_H2.csv",
+    "results/paired_seeds.csv",
+    "results/rate/all_offsets.csv",
+    "results/rate/all_rate_seeds.csv",
+    "results/rate/rate_check.json",
+    "results/rate/update_rates.csv",
+    "results/series/kr716_Loop_H0.csv",
+    "results/series/kr716_Loop_H0.json",
+    "results/series/kr716_Loop_H0.npz",
+    "results/series/kr716_Loop_H1.csv",
+    "results/series/kr716_Loop_H1.json",
+    "results/series/kr716_Loop_H1.npz",
+    "results/series/kr716_Loop_H2.csv",
+    "results/series/kr716_Loop_H2.json",
+    "results/series/kr716_Loop_H2.npz",
+    "results/series/kr716_Zigzag_H0.csv",
+    "results/series/kr716_Zigzag_H0.json",
+    "results/series/kr716_Zigzag_H0.npz",
+    "results/series/kr716_Zigzag_H1.csv",
+    "results/series/kr716_Zigzag_H1.json",
+    "results/series/kr716_Zigzag_H1.npz",
+    "results/series/kr716_Zigzag_H2.csv",
+    "results/series/kr716_Zigzag_H2.json",
+    "results/series/kr716_Zigzag_H2.npz",
+    "results/Table_I_kr716.csv"
+  ],
+  "source_provenance": "evidence/source.json",
+  "sha256": "SHA256SUMS",
+  "checks": [
+    {
+      "completed": "2026-12-17T12:07:50+09:00",
+      "commands": [
+        "python -B code/verify.py --strict"
+      ],
+      "outputs": [
+        "evidence/replay_check.json"
+      ],
+      "seed_cases": 120
+    },
+    {
+      "completed": "2026-12-17T12:09:55+09:00",
+      "commands": [
+        "python -B code/verify.py --rate 1",
+        "python -B code/verify.py --rate 2",
+        "python -B code/verify.py --rate 4",
+        "python -B code/verify.py --rate 7",
+        "python -B code/verify.py --rate 10"
+      ],
+      "outputs": [
+        "evidence/rate_replay_check.json"
+      ],
+      "execution": "One batch driver called verify.rates for each route and stride, equivalent CLI commands listed",
+      "seed_cases": 960
+    },
+    {
+      "completed": "2026-12-17T12:10:51+09:00",
+      "commands": [
+        "python -B code/plot_fig6.py NEW_OUTPUT_DIRECTORY"
+      ],
+      "outputs": [
+        "Fig6_horizontal.png",
+        "Fig6_horizontal.pdf",
+        "Fig6_horizontal.svg",
+        "preview_horizontal.png"
+      ],
+      "matched_png_sha256": "cf799fe76166d396205d8e42ecf8b14b5b8cd7957391b465b492f38b71ed46d5",
+      "archive": "figures/Fig6.png"
+    }
+  ],
+  "scope": "Stationary calibration and offline replay of two recorded trajectories. Implementation self-check."
+}
