@@ -1,0 +1,32 @@
+{
+  "question": "CIR-v7-polarimetric-R5-R13-R30",
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "upstream": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "r30_raw_commit": "1690fb5b0ded3da3ac2642715ceac0dfb3cae6d8",
+  "cir_commit": "ec42188d424127f4aaba88cd75d3b4ea25891983",
+  "role": "IMPLEMENTER / self-check only",
+  "scope": "Port timing check, retained tag records only, no physical time reference or adoption. Existing inputs tied to v7 by R5 rx_hw triplets and drive txn/begin_us.",
+  "timestamp": "2026-12-16T15:06:33.715347+09:00",
+  "cmds": [
+    "python -B work/clocks/check.py r5",
+    "python -B work/clocks/check.py drive"
+  ],
+  "contract": "Log delta_b_minus_a_m / 299702547 vs. signed [br - ar*bt/at]/k with k=ar/at in tag/source/protocol.hpp:171-176, vs. v7 compute_rx_hw_delta_BA_ns before empirical offset. 40-bit wrap.",
+  "checks": "CRC-decodable valid records, exact key coverage, slot timestamps and switch flags, formula tolerance 0.0001 ps. CFAR diagnostic subset after 2-tap mask is separate. No physical switch waveform or current flashed binary check.",
+  "hashes": {
+    "work/clocks/check.py": "2d9580e95fc36a57d13cfe477415f23c205ab1b539528575451b5b8b3d4aa792",
+    "work/clocks/r5.csv": "238f1209b3336af419f062c7898dfdc45cd1f4d75787af34c1662907bacbc7b8",
+    "work/clocks/drive.csv": "2fc051f5571506769ddb778a81460eea066207710fba7606329d1bd07d55e807",
+    "work/v7/manifest.json": "16005d6a796e2354e37914c11c6d58db5f28f003d009a5acd92e6319ee9885fb",
+    "work/v7/supplied7.py": "24c44847bb86800fbf370f0c2aa93f61c87409bb5871b0107523af0cd4e030bb",
+    "outputs/CIR_v7_analysis/clock_alignment.csv": "432beef71e0403a1514abb6e9742ffd942ce0d9570125ad5df0596295bb3117b",
+    "inputs/F6_LEFT_SWEEP_SHADOW_20261127/run3_fafb_20261128/fusion_fafb13_20261206/firmware_c7_07_stream/tag/source/protocol.hpp": "df06e5c652bc08e5312afe833818c0a7d6ed7acccff4d2f1ca729799cda6d92e",
+    "inputs/F6_LEFT_SWEEP_SHADOW_20261127/run3_fafb_20261128/fusion_fafb13_20261206/firmware_c7_07_stream/tag/source/bench_impl.hpp": "ec97c1088c685d9acf5ce531bd28b62c824d5316de07b93a621ff795b235b189",
+    "outputs/CIR_port_timing/firmware_vs_v7.csv": "c28c0f960f1550615ff07ab52a93615c75999e0b2a50530e751263fa9208ceba"
+  }
+}

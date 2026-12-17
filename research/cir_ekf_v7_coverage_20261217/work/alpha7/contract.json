@@ -1,0 +1,90 @@
+{
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "r30_raw_commit": "1690fb5b0ded3da3ac2642715ceac0dfb3cae6d8",
+  "cir_commit": "ec42188d424127f4aaba88cd75d3b4ea25891983",
+  "prior_lock": "08abea205d3cc54366faccad9759b3e1d7c961146a47172e5a8aedfd292e325a",
+  "prior_stage": "0a23bbf863fb12666b1d5589f6a1ccb34f738705044e063621aefc8aa12d324d",
+  "role": "IMPLEMENTER / self-check only",
+  "upstream": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "dirty": false,
+  "question": "CIR-v7-alpha-5-R5-R13-R30",
+  "run": "id-c015badd9adaefec",
+  "created": "2026-12-16T15:12:09.275583+09:00",
+  "versions": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3",
+    "1.15.2"
+  ],
+  "study": "42e7e293f42b08c3c7b879740e3e7f61ed4a006b7283f545a055125ec65fda31",
+  "prereq": "f42ed7fb7bcfdcfdaac8820167b2a5cb68fc2f8c411417d7ff4331b796f9712e",
+  "v7_sources": {
+    "cal-2": "7527670d81a2ad08a39acdf92ec579b28b7fd18dfa96ab7ddb1eb8625312afaa",
+    "B-ex-1": "8e022ff40d020151627791cf330848016d42b6d7d3a62df68804133de34effbe",
+    "C2-ex-1": "8aa93be0ee5f85e14ef23e0946a01b002ffecfd07e888150df91ad93a747a9d8",
+    "r30_b_loop3-ex-1": "ed4d447f08bfe9a121372b609f521ef8c40b18cb7d3ea12a177162a9081307df",
+    "r30_b_seam055-ex-1": "15795f3c4ca5df57793c359e4a8e4b914f63b02d0a9e22d85b7d4c44385f0352",
+    "r30_c2a-ex-1": "64807df42cebb0acfaa828fc34e31eed26f1170c3194285a5d6a65a2a040b87c",
+    "r30_c2orig-ex-1": "7afb15a66d4641210d017ebd228ce26b2d61bdb7336789fc792c4982521a511f",
+    "r30_c2s-ex-1": "b5b065e59215eb48338a802173aa3c43b05f7cadc4eaf503606052f9a8c1b097",
+    "r30_c2t-ex-1": "605127de305b2cd85914d69b45551e950fd710e62bb95e7aaf6e315258090395"
+  },
+  "v7_replay": {
+    "B": "87bc239b16b8091da4920985fdc294a2760f3b3496a624890b5ebc11506d389f",
+    "C2": "28787f7de39d658011d21b8678085890027483e27852805aa93c4629415d45a3",
+    "r30_b_loop3": "b86fcaa79e1cca31cd90e13c7ae565699b89c4ea5a4a9acd5fc9e0c7a5c9dad4",
+    "r30_b_seam055": "ce5c0ff5b0331e02f3268d332b9af77624e35d6114a1c218024afd2ab855e485",
+    "r30_c2a": "deb3816c08ca7248b7f39fe24077e4bd89c7056d5dafa1f9ad15aa688a96935d",
+    "r30_c2orig": "5c1982021c221404cb1cd6e0d3b3ccbb1009965d44f5d121c8bd73d9faaa48f8",
+    "r30_c2s": "35157774fd25154980d8a409cdf8fa86f667e341999e7f34040326c16da29586",
+    "r30_c2t": "8e841c6a04962229fd9624a60665b8f4f8b58af17d1e304acfcb167b025ede86"
+  },
+  "routes": [
+    "B",
+    "C2",
+    "r30_b_loop3",
+    "r30_b_seam055",
+    "r30_c2a",
+    "r30_c2orig",
+    "r30_c2s",
+    "r30_c2t"
+  ],
+  "methods": [
+    "PRIMARY",
+    "V6_ContTpl_MP",
+    "V6_ContTpl_RXBackoff",
+    "V7_CFAR_Only",
+    "SG100",
+    "RX100",
+    "SG000",
+    "RX000",
+    "SG025",
+    "RX025",
+    "SG050",
+    "RX050",
+    "SG075",
+    "RX075"
+  ],
+  "legacy": {
+    "PRIMARY": "PRIMARY",
+    "V6_ContTpl_MP": "V6_ContTpl_MP",
+    "V6_ContTpl_RXBackoff": "V6_ContTpl_RXBackoff",
+    "V7_CFAR_Only": "V7_CFAR_Only",
+    "SG100": "V7_StrongGuide_CFAR",
+    "RX100": "V7_StrongGuide_CFAR_RXBackoff"
+  },
+  "alphas": [
+    1.0,
+    0.0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "contract": "Only intervention in apply_strong_port_guided_los_transfer is multiplying signed (delta-hw)/Ts by alpha in weak prediction, retain unscaled 3ns guard, unchanged prediction bounds & ridge, common raw balanced |td| and |slip| <2 tap audit mask. SG and SG with original RX backoff. Reuse frozen template/selfcal, hw, empirical R5 scale. Per-method M5 26-station LOSO and 22-station C6 v7 EKF. Baseline compare at alpha=1 plus controls: exact drive s, 1e-10 R5, 1e-8 seed metrics. Descriptive full R2 seed 10..29 median per run, mean per-run percentage reductions vs PRIMARY, v6RX, CFAR, alpha1. No tuning or claims of true LoS, internal state identity, adoption, independent testing or clock accuracy.",
+  "ekf": "Attached event 8 source. Stationary R5 filter fit only. compute_rx_hw_delta_BA_ns, estimate_r5_hardware_delay_offset_ns near balanced only, batched_mp_cfar_and_poles, apply_strong_port_guided_los_transfer, extract_6_methods_v7, fit_26_stations_and_null_far_loso. Keep 6 methods, common |s_PRIMARY|>0.70 and zones. S2 all, M5 22; EKF R2 M5 20 seeds H2 A ZUPT gate 10.83 continuous R evaluated at current filter state, k_r=6.98 k_s=7.309 C7 fixed and C6 matched. No retuning. Preserve frozen R30 references/starts. Match R5, observations, S2 and seed metrics to previous PRIMARY and both ContTpl controls. Descriptive results only. No holdout, independent audit, adoption, absolute LoS or calibrated false alarm claim."
+}

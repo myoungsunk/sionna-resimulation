@@ -1,0 +1,751 @@
+{
+  "started": "2026-12-16T16:59:08.016076+09:00",
+  "time": 1797407948.0161102,
+  "argv": [
+    "work/simcov/aggregate_rt.py"
+  ],
+  "python": "3.13.15",
+  "numpy": "2.2.4",
+  "pandas": "2.2.3",
+  "scipy": "1.15.2",
+  "code": "623f9ebfd0057be704c221f10bb8db19c06cf515e4846f55d721be0d12de3ea9",
+  "threads": "1",
+  "aggregate": "a77685d098db5d8179430d768dc200968eb4f23336f54c3814cbc6353de6d361",
+  "contract": {
+    "started": "2026-12-16T16:56:05.670566+09:00",
+    "time": 1797407765.6705973,
+    "argv": [
+      "work/simcov/study_rt.py",
+      "init",
+      "id-5c33581d45764c5e"
+    ],
+    "python": "3.13.15",
+    "numpy": "2.2.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2",
+    "code": "623f9ebfd0057be704c221f10bb8db19c06cf515e4846f55d721be0d12de3ea9",
+    "threads": "1",
+    "repo": "myoungsunk/sionna-resimulation",
+    "branch": "analysis/cir-ekf-b-c2-20261215",
+    "governance": {
+      "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+      "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+    },
+    "role": "IMPLEMENTER / self-check only",
+    "upstream": "594510c02f5365feb3c820e97be60ca1f4b52831",
+    "dirty": false,
+    "question": "F6-RT-R13-C6-Coverage",
+    "run": "id-5c33581d45764c5e",
+    "rt_branch": "refs/heads/data/f6-meastraj-rt-20261212",
+    "rt_commit": "94526b1c9f8a255ea54c5729649500a8e7245869",
+    "methods": [
+      "Real_C6",
+      "Real_SG0",
+      "Real_C0",
+      "RT_as_is",
+      "RT_s_only",
+      "RT_Full_C0",
+      "RT_Full_C6",
+      "RT_LoS_C6",
+      "RT_SG0",
+      "Real_r_only",
+      "RT_r_only"
+    ],
+    "routes": [
+      "B",
+      "C2"
+    ],
+    "tests": "Prior locked R13 B & C2 e, posterior P3, times, seed scores; RT sweep archived s to 1e-12, timestamps, pose, joins, finite windows, analytic hits, matched seed/timeline; no tuning.",
+    "contract": "Same measured R2 motion, IMU, wheel, still flags, EKF code, M5, seeds 10..29, post-RF scoring all prior times including rejection, 1.96 and 2D 5.991, equal drives. C6 retains continuous R and numerical noise curves (PRIMARY k_s=7.309, k_r=6.98), Q, gates, leg-A mask. Real_SG0 is the archived matched SG replay. C0 uses 26 stations, stepped R, k_r=1. Main RT_Full_C6 uses archived F6 first path s and first leading tap time * c, M5 simulation sweep coefficients, elevation range bias fitted on those stationary RT taps. RT_as_is uses all measured PRIMARY calibration unchanged. RT_s_only uses measured range and simulated s with simulated M5. LoS uses RT Full tables, identical diagnostic with reflections off. RT_SG0 uses simultaneous noiseless analytical template instead of DW hardware, same v7 guide at zero slip and its own RT sweep M5, no bench correction. RT no injected noise. No HW equivalence or independent integrity claim.",
+    "hashes": {
+      "outputs/CIR_coverage95/checks.json": "a98845d011db44535b8a298283ad81756c92a8b8f035f41eeb7e1625988c559d",
+      "outputs/CIR_coverage95/per_seed.csv": "769a1f5ddf00c54e772a82f0bf1e716c06d7957cf5fd6c123e60a5433b642cf3",
+      "work/alpha7/B-1/rf_txn_B_v7.csv": "99f8dd77c904a45d6f42570db16f592d6747e9a39ed18f9efc914bad75a4dc40",
+      "work/alpha7/C2-1/rf_txn_C2_v7.csv": "d6fa524238ae3bb3d80bc5bbc5b8b845fd752c01aadb5a8330418ebedb60e354",
+      "work/alpha7/R5-1/models.csv": "f87fd425970780bd82ba95cf46d3f9f724d85128ddb0fd4449ca171f307f691e",
+      "work/alpha7/R5-1/zones.csv": "75f71aefe21a38d467bcf51a1fb5eb85be6eec6f37520ad67c1890762ad100a3",
+      "work/alpha7/study.py": "42e7e293f42b08c3c7b879740e3e7f61ed4a006b7283f545a055125ec65fda31",
+      "work/coverage/B-early-1/C6_H1.npz": "ab134dde6407e1af189561c637f8617ae6fd841be2f4db69831ebda2b9cc1ac8",
+      "work/coverage/B-main-1/C0_PRIMARY.npz": "22335eb694d447be0391cbda6796206cd02af57d6338e58e66fde6c1ca5d419f",
+      "work/coverage/B-main-1/C6_PRIMARY.npz": "e11163975c6bd9f8ada9182d68ad1dc737dd10214856427c3ae824114a0457d6",
+      "work/coverage/B-main-1/SG000.npz": "3ec86e8c89b33d7e7922f75e8a72859ac454fe9cf621162ffc84e2c03571259c",
+      "work/coverage/C2-early-1/C6_H1.npz": "6c631a1ee828551236eba4dfdaf9a191738e7c8bc695471a8a6f504f9f99d7de",
+      "work/coverage/C2-main-1/C0_PRIMARY.npz": "c8d6d9783e1afd315bc0828a2641ca80891834fe9b59453745bf162334528c47",
+      "work/coverage/C2-main-1/C6_PRIMARY.npz": "435a025ca9b04c99e57fe86f28847a487c386f410047401d3c8d6e8aecddc9aa",
+      "work/coverage/C2-main-1/SG000.npz": "5754c8229d89ea5144ec8221a72b4f01b16a2a38a0279ed2877b3c78fc61c8a7",
+      "work/coverage/coverage_run.py": "c68d23638fbc438f3c04763c2170c1071c541ba5358d10c62b95e196e1100539",
+      "work/coverage/lock.json": "015efe3240467f7d08bf9361803b61ac9c966b3afeb3958eb6e3f656f2f6bdf4",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/ekf_meas.py": "9347516bfab657a17279c546d848e61ec8c93d92c40bbad82c4489de9651f2f4",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/ekf_v2.py": "ae1999b935ecb1b3cfbe456fd9512c1648a2761b5d0c5696d28c79775a2b978c",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/load.py": "078d6d8662a446efb56a79bd7a32019c7ef7dbba99542fa1ae5a87557b5a3c43",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/mapicp.py": "006a4a4c99e7d1ca12ae71aa8cf549e4b162c26d54993fc5a228fc720b57070e",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/model.py": "0798eea3bfdaf8f86b9759893ba6dedc58cb669491c9c52bf9d4a919c28f99b2",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/rs/common_rs.py": "3c7be6f541761dd6b2ef09a5da8d0db70f06179a526acf811e3acff8bb74ce81",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_rs.py": "3d9d8babec68fc9d90831c6e66d8ec0a93caf2cca048b06e2671f3013872c533",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_v3.py": "b8187a398bb39cc985c0bdb80d9a8261155ff201f68f30d4bb50b79056d79bf6",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/run_v4.py": "b9dd8a2496448b25f32ebe86d70fadc3d01d821a4706c0652a4236604e31261e",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/short_routes/route_start_times.csv": "b94b995ba95c53fef6109512e273505dde0f39116244f72fcb042bbbc4113b71",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/still.py": "e0578f45e6aae2051ca47aa7185e48f8023863589d2e11e6e911557e367abc6a",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/sweep.py": "9816d0583f6b33dbfc89ae8606c9364e2b222298bebb7894c74666b8b278f1a0",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/truth.py": "5d1e1f2612e81ccf074206aa0329c483dd056970abb150aad96234fa9675c06c",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/code/v5common.py": "2e9003debb9a189dff715dbd908214e7ad619aaa29c525d1f982ca5a9334b5c0",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/eq5_code.zip": "e55dee8b23de4074ff56ffb57dbf5cd870014d5dccac707d611a29680ef22c5e",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/station_fits.csv": "598c9468a2f112bc285c6a8108a27ec8c36e4138272312dc11c555dab9b2b5b9",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/eq5/station_sweep_points.csv": "d0373a831198b696da5cf1e5da38425f052115a5a9a37b63aacaa758603a8df8",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/work/mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/work/mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+      "work/publish/research/cir_ekf_b_c2_20261215/stage/work/sweep_txn.pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0",
+      "work/v7/supplied7.py": "24c44847bb86800fbf370f0c2aa93f61c87409bb5871b0107523af0cd4e030bb",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/B/H_full.npy": "ba9b9a7b3675b3927f6e86f54b178f7aea022b40b8c7d00b56a3c6f881231a00",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/B/H_LoS.npy": "dfcd42a7cc7bcff125835f3446431f4f17c4a33696a5726eb9b8ebb414f43d25",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/B/RF_MEASUREMENTS.csv": "0151d7ae67446031cd56c16f736384b23b56fdd8474f740d6e92a3725f33e624",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/C2/H_full.npy": "755d4088672dce654c012435af289326ce78728521a1b49e8c940e238ace491b",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/C2/H_LoS.npy": "0f39586b49a2f00ac95c069bcefcbe5789f8f9f5e63fc61bd402273c2d9288a3",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/C2/RF_MEASUREMENTS.csv": "4dc543b58712f2db6ed60724e77a73c325ef35359f3057d4fabf8af66c804932",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/frequencies_hz.npy": "fe0bcfeb1426847ea090668845fe124482086d0510e38ebdb463609e2a1169f8",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/MANIFEST.json": "bd85227ca1bb21d3ed8185f98f1eee3af4b12e1660b052ad81bc2dd30165f496",
+      "inputs/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212/SOURCE_MANIFESTS/POSE_MANIFEST.json": "5f4cf7b49345043aa3990d87edfa003cd01fe686251bdd8f5cd72880df498f9b",
+      "inputs/F6_RF_PACKAGE_20261210/CENTERLINE_STATION_SWEEP/H_full.npy": "3b432ce1820cb456717349d7940fee97c7cf09e1bfeaf26210f05cc47f3f264c",
+      "inputs/F6_RF_PACKAGE_20261210/CENTERLINE_STATION_SWEEP/H_LoS.npy": "c8f67689f84d0dbbdaff6b096db034622833ef0211861c0e6ed76ba36399bcbb",
+      "inputs/F6_RF_PACKAGE_20261210/CENTERLINE_STATION_SWEEP/MATCHED_MEASURED_SIM_FEATURES.csv": "88706d1b47a1fc30f7c7411cf03cba5f3b0dea1ef04586398149e31955c058b5",
+      "inputs/F6_RF_PACKAGE_20261210/CENTERLINE_STATION_SWEEP/POSES.csv": "3dc2f4864e27e570e83006ee164f719a8c99de39100a48be4d15a73cb854d810",
+      "inputs/F6_RF_PACKAGE_20261210/frequencies_hz.npy": "fe0bcfeb1426847ea090668845fe124482086d0510e38ebdb463609e2a1169f8",
+      "inputs/F6_RF_PACKAGE_20261210/SHA256SUMS": "ccb161089002814dc518eb321c885c9b3d95b0eb3785d0e207dc06f17d063b28"
+    }
+  },
+  "calibration": {
+    "started": "2026-12-16T16:56:07.777932+09:00",
+    "time": 1797407767.777971,
+    "argv": [
+      "work/simcov/study_rt.py",
+      "cal"
+    ],
+    "python": "3.13.15",
+    "numpy": "2.2.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2",
+    "code": "623f9ebfd0057be704c221f10bb8db19c06cf515e4846f55d721be0d12de3ea9",
+    "threads": "1",
+    "pulse": {
+      "mp": {
+        "n_ok": 1798,
+        "cfar_rescued_earlier_pct": 0.0
+      },
+      "guided": 899,
+      "num": 899,
+      "bins": 21
+    },
+    "max_s_diff": 6.245004513516506e-16,
+    "finished": "2026-12-16T16:56:08.897830+09:00",
+    "table": "5b50ac1958b0595c0f56dbacb486d6a857834e1491b04e9a3a51e091c0387e0a",
+    "sweep": "856f087fe7e3e87b6103e77ec60fcd1da6bb47b45910fb4c2ee3e5e33fb23340",
+    "lock": "ff21f0e6c1fad82e51fd7c301e0a886d4f9086af7a1a5824f0ec3003b3734dc7"
+  },
+  "drives": {
+    "B": {
+      "started": "2026-12-16T16:57:41.258557+09:00",
+      "time": 1797407861.2585912,
+      "argv": [
+        "work/simcov/replay.py",
+        "B",
+        "B-rt-1",
+        "e33fd40b310df1267a53bcb4fd89bd2f58fa6f4966f1a9ab303713e71b5b2636"
+      ],
+      "python": "3.13.15",
+      "numpy": "2.2.4",
+      "pandas": "2.2.3",
+      "scipy": "1.15.2",
+      "code": "623f9ebfd0057be704c221f10bb8db19c06cf515e4846f55d721be0d12de3ea9",
+      "threads": "1",
+      "run": "id-5c33581d45764c5e",
+      "resource": "id-b8daa8de1b15329e",
+      "route": "B",
+      "checks": {
+        "Real_C6": {
+          "asym": 9.020562075079397e-17,
+          "NEES_check": 2.984279490192421e-13,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "C6_PRIMARY",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.07997108759602334,
+          "nis_s": 0.07066963170600218,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_SG0": {
+          "asym": 8.847089727481716e-17,
+          "NEES_check": 2.8421709430404007e-13,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "SG000",
+          "rss": [
+            0.050617939502008276,
+            0.04716884699113339,
+            0.10968424743110242
+          ],
+          "nis_r": 0.07876853317764913,
+          "nis_s": 0.053877076119635506,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_C0": {
+          "asym": 4.597017211338539e-17,
+          "NEES_check": 3.325340003357269e-12,
+          "range_elev_coeff": [
+            0.843051324289476,
+            0.3051420005582771
+          ],
+          "ref": "C0_PRIMARY",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.5587717537054512,
+          "nis_s": 0.07473311065089518,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_r_only": {
+          "asym": 9.43689570931383e-16,
+          "NEES_check": 3.929301328753354e-12,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "C6_H1",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.0777929153973461,
+          "nis_s": null,
+          "reject_s": null,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "RT_as_is": {
+          "asym": 6.418476861114186e-17,
+          "NEES_check": 2.220446049250313e-13,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.25126685775774465,
+          "nis_s": 0.036043263379489855,
+          "reject_s": 0.0
+        },
+        "RT_s_only": {
+          "asym": 6.765421556309548e-17,
+          "NEES_check": 3.446132268436486e-13,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.07809829831019185,
+          "nis_s": 0.010220190077579287,
+          "reject_s": 0.0
+        },
+        "RT_Full_C0": {
+          "asym": 6.938893903907228e-17,
+          "NEES_check": 1.2221335055073723e-12,
+          "range_elev_coeff": [
+            -0.5295935306326032,
+            0.047387522864593815
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.09836911627496346,
+          "nis_s": 0.011045960059105926,
+          "reject_s": 0.0
+        },
+        "RT_Full_C6": {
+          "asym": 8.500145032286355e-17,
+          "NEES_check": 2.3092638912203256e-13,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.01571627298642631,
+          "nis_s": 0.01023798352670211,
+          "reject_s": 0.0
+        },
+        "RT_LoS_C6": {
+          "asym": 7.112366251504909e-17,
+          "NEES_check": 1.1723955140041653e-13,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.011267511829299238,
+          "nis_s": 0.009374702489921052,
+          "reject_s": 0.0
+        },
+        "RT_SG0": {
+          "asym": 7.45931094670027e-17,
+          "NEES_check": 7.993605777301127e-14,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.01560912586380618,
+          "nis_s": 0.01666289002545554,
+          "reject_s": 0.0
+        },
+        "RT_r_only": {
+          "asym": 8.604228440844963e-16,
+          "NEES_check": 2.8244073746463982e-12,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.015546058942372099,
+          "nis_s": null,
+          "reject_s": null
+        }
+      },
+      "runner": "e33fd40b310df1267a53bcb4fd89bd2f58fa6f4966f1a9ab303713e71b5b2636",
+      "lock": "ff21f0e6c1fad82e51fd7c301e0a886d4f9086af7a1a5824f0ec3003b3734dc7",
+      "t_max_s": 3.637978807091713e-12,
+      "x_max_m": 0.0,
+      "y_max_m": 0.0,
+      "yaw_max_rad": 1.133107779529596e-15,
+      "start": 23920.842,
+      "end": 24634.807744064,
+      "n": 2700,
+      "rrr": [
+        0.01610821103957525,
+        0.027268346553981672,
+        0.04438574258883517
+      ],
+      "rss": [
+        0.03931931242437252,
+        0.04548970043046345,
+        0.09407977544551933
+      ],
+      "dyf": [
+        1.0,
+        1.68,
+        1.27
+      ],
+      "timeline": "f62cd69d767c163a50112b34da069a38675e1d69e35e534ea44076c00031d300",
+      "n_eval": 2316,
+      "n_range": 1157,
+      "n_pol": 2313,
+      "sim": {
+        "mp": {
+          "n_ok": 5400,
+          "cfar_rescued_earlier_pct": 0.0
+        },
+        "guided": 2700,
+        "num": 2700,
+        "bins": 21
+      },
+      "out_of_range": 0,
+      "completed": "2026-12-16T16:57:59.679177+09:00",
+      "elapsed": 18.4206120967865,
+      "files": {
+        "kernel.py": "4dbe8273f06d19eb79a038f281dbcc64c57c76f76ab2f0e767fcee97788dd041",
+        "observations.csv": "afe2741fa3db87c9404462e14c53639bd49da819492ea237cfd673facea61db8",
+        "per_seed.csv": "5ecd500226a2e32b98e3350a80e0b8362dff7d460ded0a1a9a026de7007b23dc",
+        "Real_C0.npz": "22335eb694d447be0391cbda6796206cd02af57d6338e58e66fde6c1ca5d419f",
+        "Real_C6.npz": "e11163975c6bd9f8ada9182d68ad1dc737dd10214856427c3ae824114a0457d6",
+        "Real_r_only.npz": "ab134dde6407e1af189561c637f8617ae6fd841be2f4db69831ebda2b9cc1ac8",
+        "Real_SG0.npz": "3ec86e8c89b33d7e7922f75e8a72859ac454fe9cf621162ffc84e2c03571259c",
+        "RT_as_is.npz": "ccba24e56e798172c2c363b70890a5d3d01ade7a485901667a5c59787f9b02b2",
+        "RT_Full_C0.npz": "08fde8163f2643642c3bf89d845ae74a8ef79e2e8f3daaf316c9e6a8088ba2f0",
+        "RT_Full_C6.npz": "849ce680af6fcfffde32f78f8d5002cd0112549f8c28aa210946af6e5ab3d3f0",
+        "RT_LoS_C6.npz": "2ce7e5ef6e9347c45cd996dd7bfbcf3c6aae7f3657676f3d0e2d52c83c17b71f",
+        "RT_r_only.npz": "920fa4f68f4b86a497428913e9e1b201dfff72eec79cb2b0959b14e6c10d15f0",
+        "RT_SG0.npz": "7a7effd5112dd2ecd614a35dec0ca46523bf9f0ab55e2d7099db0836b46ef39a",
+        "RT_s_only.npz": "fe38d21614b125188c26f6e022b73c8c0392fa4861449f64383234dda82c7ffb",
+        "started.json": "2f7876afa6a32d077e72c814fd5b595f7dd89103f478f2bca79da6f36d3e3eea"
+      }
+    },
+    "C2": {
+      "started": "2026-12-16T16:57:41.566187+09:00",
+      "time": 1797407861.5662177,
+      "argv": [
+        "work/simcov/replay.py",
+        "C2",
+        "C2-rt-1",
+        "e33fd40b310df1267a53bcb4fd89bd2f58fa6f4966f1a9ab303713e71b5b2636"
+      ],
+      "python": "3.13.15",
+      "numpy": "2.2.4",
+      "pandas": "2.2.3",
+      "scipy": "1.15.2",
+      "code": "623f9ebfd0057be704c221f10bb8db19c06cf515e4846f55d721be0d12de3ea9",
+      "threads": "1",
+      "run": "id-5c33581d45764c5e",
+      "resource": "id-a76da048caf48ecb",
+      "route": "C2",
+      "checks": {
+        "Real_C6": {
+          "asym": 2.0383000842727483e-17,
+          "NEES_check": 2.6645352591003757e-14,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "C6_PRIMARY",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.04049029052916527,
+          "nis_s": 0.0926133275946654,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_SG0": {
+          "asym": 2.168404344971009e-17,
+          "NEES_check": 2.3092638912203256e-14,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "SG000",
+          "rss": [
+            0.050617939502008276,
+            0.04716884699113339,
+            0.10968424743110242
+          ],
+          "nis_r": 0.041074924568966616,
+          "nis_s": 0.10232790916002106,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_C0": {
+          "asym": 2.3635607360183997e-17,
+          "NEES_check": 2.3092638912203256e-13,
+          "range_elev_coeff": [
+            0.843051324289476,
+            0.3051420005582771
+          ],
+          "ref": "C0_PRIMARY",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.225664391169592,
+          "nis_s": 0.0912833347864231,
+          "reject_s": 0.0,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "Real_r_only": {
+          "asym": 2.3592239273284576e-16,
+          "NEES_check": 2.4940050025179517e-12,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": "C6_H1",
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.03719233541400187,
+          "nis_s": null,
+          "reject_s": null,
+          "error_max": 0.0,
+          "cov_max": 0.0,
+          "scores_max": 0.0
+        },
+        "RT_as_is": {
+          "asym": 1.760303870983887e-17,
+          "NEES_check": 2.8421709430404007e-13,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.5212163948512324,
+          "nis_s": 0.06041308259073259,
+          "reject_s": 0.0
+        },
+        "RT_s_only": {
+          "asym": 2.1250362580715887e-17,
+          "NEES_check": 1.7763568394002505e-14,
+          "range_elev_coeff": [
+            0.8388187342521597,
+            0.31308215335696954
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.04523805521256813,
+          "nis_s": 0.01998512715110029,
+          "reject_s": 0.0
+        },
+        "RT_Full_C0": {
+          "asym": 2.905661822261152e-17,
+          "NEES_check": 7.460698725481052e-14,
+          "range_elev_coeff": [
+            -0.5295935306326032,
+            0.047387522864593815
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.12001792405688451,
+          "nis_s": 0.0220239585167834,
+          "reject_s": 0.0
+        },
+        "RT_Full_C6": {
+          "asym": 2.3201926491189795e-17,
+          "NEES_check": 3.552713678800501e-14,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.022470887170470966,
+          "nis_s": 0.020065194727455164,
+          "reject_s": 0.0
+        },
+        "RT_LoS_C6": {
+          "asym": 2.905661822261152e-17,
+          "NEES_check": 4.085620730620576e-14,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.020183399884929433,
+          "nis_s": 0.019656728525575602,
+          "reject_s": 0.0
+        },
+        "RT_SG0": {
+          "asym": 2.7321894746634712e-17,
+          "NEES_check": 4.618527782440651e-14,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.02087793833939656,
+          "nis_s": 0.04991691483063982,
+          "reject_s": 0.0
+        },
+        "RT_r_only": {
+          "asym": 4.440892098500626e-16,
+          "NEES_check": 5.613287612504791e-13,
+          "range_elev_coeff": [
+            -0.5230546447192007,
+            0.04097033040954934
+          ],
+          "ref": null,
+          "rss": [
+            0.03931931242437252,
+            0.04548970043046345,
+            0.09407977544551933
+          ],
+          "nis_r": 0.02074299499521133,
+          "nis_s": null,
+          "reject_s": null
+        }
+      },
+      "runner": "e33fd40b310df1267a53bcb4fd89bd2f58fa6f4966f1a9ab303713e71b5b2636",
+      "lock": "ff21f0e6c1fad82e51fd7c301e0a886d4f9086af7a1a5824f0ec3003b3734dc7",
+      "t_max_s": 3.637978807091713e-12,
+      "x_max_m": 0.0,
+      "y_max_m": 0.0,
+      "yaw_max_rad": 6.661338147750939e-16,
+      "start": 25955.867,
+      "end": 26372.351174747,
+      "n": 1407,
+      "rrr": [
+        0.01610821103957525,
+        0.027268346553981672,
+        0.04438574258883517
+      ],
+      "rss": [
+        0.03931931242437252,
+        0.04548970043046345,
+        0.09407977544551933
+      ],
+      "dyf": [
+        1.0,
+        1.68,
+        1.27
+      ],
+      "timeline": "8b4c5e26e82d01cab9a509b461429daea4407854cd2f8f6e4b31462b37f68e15",
+      "n_eval": 1375,
+      "n_range": 684,
+      "n_pol": 1375,
+      "sim": {
+        "mp": {
+          "n_ok": 2814,
+          "cfar_rescued_earlier_pct": 0.0
+        },
+        "guided": 1407,
+        "num": 1407,
+        "bins": 21
+      },
+      "out_of_range": 0,
+      "completed": "2026-12-16T16:57:52.901799+09:00",
+      "elapsed": 11.33560824394226,
+      "files": {
+        "kernel.py": "4dbe8273f06d19eb79a038f281dbcc64c57c76f76ab2f0e767fcee97788dd041",
+        "observations.csv": "d231a081f7c51c68972c3265a3d04210a5bc1ff5ecbfa80b448a08e493fce6b1",
+        "per_seed.csv": "28ec2d0a6590b0c3af7721553fe7ce4694dd6004fa6022a65ee60b467401f615",
+        "Real_C0.npz": "c8d6d9783e1afd315bc0828a2641ca80891834fe9b59453745bf162334528c47",
+        "Real_C6.npz": "435a025ca9b04c99e57fe86f28847a487c386f410047401d3c8d6e8aecddc9aa",
+        "Real_r_only.npz": "6c631a1ee828551236eba4dfdaf9a191738e7c8bc695471a8a6f504f9f99d7de",
+        "Real_SG0.npz": "5754c8229d89ea5144ec8221a72b4f01b16a2a38a0279ed2877b3c78fc61c8a7",
+        "RT_as_is.npz": "14b51f019fa2431b51ebac988012add245a9b75bb5c6d2d7dbcf55d4eb29c14f",
+        "RT_Full_C0.npz": "e930c877eec1748dd990787e725df1106a53876a4c9e5d76470bdb2878c87e32",
+        "RT_Full_C6.npz": "166ab7f66aeea775e64e034f9d814ca4d7b64853ce3ce0d34251f5c76dc95a2e",
+        "RT_LoS_C6.npz": "de815b699952bc22a5f2f6db7e6fbb470d1611b3074eb6a351bc23aea442ac8a",
+        "RT_r_only.npz": "61f20033c0ce2df64370f0da3c4a51faec5fde3483cd6c50fe361a8e162ce044",
+        "RT_SG0.npz": "e6a94df59675ef4fa2b83bfdec87a244c6725eb41443fb5930f7e8b8700132f1",
+        "RT_s_only.npz": "a80cd1bd0a55c634331508b74068a39c3ba0aeee109c939eb8db5b7afbf8d12f",
+        "started.json": "c31fc3b0a25a7857755555636762fa4f7392f4cb762f685ac34e0106bf4240bf"
+      }
+    }
+  },
+  "manager": [
+    {
+      "id": "id-a76da048caf48ecb",
+      "state": "exited",
+      "exit_code": 0,
+      "job": {
+        "state": "absent",
+        "error": 2
+      },
+      "actual_process": {
+        "state": "absent",
+        "error": 87
+      },
+      "actual_supervisor": {
+        "state": "absent",
+        "error": 87
+      },
+      "ref_count": 0
+    },
+    {
+      "id": "id-b8daa8de1b15329e",
+      "state": "exited",
+      "exit_code": 0,
+      "job": {
+        "state": "absent",
+        "error": 2
+      },
+      "actual_process": {
+        "state": "absent",
+        "error": 87
+      },
+      "actual_supervisor": {
+        "state": "absent",
+        "error": 87
+      },
+      "ref_count": 0
+    }
+  ],
+  "crosscheck": "Analytical yaw and xy hit counts, reference trace e/P3/t, RMSEs per seed, trial and sample completeness, no nonfinite reported metrics. Clock correlation unused and undefined: RT slip is identically zero.",
+  "hashes": {
+    "by_drive.csv": "278f1799d5d123734202b9e1b2ef84ad8f71fdf497e610b39ba858ccd6b20850",
+    "summary.csv": "11784f1ff0d746f316f5e3098a655d77b5324f882af244c56da1856e9526af6c",
+    "per_seed.csv": "e36b594320bcbbf114ed607a39ab947733957c69fac4078ff1e08c1aea114f3c",
+    "by_quarter.csv": "d57e57ebcf5bc045a51969848dd9f0e70a455c40d75d98b12605e527d9ee334f",
+    "calibration.csv": "b2101dae52b33baad2e55933b9b6b9471cd190b5d4686559ad928cadaf453e60"
+  },
+  "completed": "2026-12-16T16:59:08.019146+09:00",
+  "fig_script": "c81ebc3be4800ef8ada7a671196536738719625733aac6d7251177cb8367e81e",
+  "plot": "2fbc3aeae8549221e16fe9e9742f52dd796e10a4dcc5493ea5b4dcaa7cc3c7e1",
+  "report": "7559352579440715634babf98309621a3025f9d9b2b01f59862b71672cd6b7fb",
+  "final_checks": "61d41e6857cdfacf5cc8af76b782829e94121c8b0a70d119e6f58d6d6f9e3563"
+}

@@ -1,0 +1,80 @@
+{
+  "question_id": "CIR-v6-R5-LOSO-EKF8-DESCRIPTIVE",
+  "role": "IMPLEMENTER, reaggregation and self-check",
+  "analysis_id": "id-bd0c8a6b2c6de50e",
+  "time": "2026-12-15T22:10:24.873474+09:00",
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "revision": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "local_changes": "",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "toolchain": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3"
+  ],
+  "command": "python -B work/analyze6/analyze.py",
+  "contract": "Existing v6 results only. R5 M5 leave-one-station-out, pooled over eligible poses. M4 sensitivity. R2 full M5 per-drive medians of 20 initializations against C6_matched PRIMARY. Equal weights across drive percentage changes. C7_fixed and C6_kratio alternatives. Other start, M4, per-station and paired analyses descriptive. S2 all available, st22 primary grid. No new holdout, hypothesis testing, causal attribution or adoption.",
+  "code_sha256": "d8cc2bd824ffa62ef193db1d073f1646ef7efe6b7bb957cc7efef3c709ae6880",
+  "inputs": {
+    "outputs/cir_v6_out/01_v6_bench_r5_r13_r30_report.json": "42c2a63577ec1e48cc5bcf1268de168f5ec3d437296ce83e55f67918facca7e7",
+    "outputs/cir_v6_out/02_v6_r5_station_summary.csv": "f3273ac80261883be98e8b4af757457327264d9c66bfec1d468f1b7be7b45b6f",
+    "outputs/cir_v6_out/03_v6_drive_residuals_S2.csv": "55e37beba1ca904d765a0515892a175ea2960ca5118ac57450136130912bd069",
+    "outputs/cir_v6_out/04_v6_ekf_C6_summary.csv": "d088d1f7eaf2745c8190650ac7d8f27f500bd94bf48bc98185a26eea60adc671",
+    "outputs/cir_v6_out/05_v6_ekf_C6_per_seed.csv": "ac008e97937315381bbfb93dadf1058c15879f71f5d558fa610b771b3221ffa1",
+    "work/v6/cal-2/station_sweep_points_v6.csv": "8d6f7f5294db4238bdc566334e96c3a2132d60ed989d483aa414e28ea48b6b0f",
+    "work/v6/cal-2/station_model_v6.csv": "3008e815676109af90c8475934d920df8bb27d21ae7db7e023f4fdef3cc49b03",
+    "work/v6/cal-2/zone_table_v6.csv": "d7f7136cb50c0931ed60735d9ba78104b7751dc91dcdd524844fc95f44a3b1fa"
+  },
+  "completed": "2026-12-15T22:10:26.043426+09:00",
+  "verified": {
+    "max_loso_abs": 5.551115123125783e-17,
+    "max_fit_abs": 5.551115123125783e-17,
+    "max_seed_median_abs": 0.0,
+    "primary_all_regimes_equal": true,
+    "M5_groups": 336,
+    "seed_records": 6720,
+    "R5_eligible": 895,
+    "R5_common_txns": 26090,
+    "prior_report_rounding_agrees": true
+  },
+  "source_limits": {
+    "r2_rule": "R30 was absent from the original route_start_times.csv. Use events.jsonl ROUTE_PHASE after step 5 on both B drives, step 1 on C2A/C2orig/C2S and step 2 on C2T (initial straight, then turn). Primary basis R2. P01 is a sensitivity window. No R1 specified.",
+    "map_reference": "Static map x<=11.5 m, P001 body frame, no extra R13 yaw offset. Five published no_curtain tracks. B_SEAM055 generated with upstream mapref.py, all 6271 scans accepted. These are scan-to-map estimates, not surveyed ground truth. Reference poses initialize the common perturbed state and are used for scoring. No drive-dependent RF scale or filter tuning.",
+    "observed_scope": {
+      "r30_b_loop3": "46/46 moves, closeout time budget exceeded; classified incomplete",
+      "r30_b_seam055": "complete",
+      "r30_c2a": "complete",
+      "r30_c2orig": "stopped at 20/99",
+      "r30_c2s": "complete",
+      "r30_c2t": "stopped at 15/32"
+    },
+    "clock": "Five tag clock acceptance checks failed (all except C2T). Use published monotonic transaction timestamps and no post-hoc time shift. Independent timing accuracy is unknown. imu_odom_shared lists counts of IMU, odom, then common timestamps."
+  },
+  "methods": [
+    "PRIMARY",
+    "V5_ContTpl_MP",
+    "V6_JointMP_BndLoS",
+    "V6_JointMP_BndLoS_AdaptW",
+    "V6_ContTpl_RXBackoff",
+    "V6_JointMP_BndLoS_RXBackoff",
+    "V6_JointMP_BndLoS_SNRBackoff"
+  ],
+  "regimes": [
+    "C6_matched",
+    "C7_fixed",
+    "C6_kratio"
+  ],
+  "outputs": {
+    "EKF_by_drive.csv": "4159f3d6d52bfbdc3321d74f7fb985b79cb3c88deb5765d5162a6cbb417f2181",
+    "EKF_paired_seeds_M5.csv": "335c94638964cdf2b709791112ef374b3db94173a344a071d7f7fa9f42731613",
+    "EKF_summary.csv": "f4169fe951bad7b553eda2cb4c72365d5aefda859482199b707727e2b7e9658b",
+    "R5_LOSO.csv": "07db914b359139fb19654013f212103c9c750a0dbac3137b89982ae693fdf03b",
+    "R5_stations.csv": "0afec0aef88e673e6ff30d480c27f9390728e191403280f0f5f93a933d8a2746",
+    "S2_by_drive.csv": "6e29491c34b14fda6e279d5d553a366feb6d2e295e3ee3a285e6df6a74c81078",
+    "S2_summary.csv": "3039c701ec02e9deac164dbba65963fb3892e44cdf51a1e9c75d2a405d3e65b3"
+  }
+}

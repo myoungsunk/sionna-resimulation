@@ -1,0 +1,414 @@
+{
+  "question": "CIR-R2-INTEGRITY8-20261216",
+  "run": "id-476fa5686c751fe2",
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "upstream": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "role": "IMPLEMENTER / self-check only",
+  "methods": {
+    "C6_PRIMARY": "PRIMARY",
+    "SG000": "SG000"
+  },
+  "contract": "Descriptive paired post hoc validation on 8 measured R2 runs, 20 repeated initial seeds 10-29, matched v7 tables. C6 22 stations continuous R, k_r 6.98, k_s 7.309 M5, stationary update on. No change to predictions, R, Q, H, state, arm or gate. Instrument each valid scalar pre-gate innovation before r then s updates. Exact check posterior pose error, P3 and times vs archive. Evaluate all scored posterior epochs incl rejection. No safety claim, no independent trials, no tuning. R30 sync limitations. No deployed PL, AL, TTA or alarm logs. No HMI/false-alert/integrity-risk estimate.",
+  "measures": "Drive mean across 8 (also R13/R30), equal weight. Per-run median of 20 seed RMSE, fractions and scores over all time x seed pairs, mean NEES and prior median, per-seed maxima plus worst. Body lateral/longitudinal axes from reference heading for offline analysis, not lane offset. Gaussian z thresholds (1.96 at 95%) and chi2 df2/3. Calibration mean abs gaps pp across [50,68.27,80,90,95,99]. Winkler width+40*excess for scalar 95. Joint ellipsoid size, normalized 95 contour overshoot and duration, p95/99/max errors. Episodes consecutive observed samples with gap<=1.5 x median dt, last-first span (0 singleton); time prevalence via bracketing both endpoints if desired. Signed standardized innovations, mean pre-gate NIS, gate rejection and autocorrelation across valid adjacent samples, report lag1 & lags1..10. Keep per-stream masks. Interpret changes versus ideal, temporal and within-run dependence; only matched trajectories. No method selection.",
+  "versions": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3",
+    "1.15.2",
+    "Windows-11-10.0.26300-SP0"
+  ],
+  "total_per_method": 334200,
+  "tables": {
+    "by_drive": 16,
+    "macro": 6,
+    "per_seed": 320,
+    "calibration": 672,
+    "acf": 320,
+    "excursions": 70026,
+    "comparison": 108
+  },
+  "timelines_pose_errors_cov3_exact": true,
+  "seed_metrics_max_abs_diff": {
+    "yaw_rmse_deg": 0.0,
+    "xy_rmse_cm": 6.750155989720952e-14,
+    "pose_nees": 3.4638958368304884e-14,
+    "xy_area95_m2": 0.0,
+    "x_cov95_pct": 1.4210854715202004e-14,
+    "y_cov95_pct": 1.4210854715202004e-14,
+    "yaw_cov95_pct": 1.4210854715202004e-14,
+    "xy_cov95_pct": 1.4210854715202004e-14,
+    "pose_cov95_pct": 1.4210854715202004e-14
+  },
+  "posthoc": {
+    "created": "2026-12-16 18:28:58.983648+09:00",
+    "kind": "post hoc descriptive check only, symmetric 95% coverage decomposition swapping posterior widths at same seed/epoch, no attribution of causality",
+    "code": "4a610e8ca880a3bd3eaf80e85adddeaf7af743dc2ec1db03130b56984b3d0c13",
+    "output": "9f0a69e92ae983ed237e8e2fed03574d8d0a7842bfefcebe6977bc73c7f74b59",
+    "longest_abs_max_diff": 2.842170943040401e-14
+  },
+  "field_notes": {
+    "method": "C6_PRIMARY, SG000=StrongGuide alpha=0 (matched)",
+    "by_drive": "All time-seed pairs per drive except seed median RMSE, longest_s, span_total_s, episodes. _worst_s denotes max across seeds. *_max over all epochs and seeds.",
+    "macro": "Unweighted mean of by_drive metrics (including counts, percentiles and maxima), not pooled extrema or sample fractions.",
+    "comparison": "lower, equal, higher count the direction of SG000 relative to C6_PRIMARY regardless of desirability.",
+    "cal6_pp": "Mean absolute calibration gap at 50, 68.27, 80, 90, 95, 99 percent. gap95_pp absolute (calibration.csv uses signed gap_pp and abs_gap_pp).",
+    "ratio95": "sqrt(NEES/95% cutoff), not a validated protection level.",
+    "acf": "Pearson correlation within seed, then mean across seeds. Gaps >1.5 times median valid update interval break lag pairs.",
+    "nees": "Mean, except nees_seed_median. Degrees of freedom 1 per scalar, 2 xy, 3 pose.",
+    "nis": "Mean before gate, within valid scalar candidates, no missing values filled.",
+    "excursions": "Only yaw, xy, pose, lat. Zero-based, times relative to first scored epoch. edge_or_gap flags a boundary or a gap. No alarm event meaning.",
+    "gaussian_nll": "Mean Gaussian negative log density with errors in m and rad, including constant.",
+    "R_mean": "Measurement variance incl. kappa. S_mean is innovation variance."
+  },
+  "sources": {
+    "B": {
+      "start": "2026-12-16T18:23:26.423295+09:00",
+      "completed": "2026-12-16T18:23:30.919514+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "e11163975c6bd9f8ada9182d68ad1dc737dd10214856427c3ae824114a0457d6",
+        "SG000": "3ec86e8c89b33d7e7922f75e8a72859ac454fe9cf621162ffc84e2c03571259c"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 2316,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1156,
+            "nis": 0.07997108759602334,
+            "reject": 0
+          },
+          "s": {
+            "n": 2313,
+            "nis": 0.07066963170600218,
+            "reject": 0
+          },
+          "hash": "9126269534061bb35551eba28a5e0637ce060f8b16dafadaf346b3ffe16368bc"
+        },
+        "SG000": {
+          "n": 2316,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1156,
+            "nis": 0.07876853317764913,
+            "reject": 0
+          },
+          "s": {
+            "n": 2313,
+            "nis": 0.053877076119635506,
+            "reject": 0
+          },
+          "hash": "20fee54d7d415ac277a3cc4132629a0f9ee253d0cbf6ebfa3e418ae752658296"
+        }
+      }
+    },
+    "C2": {
+      "start": "2026-12-16T18:23:44.724309+09:00",
+      "completed": "2026-12-16T18:23:48.610733+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "435a025ca9b04c99e57fe86f28847a487c386f410047401d3c8d6e8aecddc9aa",
+        "SG000": "5754c8229d89ea5144ec8221a72b4f01b16a2a38a0279ed2877b3c78fc61c8a7"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 1375,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 680,
+            "nis": 0.04049029052916527,
+            "reject": 0
+          },
+          "s": {
+            "n": 1375,
+            "nis": 0.0926133275946654,
+            "reject": 0
+          },
+          "hash": "7d24e1a57022574f3d41a646b7a604db2af3c23715c07c40745a81ad596755f6"
+        },
+        "SG000": {
+          "n": 1375,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 680,
+            "nis": 0.041074924568966616,
+            "reject": 0
+          },
+          "s": {
+            "n": 1375,
+            "nis": 0.10232790916002106,
+            "reject": 0
+          },
+          "hash": "72a5d4dfd8667d56bbdfe3c028fdfcc9724f6342da0666a8e170d5b5edcaf369"
+        }
+      }
+    },
+    "r30_b_loop3": {
+      "start": "2026-12-16T18:23:41.982360+09:00",
+      "completed": "2026-12-16T18:23:50.671230+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "c4576fb2e364cf5b1266e1a40ab92ec427f0617aa01126f0b3f9ae7408b77025",
+        "SG000": "4eb04cc9055b85811d838d57f0a0913a76dc452220fd4c5176495f8cf12fe6ad"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 4508,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 2243,
+            "nis": 0.11341107905634551,
+            "reject": 0
+          },
+          "s": {
+            "n": 4504,
+            "nis": 0.07085122272423186,
+            "reject": 0
+          },
+          "hash": "cd5efd5752eb65ed2d669757d222a20e0665b7ea0954c81af502847c9ef44e55"
+        },
+        "SG000": {
+          "n": 4508,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 2243,
+            "nis": 0.1127676284821984,
+            "reject": 0
+          },
+          "s": {
+            "n": 4504,
+            "nis": 0.0705296083766555,
+            "reject": 0
+          },
+          "hash": "0951def2253b5075833ffb18df303523642e98fb6389bdbe7069a75a170453c1"
+        }
+      }
+    },
+    "r30_b_seam055": {
+      "start": "2026-12-16T18:23:43.331868+09:00",
+      "completed": "2026-12-16T18:23:47.474032+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "7fc14a82ddc3d5a044954767f1a50bfdcaa6a3a99621242e43ba4b89073517d0",
+        "SG000": "7938e1fdd2955fe94a752e7111829af928d862d797f8e438c03d99daeb840dfb"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 1458,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 729,
+            "nis": 0.11645907249074158,
+            "reject": 0
+          },
+          "s": {
+            "n": 1457,
+            "nis": 0.058690435969654536,
+            "reject": 0
+          },
+          "hash": "154fe02ef45487e94b612cdd8a48666186a1a362b31878cc41461000a9360829"
+        },
+        "SG000": {
+          "n": 1458,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 729,
+            "nis": 0.11514890878767149,
+            "reject": 0
+          },
+          "s": {
+            "n": 1457,
+            "nis": 0.04951715340751523,
+            "reject": 0
+          },
+          "hash": "de02cd1267b3d5ff45758dc15330b767c6544a9d323ece579d8e36b046a8c041"
+        }
+      }
+    },
+    "r30_c2a": {
+      "start": "2026-12-16T18:23:42.413640+09:00",
+      "completed": "2026-12-16T18:23:47.804055+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "c3f5214011c2619b2d2713d07bea3e880b6574fe26f3b9e59fcc811c0532f70d",
+        "SG000": "ed35da9a46df5f1005ac32ed500d732eaf959fc7b59cc4051d3d0a42f5e4d169"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 2207,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1107,
+            "nis": 0.07112045640775164,
+            "reject": 0
+          },
+          "s": {
+            "n": 2203,
+            "nis": 0.1385092160010464,
+            "reject": 0
+          },
+          "hash": "07db021ecf14fca758ca8553b275527d10d123218a2bf46f565c7d8c5b2826d0"
+        },
+        "SG000": {
+          "n": 2207,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1107,
+            "nis": 0.06986249348398177,
+            "reject": 0
+          },
+          "s": {
+            "n": 2203,
+            "nis": 0.1340768452661952,
+            "reject": 0
+          },
+          "hash": "231bfd5ee346f35d7375316dc95fbd14da5d81a686aa635cc7acdf605c792718"
+        }
+      }
+    },
+    "r30_c2orig": {
+      "start": "2026-12-16T18:23:43.848512+09:00",
+      "completed": "2026-12-16T18:23:48.143493+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "6666ba03463ce883c0c0eb9e5803c0d30b2385a570bf17011a17b2f554e96dc0",
+        "SG000": "dbd541254158f56241c916bbc8f1cb1cf72a7b1117cf299061b23004c8adc593"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 1565,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 776,
+            "nis": 0.08252251941240958,
+            "reject": 0
+          },
+          "s": {
+            "n": 1565,
+            "nis": 0.12844354754578274,
+            "reject": 0
+          },
+          "hash": "8249252e731af67d57cee2f45ad2a36b60f9cbbc0beebba1ee917d9ee79dffbe"
+        },
+        "SG000": {
+          "n": 1565,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 776,
+            "nis": 0.08038323758722928,
+            "reject": 0
+          },
+          "s": {
+            "n": 1565,
+            "nis": 0.14484997716034342,
+            "reject": 0
+          },
+          "hash": "3324575cb02e5d1d335fe4fed5794318c20e4c666d6b88cf7940b770cc01d256"
+        }
+      }
+    },
+    "r30_c2s": {
+      "start": "2026-12-16T18:23:42.842940+09:00",
+      "completed": "2026-12-16T18:23:48.111861+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "d1f17a57603439b0132a90c19a74982d06c86f2649e029992a78c2a3979ca778",
+        "SG000": "925232e58bcc7a309fb248879d45cf111523079ed45cbe2cfe5407b2ee8f9cf2"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 2103,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1056,
+            "nis": 0.10638605703473357,
+            "reject": 0
+          },
+          "s": {
+            "n": 2099,
+            "nis": 0.1530830791081183,
+            "reject": 0
+          },
+          "hash": "acda8f287606a34558183a0cd218addfe15ee24177c7cc1524dacccd535d3721"
+        },
+        "SG000": {
+          "n": 2103,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 1056,
+            "nis": 0.10835505424077134,
+            "reject": 0
+          },
+          "s": {
+            "n": 2099,
+            "nis": 0.14615792051122187,
+            "reject": 0
+          },
+          "hash": "b0d616c56a40e81793a7a518994c30222f98bbbaf013403b0813b7dc202b8e54"
+        }
+      }
+    },
+    "r30_c2t": {
+      "start": "2026-12-16T18:23:44.271069+09:00",
+      "completed": "2026-12-16T18:23:47.945046+09:00",
+      "code": "a5e97f16684d8d9ce784498a918c2ee1ce93be6dc74d51908b280935128536ec",
+      "trace_hashes": {
+        "C6_PRIMARY": "72b615bac5fb9405d1a24fb6d6fd799066ff472d840080b2aa916ae551feb374",
+        "SG000": "c219ba4624d8f0c26165b0d4c71c38f883a0c106c5989d30e7f17b98392eca9c"
+      },
+      "result": {
+        "C6_PRIMARY": {
+          "n": 1178,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 589,
+            "nis": 0.05590679225882049,
+            "reject": 0
+          },
+          "s": {
+            "n": 1178,
+            "nis": 0.11577488107442782,
+            "reject": 0
+          },
+          "hash": "2607e3fc9f49a6859a43615454d2d8273d9457c6f90c219146aa9af8ee652950"
+        },
+        "SG000": {
+          "n": 1178,
+          "exact_t_error_P3": true,
+          "r": {
+            "n": 589,
+            "nis": 0.052403200956975565,
+            "reject": 0
+          },
+          "s": {
+            "n": 1178,
+            "nis": 0.13062754957310213,
+            "reject": 0
+          },
+          "hash": "dd9b913cd89ecaa16160847b48a378f832166cb1854af1f5331bf818b820868f"
+        }
+      }
+    }
+  },
+  "files": {
+    "01_coverage.png": "ca7be904ac4a5a7a1d40b09fd9f184549fb61bd7ee02680d12fcb4ecfacc04a6",
+    "02_tradeoffs.png": "c22df9c286e8584f883bc89efc3494e8518ad85e3696a36e532500220a004a9f",
+    "03_calibration_acf.png": "ae65ff6a1af38d26d361714ed0cf34300ed7abac038d5bb44c8799e0db4da31e",
+    "04_timeline.png": "22b8866b8083b747064a035737b070cfbcefe309dc5a28c3ada903479577c79e",
+    "05_width.png": "db15cddb36b5ca78740b7326f190804092c8f8772f6bc03b0d97f886da7ab90f",
+    "acf.csv": "6f8cb9a27f9b75861885fb7a204199fe1ced6d46abab96acab7d8b0fbc6b39d9",
+    "by_drive.csv": "399838032e11d077c33e652e01f49788550d7b02d9bc7f964c7f555365440db6",
+    "calibration.csv": "0a1150c19a90f6718966a8d1bb37456b996e26b004fd034bdf8b21f81ea10a88",
+    "comparison.csv": "2325d0250478ef8b3067845610972849d35a9e137f362d9d4acc8e6e1117e333",
+    "excursions.csv": "76e0ca0bf4dcd8f282a96a5b9ef589c245dd89d7f91fd2b6d26df69d41b41cbe",
+    "final.md": "cfa38ace819d7cfa8bf6c8cefcff0792b7c92d68d3506493ae5dd04c5dfc19a8",
+    "macro.csv": "3d64d9852b0d2416702674f2ef4a25756243b08495fa72b41b69eb280674a89b",
+    "per_seed.csv": "52cb62a78b9f3a74c3dd9136c5799a8478fde42d746f9fcb9d4c5cfba0599322",
+    "yaw_crosscheck.csv": "9f0a69e92ae983ed237e8e2fed03574d8d0a7842bfefcebe6977bc73c7f74b59"
+  }
+}

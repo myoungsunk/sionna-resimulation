@@ -1,0 +1,82 @@
+{
+  "qid": "CIR-v7-LOSO-S2-EKF8-vs-C6-and-v6",
+  "role": "IMPLEMENTER, descriptive analysis and self-check",
+  "analysis_id": "id-d791911b809988aa",
+  "created": "2026-12-16T14:51:39.453588+09:00",
+  "repo": "myoungsunk/sionna-resimulation",
+  "branch": "analysis/cir-ekf-b-c2-20261215",
+  "sha": "594510c02f5365feb3c820e97be60ca1f4b52831",
+  "status": "",
+  "governance": {
+    "COMMON_CONTRACT.md": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "ROLE_IMPLEMENTER.md": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "upstream_run": "id-2fda0ee8107bd688",
+  "toolchain": [
+    "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "2.2.4",
+    "2.2.3"
+  ],
+  "command": "python -B work/analyze7/metrics.py",
+  "contract": "R5 eligible pose LOSO, frozen predictions and |s_PRIMARY|>0.70; S2 full valid transactions. EKF R2 full M5 median over the same 20 seeds per drive, then equal mean of relative RMSE reductions over 8 drives. Same-regime ContTpl+RX reference and C6 PRIMARY. Also fixed ContTpl+RX in both regimes for sensitivity. No extra data, runs, tuning or independent audit. No LoS labels or causal conclusions.",
+  "code": "f523a26bec7bba1e643b97ca7609eb0ab35a96a33875a89d3a250523cf10daf6",
+  "inputs": {
+    "outputs/cir_v7_proto_out/01_v7_polarimetric_proto_report.json": "517b2d3e15e9046d6f30f30b72e90d7467071ec33ed0cacb7597cfcc2d052507",
+    "outputs/cir_v7_proto_out/02_v7_r5_null_far_breakdown.csv": "0f75189abc819dbcf0b043a7741eca8987f02c707196a85e9b1d4b12b9c74a9c",
+    "outputs/cir_v7_proto_out/03_v7_drive_residuals_S2_null_far.csv": "c6954c8eb0b9c283b1ec6e4c906dad8297121b3e10cad50221629a63778cc7cb",
+    "outputs/cir_v7_proto_out/04_v7_ekf_summary.csv": "522bdf16115852c1f7c14fbabc48bcf46605c7fe89d4fd91f13a7192a53c9146",
+    "outputs/cir_v7_proto_out/05_v7_ekf_per_seed.csv": "71345280b7523e28650b23982c3a7e5b4aae4c8ac45ce5a1c6559d50674b6b6e",
+    "outputs/cir_v7_proto_out/06_v7_ekf_comparison.csv": "1492bd034f1a8daf09b0605e3ab6d24d950a043cccb8f74edddd230b6c97d705",
+    "work/v7/cal-2/poses.csv": "b4ca1ed536953a57612fb6393139c8fbd51386bbf6bc91b1528cfb5042723491",
+    "work/v7/cal-2/station_model_v7.csv": "8bddcc5cc3acbd2db20a88279f0fac91af57d0268853d48e7cf4f3f544f952c4",
+    "work/v7/cal-2/zone_table_v7.csv": "c83d4b88fc457932ba696c6fe108e7371c32b1d29b2846d1a32670ce4bf5ae4a"
+  },
+  "finished": "2026-12-16T14:51:40.255634+09:00",
+  "checks": {
+    "R5_LOSO_max_error": 5.551115123125783e-17,
+    "EKF_max_summary_diff": 0.0,
+    "primary_repeat_error": 0.0,
+    "ekf_relative_summary_error": 1.7763568394002505e-15
+  },
+  "methods": [
+    "PRIMARY",
+    "V6_ContTpl_MP",
+    "V6_ContTpl_RXBackoff",
+    "V7_CFAR_Only",
+    "V7_StrongGuide_CFAR",
+    "V7_StrongGuide_CFAR_RXBackoff"
+  ],
+  "routes": [
+    "B",
+    "C2",
+    "r30_b_loop3",
+    "r30_b_seam055",
+    "r30_c2a",
+    "r30_c2orig",
+    "r30_c2s",
+    "r30_c2t"
+  ],
+  "caveats": {
+    "r2_rule": "R30 was absent from the original route_start_times.csv. Use events.jsonl ROUTE_PHASE after step 5 on both B drives, step 1 on C2A/C2orig/C2S and step 2 on C2T (initial straight, then turn). Primary basis R2. P01 is a sensitivity window. No R1 specified.",
+    "map_reference": "Static map x<=11.5 m, P001 body frame, no extra R13 yaw offset. Five published no_curtain tracks. B_SEAM055 generated with upstream mapref.py, all 6271 scans accepted. These are scan-to-map estimates, not surveyed ground truth. Reference poses initialize the common perturbed state and are used for scoring. No drive-dependent RF scale or filter tuning.",
+    "observed_scope": {
+      "r30_b_loop3": "46/46 moves, closeout time budget exceeded; classified incomplete",
+      "r30_b_seam055": "complete",
+      "r30_c2a": "complete",
+      "r30_c2orig": "stopped at 20/99",
+      "r30_c2s": "complete",
+      "r30_c2t": "stopped at 15/32"
+    },
+    "clock": "Five tag clock acceptance checks failed (all except C2T). Use published monotonic transaction timestamps and no post-hoc time shift. Independent timing accuracy is unknown. imu_odom_shared lists counts of IMU, odom, then common timestamps."
+  },
+  "outputs": {
+    "clock_alignment.csv": "432beef71e0403a1514abb6e9742ffd942ce0d9570125ad5df0596295bb3117b",
+    "EKF_by_drive.csv": "861b8f914b4c8177be9bfb194912181cc5ab10a5cb64a12645c1b1af150c334e",
+    "EKF_paired.csv": "77992c7ae9aa79f0968f2d3cd5a6d890b1a81c37a6d32de4717835e57ebaaff8",
+    "EKF_summary.csv": "70fde0b46fe6e70b9ff06a71123ac188b2b9113e1e223b48ac6e2daa4ddff767",
+    "R5_LOSO.csv": "cb5e4a975add3b2ea70b045e4a3c8dab9415de1028a7d626835b1ea6e24b6857",
+    "R5_stations.csv": "684bad3297172c92a7177c2cd49b78f7d5c13442178a85e275c00a40090318fe",
+    "S2_by_drive.csv": "2bf72ed451efc75cef7ddcea2f6edeef25fe5fea076d4b03040036f8f1ed43d4",
+    "S2_summary.csv": "b0c19fcd7b0861a6518fc3e1cb8e967c3d605df2e4de753bdb0bbfd75fe2053c"
+  }
+}
