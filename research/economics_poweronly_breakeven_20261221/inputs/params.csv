@@ -1,0 +1,22 @@
+key,value,low,high,unit,status,source,note
+c_switch,13.85,12.88,20.77,USD/robot,PUBLIC,findchips HMC1118LP3DE (Newark 250 qty 13.85; 1 qty 20.77; Verical 12.88) 2026-12-21,SPDT 9 kHz-13 GHz; SKY13588 (0.1-6 GHz) excluded because UWB ch5 6.5 GHz
+c_cable,2.73,2.73,5.73,USD/robot,PUBLIC,findchips Hirose U.FL-2LP-066J1-A cable assemblies (Unikey) 2026-12-21,second port feed
+c_ant2,0,0,4.61,USD/robot,ASSUMED,low/value: second port is on the same dual-LP patch; high: separate Taoglas UWC.01 chip antenna (Newark qty 1 4.61),
+c_pcb_asm,5,2,15,USD/robot,ASSUMED,,extra PCB area + assembly + switch control line
+c_trx2,19.42,17.55,27.42,USD/robot,PUBLIC,findchips DWM3000TR13 (Newark 100 qty 19.42; 250 qty 17.55; 1 qty 27.42) 2026-12-21,only for option T (second transceiver instead of switch)
+c_anchor_hw,579,80,1000,USD/anchor,PUBLIC+ASSUMED,value: RobotShop UbiTrack indoor anchor A1 579 USD (PoE); low ASSUMED DIY DWM3000 board; high ASSUMED industrial,Pozyx kit (4 anchors + 6 tags) from 4970 USD - not split
+c_install,500,50,1000,USD/anchor,PUBLIC(secondhand)+ASSUMED,Qorvo forum: about 500 USD to tap a line and mount a socket (US; secondhand),low ASSUMED PoE daisy chain (Pozyx: up to 5 in series; 15-20 anchors/day)
+t_commission_h,0.4,0.2,1.0,h/anchor,PUBLIC,Pozyx FAQ: commissioning about 5 days per 100 anchors (8 h/day),anchor survey + validation; applies to every anchor in both systems
+w_labor,50,25,100,USD/h,USER_INPUT,,technician/researcher loaded rate - MSK to set (KRW site rate)
+w_robot,5,0,20,USD/h,ASSUMED,,robot opportunity cost while sweeping
+f_sup,1.0,0.1,1.0,-,ASSUMED,value: R5 campaigns were run with retries and manual campaign restarts; low: unattended autonomous sweep,
+t_align_h,0.25,0.1,0.5,h/anchor,ASSUMED,,polarization-axis alignment of the ceiling anchor (laser/level jig)
+t_setup_h,0.5,0.25,1.0,h/sweep,ASSUMED,,robot placement + RF/LiDAR check per anchor sweep
+t_pose_s,45.6,15,47,s/heading,MEASURED,R5 sweep 2026-12-04..06: median station 27.36 min / 36 headings; pose cycle median 44.6 s,low ASSUMED: capture 9.87 s + ~5 s turn/settle
+t_move_s,220,30,264,s/station,MEASURED,R5 sweep: station-change gap median 264 s minus one pose cycle 44.6 s,low ASSUMED straight 0.3 m move without re-alignment
+f_recal_per_year,1,0,4,1/year,USER_INPUT,,how often the sweep must be redone (anchor bumped / layout change)
+horizon_y,5,3,10,year,USER_INPUT,,
+k_eq,2,1,4,range anchors per dual-LP anchor,FROM_TASK3,,how many range-only anchors one dual-LP anchor replaces at equal accuracy (task 3 result)
+rho_robot,5,1,50,robots per LP anchor,USER_INPUT,,robot count / number of dual-LP anchors in the site
+H_ref_m,1.335,1.27,1.40,m,MEASURED,thread notes 2026-12-11: anchor 1.8 m above floor; tag 0.40-0.53 m,anchor height above tag in the R5 corridor
+elev_min_deg,21.9,21.9,21.9,deg,MEASURED,station fits: farthest station |dx| 3.31 m,lowest elevation with measured data; far zone sigma_psi/pose ~2x near
