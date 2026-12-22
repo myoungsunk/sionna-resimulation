@@ -1,0 +1,87 @@
+{
+  "stage": "D9",
+  "status": "EXECUTED_EXPLORATORY_ONLY",
+  "reference_frozen_code_revision": "701b8d2c29a4b3b879c4e27096168d6be463559b",
+  "published_base": "43f755b75a5ac83fd6e7e67c3ef8f1f0da579d5d",
+  "execution_commit": null,
+  "diagnostic_worktree_clean": null,
+  "code_revision_available": false,
+  "executed_utc": "2026-12-21T07:34:42.755770+00:00",
+  "code_sha256": {
+    "AUDIT_REDIRECT_RESOLUTION_KO.md": "cbb574ea92eb98749781949521b150a83f294d6ff69985c30f6ea02f1112832c",
+    "D6_D9_RUN_KO.md": "4a6bdaa8be6afa5d9d74ebed727d334f586c4078c3f9797605eadcca540a50cf",
+    "d6_bias_observability.py": "2b3471b71f6cfbd0b90e477c31413f07209a46045af8b7889308bff664a6d41b",
+    "d6_d5_trace_audit.py": "aceaaaaee0f7724307bf0d9be6ac07f10faa54f23ec92cafd2683663a307218f",
+    "d6_d9_common.py": "59c5c8672243298a9fc3b0a2fbd696c041df549082fd311abf7e9aaf8f0609d1",
+    "d6_d9_verdict.py": "7df8566b28d7b004eda06a872545cbd323d63efd89a031fc1e3a9f8c3163dc1a",
+    "d6_nonlinearity_mc.py": "32663714e16ab8d7566b9e65ceb039587e6d3957fb446856021e4a43415c9446",
+    "d7_cir_multipath_audit.py": "bccf7d802facacf189cb5ebaca27bba9d3b318f73007ac1f8f98f7529016dd3c",
+    "d8_polarization_quality.py": "09ff7d5dfeab9eefdd16187704604fbeed0b6bab003e542c24fbcbb4cdfde9f8",
+    "d9_quality_aware_fusion.py": "4fe495682112c2ed7b4c357085c74670d912444014c302f84fbb2307cf8b9b4c",
+    "test_d6_d9.py": "9281ec2f8414831cac342a9a2d522ad7f23f93c6f09f8e7de59bb8ef0541881e",
+    "test_d6_d9_contracts.py": "9a92c6e15688259e34dbad3f78d567a567fae2c25ea6f7c421ee22ae0d966802",
+    "test_d6_d9_parity_regression.py": "1b15d0ea50639f53ed3f62e4d97be17114a5a48c92f87408668d6a24441f0ddc",
+    "test_d8_outer_fold.py": "f75c873514503f01064a4cb1a235b7ac385b3384c126ed3ea1bf16ea4723278d",
+    "frozen_ekf3.py": "427ad65987f586daee8656cdd3f79b38316fc79f29008eb2624f4257ec94599a",
+    "frozen_run_d5_regimes.py": "5d5aa54f5ebcba6482ab726e479657e8c6d8a0c69125fd8872a7d6a7b21f6132",
+    "frozen_sensor_v2.py": "56ea1c8f5afbd1c9662885366155c490d7ad01009d8a0bf8ebe3d7f85647c2ac",
+    "frozen_P0_INPUT_MANIFEST.json": "462c0bc89e1b55653d289d8a529c1c7022c17a8d954c5ea5740a99092d367455",
+    "frozen_P3_E1_coefficients.json": "10fdb76f0fe0236400afd10cd53d79845582182a79151bec390d3ea968ceca95"
+  },
+  "scientific_PASS": false,
+  "independent_rf_scene": false,
+  "config": {
+    "d7": "D:\\SLAM_bot\\artifacts\\EKF3_D6_D9_PARITY_FIX\\D7_FULL",
+    "d8": "D:\\SLAM_bot\\artifacts\\EKF3_D6_D9_PARITY_FIX\\D8_FULL",
+    "out": "D:\\SLAM_bot\\research\\pol_heading_causal_20261221\\P0\\runs\\d9_7case",
+    "seeds": [
+      0
+    ],
+    "levels": [
+      1
+    ],
+    "conditions": [
+      "noise_pair"
+    ],
+    "channels": [
+      "los",
+      "full"
+    ],
+    "cases": [],
+    "methods": [
+      "F0_ORIGINAL",
+      "F1_UT",
+      "F2_BIAS4"
+    ],
+    "range_model": "B_OLD",
+    "bias_prior_std_dps": 0.1,
+    "bias_rw_dps_sqrt_s": 0.0,
+    "use_trained_rsr": false,
+    "exploratory_unvalidated_quality": false,
+    "save_trace": false,
+    "d5_reference": null,
+    "skip_d5_parity": false,
+    "d5_baseline_parity": {
+      "status": "ALL_REQUESTED_F0_CELLS_MATCHED",
+      "compared": 56,
+      "expected": 56,
+      "archived_reference_rows": 4536,
+      "max_metric_abs_difference": 0.0,
+      "reference_sha256": "fbfd5df75e7c709f63403b3882612a55fcf9781e4c20fb96cfcdc958fbda6084"
+    }
+  },
+  "caveats": [
+    "F0 matches frozen D5 only on matched archived cells",
+    "F1 is 3-state UT prediction; F2/F5 use estimated gyro-bias state",
+    "F3-F6 subtract train-only conditional bias, and use centered Q3 error proxy",
+    "D8 gate is scene-internal exploratory, not independent-scene confirmation",
+    "If exploratory-unvalidated-quality is requested, heldout gate may have failed",
+    "Time-correlated Multipath and observation mean biases remain",
+    "E1 family was selected on the frozen scene; no nested family-selection claim; D9 scores all requested positions",
+    "Single frozen RF scene, no independent confirmation seeds or scientific PASS"
+  ],
+  "sha256": {
+    "D9_RECURSIVE_FUSION_METRICS.csv": "9bdd0d0d9dfa2a82ba59bf74594b261f9074f81fb4db14a78f999b61dd8a83cf",
+    "D9_F0_D5_PARITY.json": "bb7afaca0579913409e4ef31c66e2e28271d65e4eaf7aededf3533baad5d6d15"
+  }
+}

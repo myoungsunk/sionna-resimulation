@@ -1,0 +1,35 @@
+# P3 부하 판단 때의 원시 출력. 2026-12-21 세션 기록에서 그대로 옮김. 다른 사용자의 계정 이름만 user1로 바꾸고, 뒤의 폴더 목록은 뺐다.
+# 명령: date; uptime; nproc; vmstat 2 4; free -g; df -h / /home; docker images | grep rt-dual; docker ps; ps ... | head -15
+Mon Dec 21 03:35:47 EST 2026
+ 03:35:47 up 39 days, 34 min,  0 users,  load average: 49.35, 40.16, 27.73
+128
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+56  0 4194276 583046144 760308 11112108    0    0     6    54    0    0 27  6 68  0  0
+77  2 4194276 575996096 760308 11112216    0    0     4  1506 1794000 16026 48  5 47  0  0
+78  1 4194276 571383680 760312 11112216    0    0     0   108 2224769 29367 56  6 39  0  0
+82  0 4194276 568540224 760316 11112224    0    0     2 24840 1548585 205564 56  8 36  0  0
+              total        used        free      shared  buff/cache   available
+Mem:           1006         453         542           0          11         548
+Swap:             3           3           0
+Filesystem             Size  Used Avail Use% Mounted on
+/dev/mapper/rhel-root   70G   60G   11G  85% /
+/dev/sdb1              3.6T  3.0T  495G  86% /home
+rt-dual-engine:s2-deps-r2-20260928 18a2a931b69e
+rt-dual-engine:s2-deps-20260928 db63bcaf2d65
+rt-dual-engine:s1-20260922 77244efd2cb9
+USER         %CPU  NI     ELAPSED COMMAND
+user1         2602  19 14-09:08:38 G3dMesher
+user1         1833   0       02:54 hf3d
+user1         1232   0       00:19 hf3d
+user1         1080   0       00:21 hf3d
+user1          813   0       00:19 hf3d
+user1          640 -20  8-20:46:09 hf3d
+user1          358   0       01:14 hf3d <defunct>
+user1          149   0       00:09 hf3d
+user1         99.4   0       01:43 hf3d
+user1         33.1 -20 11-00:49:11 G3dMesher
+user1         30.8 -20 11-00:56:29 G3dMesher
+user1         29.1  19 14-23:54:34 G3dMesher
+user1         28.1  19 14-23:56:19 G3dMesher
+user1         21.9   0  8-15:07:41 G3dMesher

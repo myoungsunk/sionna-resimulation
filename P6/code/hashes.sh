@@ -1,0 +1,6 @@
+# P6 입력, 스크립트, 결과의 sha256. 저장소 루트에서: bash research/pol_heading_causal_20261221/P6/code/hashes.sh
+set -eu; D=research/pol_heading_causal_20261221; P=$D/P6; I=meas_ffd_ekf_results/phase1_inputs; S=meas_ffd_ekf_results/phase2_short_cache; K=artifacts/AWPL_STATION_SWEEP_EQ5_20261209_git; Z=deliverables/AWPL_3ZONE_GITHUB_20261210/payload; R=artifacts/F6_MEASTRAJ_RT_GITHUB_20261213/data/F6_RF_PACKAGE_MEASTRAJ_20261212
+{ echo "# 입력"; sha256sum $I/bc2/ekf_export/rf_txn_{B,C2}.csv $I/reference_precompute/mapicp_{B,C2}.pkl $I/bc2/{B,C2}/collection/rosbag/rosbag_0.db3 $I/bc2/{B,C2}/collection/capture/lidar_estimate.jsonl $I/bc2/{B,C2}/collection/capture/rf_stream/route_001/clock_fit.json $S/*/{rf_txn_*,controls,truth}.csv $R/{B,C2}/{H_LoS.npy,H_full.npy,RF_MEASUREMENTS.csv} $I/bc2/station_sweep/DATA_FUSION_20261206/rf_probes_r5.csv $D/P0/runs/pose_levels/pose_levels_899.csv deliverables/AWPL_Station_Sweep_1_Measurement_RT_20261209.zip $K/LP_*_bank.npz $Z/forward_replay_inputs/poses.csv $Z/results/{fitted_knots,predictions}.csv
+  echo "# 호출한 기존 코드"; sha256sum meas_ffd_forward.py $I/analysis/{load,truth,ekf_meas,still}.py $I/bc2/ekf_export/bagread.py
+  echo "# P6 스크립트"; sha256sum $P/code/*
+  echo "# P6 결과와 문서"; find $P/results $P/figures -type f -not -name SHA256SUMS.txt | sort | xargs -d '\n' sha256sum; sha256sum $P/RESULTS_KO.md; } > $P/results/SHA256SUMS.txt

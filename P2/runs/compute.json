@@ -1,0 +1,171 @@
+{
+ "created_local": "2026-12-21T18:16:28+0900",
+ "command": "python -B P2/code/compute_p2.py",
+ "cwd": "D:\\SLAM_bot\\research\\pol_heading_causal_20261221",
+ "python": "3.13.15",
+ "numpy": "2.2.4",
+ "seconds": 1836,
+ "seed": 20261221,
+ "inputs": {
+  "artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_plus45_bank.npz": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b",
+  "artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9",
+  "deliverables\\AWPL_Station_Sweep_1_Measurement_RT_20261209.zip": "1ce548e7093b1912936963f16b1546f7397cd5024b5adcbd5282ed43e5b291e8",
+  "research\\pol_heading_causal_20261221\\P0\\runs\\pose_levels\\pose_levels_899.csv": "b1e85701b96a314faf4e7b14deb0b52aff83e3fd74db743cd14dc98c3cbdee52",
+  "deliverables\\AWPL_3ZONE_GITHUB_20261210\\payload\\forward_replay_inputs\\poses.csv": "7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8",
+  "artifacts\\F6_MEASTRAJ_RT_GITHUB_20261213\\data\\F6_RF_PACKAGE_MEASTRAJ_20261212\\B\\RF_MEASUREMENTS.csv": "0151d7ae67446031cd56c16f736384b23b56fdd8474f740d6e92a3725f33e624",
+  "meas_ffd_ekf_results\\phase1_inputs\\reference_precompute\\mapicp_B.pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+  "artifacts\\F6_MEASTRAJ_RT_GITHUB_20261213\\data\\F6_RF_PACKAGE_MEASTRAJ_20261212\\C2\\RF_MEASUREMENTS.csv": "4dc543b58712f2db6ed60724e77a73c325ef35359f3057d4fabf8af66c804932",
+  "meas_ffd_ekf_results\\phase1_inputs\\reference_precompute\\mapicp_C2.pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6"
+ },
+ "scripts": {
+  "research\\pol_heading_causal_20261221\\P2\\code\\compute_p2.py": "8ba2d665c0bdbdd47d258bb99df44c1395dc41fb6a8dde6ec541735ae9bf5baf",
+  "meas_ffd_forward.py": "f5732076f7038e1ac5d3a52a789a69fddd618c4287868f9dad68cee68e725784",
+  "research\\pol_heading_causal_20261221\\P1\\code\\pol_model.py": "76cb481688663838ae61fd9e529b7280ad5074948da5c82e97f65811dfff2ccb"
+ },
+ "output": {
+  "grid_l3.npz": "7af106658fdff37d920a397c69b8e1ff061496acf5a20326232af7db5bef0813"
+ },
+ "values": {
+  "899 poses: max |s - P0 s_L3|": 1.1102230246251565e-16,
+  "LP_plus45_bank boresight polarisation angle, 6.5 GHz [deg]": 45.65707778930664,
+  "LP_minus45_bank boresight polarisation angle, 6.5 GHz [deg]": -45.75341033935547,
+  "largest theta used [deg] (bank covers 0..180, no extrapolation)": 72.58857523953162,
+  "seconds after heading curves": 291,
+  "one tap in path length [m]": 0.1496,
+  "tap-phase effect |s - sbar|: RMS, p99, max": [
+   0.0072,
+   0.0251,
+   0.0537
+  ],
+  "seconds after tap-phase average": 1604,
+  "radial slope [1/m]: RMS and p99 difference": [
+   0.0246,
+   0.1054
+  ],
+  "tangential slope [1/m]: RMS and p99 difference": [
+   0.0084,
+   0.0422
+  ],
+  "sbar 8 vs 16 steps: RMS and p99 difference": [
+   0.001,
+   0.0038
+  ],
+  "RMS of sbar slopes s_x, s_y [1/m]": [
+   0.1267,
+   0.1318
+  ],
+  "seconds after grid": 1762,
+  "derivative change with step 0.5 deg / 1 cm: RMS, p99, max for [s_x, s_y, s_psi]": [
+   [
+    0.2368,
+    1.2298,
+    2.0213
+   ],
+   [
+    0.2355,
+    1.2346,
+    1.931
+   ],
+   [
+    0.1185,
+    0.0038,
+    2.2989
+   ]
+  ],
+  "derivative change with step 2 deg / 4 cm: RMS, p99, max for [s_x, s_y, s_psi]": [
+   [
+    0.1661,
+    0.6938,
+    1.0183
+   ],
+   [
+    0.1649,
+    0.6923,
+    1.7156
+   ],
+   [
+    0.0732,
+    0.2843,
+    1.154
+   ]
+  ],
+  "s_psi, 0.5 vs 1 deg step: share with change > .02 / > .1": [
+   0.009,
+   0.0083
+  ],
+  "RMS of [s_x, s_y, s_psi] itself": [
+   0.2486,
+   0.2502,
+   1.3744
+  ],
+  "analytic Jacobian of meas_ffd_forward vs 1e-6 difference: median, p99": [
+   2.544202691405484e-10,
+   7.393884235915027e-09
+  ],
+  "s_psi, 1 deg difference vs analytic: median, p90, p99": [
+   0.0015,
+   0.0079,
+   0.0251
+  ],
+  "position slope size, analytic (inside one tap) RMS s_x, s_y [1/m]": [
+   0.1733,
+   0.1677
+  ],
+  "|s(measured anchor) - s(RT anchor)|: r, RMS, max": [
+   [
+    0.0,
+    0.0032,
+    0.0066
+   ],
+   [
+    0.1,
+    0.0032,
+    0.0067
+   ],
+   [
+    0.2,
+    0.0032,
+    0.0069
+   ],
+   [
+    0.5,
+    0.0036,
+    0.016
+   ],
+   [
+    1.0,
+    0.003,
+    0.0077
+   ],
+   [
+    2.0,
+    0.0079,
+    0.0612
+   ],
+   [
+    3.0,
+    0.0025,
+    0.0088
+   ],
+   [
+    5.0,
+    0.009,
+    0.0703
+   ]
+  ],
+  "B: poses, vs map-ICP max |dx|,|dy| [m], yaw offset median and max deviation [deg]": [
+   2700,
+   1e-05,
+   1e-05,
+   -2.242,
+   0.0
+  ],
+  "C2: poses, vs map-ICP max |dx|,|dy| [m], yaw offset median and max deviation [deg]": [
+   1407,
+   1e-05,
+   1e-05,
+   -2.536,
+   0.0
+  ]
+ }
+}
