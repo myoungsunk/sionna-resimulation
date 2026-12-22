@@ -11,7 +11,7 @@ R30 = os.environ.get('R30_RAW_DIR', '/home/user/work/r30raw')
 COL = R30 + '/b_loop3_rf/collection'; MAP = R30 + '/reference_map_points.npz'
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--init', default='odom'); ap.add_argument('--laser_yaw', type=float, default=.0314)
 ap.add_argument('--laser_x', type=float, default=-.087); ap.add_argument('--map', default='no_curtain'); ap.add_argument('--max', type=int, default=0)
-ap.add_argument('--maxrange', type=float, default=12.0); ap.add_argument('--perturb', type=float, default=0.0); ap.add_argument('--basin', type=int, default=0)
+ap.add_argument('--maxrange', type=float, default=12.0); ap.add_argument('--perturb', type=float, default=0.0); ap.add_argument('--basin', type=int, default=0); ap.add_argument('--reverse_from', default='')
 A = ap.parse_args(); BODY_R = .28; X_FACING = .7
 def se2(p): c, s = math.cos(p[2]), math.sin(p[2]); return np.array([[c, -s, p[0]], [s, c, p[1]], [0, 0, 1.]])
 def pose(m): return np.array([m[0, 2], m[1, 2], math.atan2(m[1, 0], m[0, 0])])
@@ -73,7 +73,12 @@ c = sqlite3.connect('file:'+db+'?mode=ro', uri=True); tid, = c.execute("select i
 msgs = [scan_msg(bytes(d)) for _, d in c.execute('select timestamp,data from messages where topic_id=? order by timestamp', (tid,))]
 msgs = [m for m in msgs if ot[0] <= m[0] <= ot[-1]]
 if A.max: msgs = msgs[:A.max]
+if A.reverse_from: msgs = msgs[::-1]
 rng = np.random.default_rng(7); rows = []; basin = []; idx = -1; prev = pose(M0); prev_od = None; hist = []
+if A.reverse_from:
+    import pandas as _pd
+    _l = _pd.read_csv(A.reverse_from).sort_values('t_mono_s').iloc[-1]
+    prev = pose(M0 @ se2(np.array([_l.x_m, _l.y_m, _l.yaw_rad])))
 for t, scan in msgs:
     o = np.array([np.interp(t, ot, oxy[:, 0]), np.interp(t, ot, oxy[:, 1]), np.interp(t, ot, oyaw)])
     if A.init == 'odom':

@@ -14,7 +14,7 @@ def load(route):
         return dict(txn=f['txn'], U=pd.DataFrame(f['U'], columns=['t','ds','wz']), X=pd.DataFrame(f['X'], columns=['t','s','range_direct_m']),
                     Tr=pd.DataFrame(f['Tr'], columns=['t','x','y','yaw']), win=f['win'])
 
-def run(route, arm, Tr=None, X=None, log=False, kappa_r=None, update_bg=True, R_scale_r=1.0, win=None):
+def run(route, arm, Tr=None, X=None, log=False, kappa_r=None, update_bg=True, R_scale_r=1.0, win=None, jac_ref=False):
     d = load(route); U = d['U']; t0, t1 = d['win'] if win is None else win
     X = d['X'] if X is None else X; Tr = d['Tr'] if Tr is None else Tr
     model = Model(pd.read_csv(ROOT/'calibration/stations_22.csv', float_precision='round_trip'))
@@ -37,7 +37,12 @@ def run(route, arm, Tr=None, X=None, log=False, kappa_r=None, update_bg=True, R_
         dpe=dpm-St[:,3]*dt; pm=St[:,2]+dpe/2; c,s=np.cos(pm),np.sin(pm)
         acc['gyro']+=dpm; acc['bias']-=St[:,3]*dt
         St[:,0]+=ds*c; St[:,1]+=ds*s; St[:,2]=St[:,2]+dpe
-        F=np.tile(np.eye(NS),(S,1,1)); F[:,0,2]=-ds*s; F[:,1,2]=ds*c; F[:,2,3]=-dt
+        F=np.tile(np.eye(NS),(S,1,1))
+        if jac_ref:
+            pr=tp(0.5*(ut[k]+ut[k-1])); F[:,0,2]=-ds*np.sin(pr); F[:,1,2]=ds*np.cos(pr)
+        else:
+            F[:,0,2]=-ds*s; F[:,1,2]=ds*c
+        F[:,2,3]=-dt
         Q=np.zeros((S,NS,NS)); qs=(wheel*ds)**2+1e-8
         Q[:,0,0]=qs*c*c+1e-8; Q[:,1,1]=qs*s*s+1e-8; Q[:,0,1]=Q[:,1,0]=qs*c*s
         Q[:,2,2]=ARW**2*dt+(scale*dpm)**2; Q[:,3,3]=bgrw*dt; Q[:,4,4]=rbrw*dt
@@ -51,11 +56,15 @@ def run(route, arm, Tr=None, X=None, log=False, kappa_r=None, update_bg=True, R_
                     if not (0.5<zm<15): continue
                     if zidx(np.median(St[:,0])-AXd) not in (0,1,2): continue
                     hv,hx,hy=model.hr(St[:,0],St[:,1]); hv=hv+St[:,4]; Hr[:,0],Hr[:,1],Hr[:,4]=hx,hy,1.0
+                    if jac_ref:
+                        _,hx2,hy2=model.hr(np.full(S,tx(row.t)),np.full(S,ty(row.t))); Hr[:,0],Hr[:,1]=hx2,hy2
                     Rv=1.0*vt(St[:,0],St[:,1],rrr)
                 else:
                     zm=row.s
                     if not np.isfinite(zm): continue
                     hv,hx,hp=model.hs(St[:,0],St[:,2]); Hr[:,0],Hr[:,2]=hx,hp
+                    if jac_ref:
+                        _,hx2,hp2=model.hs(np.full(S,tx(row.t)),np.full(S,tp(row.t))); Hr[:,0],Hr[:,2]=hx2,hp2
                     Rv=kappa_s*vt(St[:,0],St[:,1],rss)
                 nu=zm-hv; PH=np.einsum('sij,sj->si',P,Hr); Sn=np.einsum('si,si->s',Hr,PH)+Rv; ni=nu**2/Sn; ok=ni<=GATE
                 K=PH/Sn[:,None]; K[~ok]=0
@@ -75,7 +84,7 @@ def run(route, arm, Tr=None, X=None, log=False, kappa_r=None, update_bg=True, R_
                 P=IKH@P@IKH.transpose(0,2,1)+np.einsum('si,sj->sij',K,K)*Rv[:,None,None]
             tt=row.t; e=np.stack([St[:,0]-tx(tt),St[:,1]-ty(tt),wrap(St[:,2]-tp(tt))],1)
             out.append(dict(t=tt,ex=e[:,0],ey=e[:,1],eh=e[:,2],x=St[:,0].copy(),y=St[:,1].copy(),psi=St[:,2].copy(),bg=St[:,3].copy(),br=St[:,4].copy(),
-                            Ppsi=P[:,2,2].copy(),Pxx=P[:,0,0].copy(),Pyy=P[:,1,1].copy(),
+                            Ppsi=P[:,2,2].copy(),Pxx=P[:,0,0].copy(),Pyy=P[:,1,1].copy(),Pfull=P[:,:3,:3].copy(),
                             acc_gyro=acc['gyro'].copy(),acc_bias=acc['bias'].copy(),acc_r=acc['r'].copy(),acc_s=acc['s'].copy(),psi_init=psi_init,psi_ref0=tp(ut[0])))
     eh=np.rad2deg(np.array([o['eh'] for o in out])); exy=np.hypot(np.array([o['ex'] for o in out]),np.array([o['ey'] for o in out]))
     per=pd.DataFrame(dict(seed=SEEDS,head_rmse=np.sqrt((eh**2).mean(0)),xy_rmse=np.sqrt((exy**2).mean(0))))

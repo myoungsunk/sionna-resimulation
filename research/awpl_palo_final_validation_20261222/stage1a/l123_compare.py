@@ -15,7 +15,9 @@ def rescore(ref):
     return r
 for f in sorted(glob.glob('out/L[123]_*.csv')):
     if 'perturb' in f or f.endswith('_basin.csv') or 'dropleft' in f: continue
-    df = pd.read_csv(f); x, y, w_ = on(df, tt); dp = 100*np.hypot(x-bx, y-by); dw = np.rad2deg(D.wrap(w_-bw))
+    df = pd.read_csv(f)
+    if 't_mono_s' not in df: continue
+    x, y, w_ = on(df, tt); dp = 100*np.hypot(x-bx, y-by); dw = np.rad2deg(D.wrap(w_-bw))
     win = df[(df.t_mono_s >= w[0]) & (df.t_mono_s <= w[1])]
     fail = (win.fit_accepted == 0).values; runs = np.diff(np.r_[0, fail.astype(int), 0]); starts = np.where(runs == 1)[0]; ends = np.where(runs == -1)[0]
     longest = float((win.t_mono_s.values[ends-1] - win.t_mono_s.values[starts]).max()) if len(starts) else 0.0
