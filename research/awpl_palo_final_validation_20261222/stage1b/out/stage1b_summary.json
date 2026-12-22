@@ -1,0 +1,99 @@
+{
+  "nadir": {
+    "poses": 36,
+    "txn": 1078,
+    "eq4_coef": {
+      "c0": -0.0167171365612174,
+      "a2": 0.9177396212854793,
+      "b2": 0.1313902980787502,
+      "eta": 0.9270973103760132,
+      "psi0_deg": 4.0737582679956486
+    },
+    "stored_C6": {
+      "c0": -0.0167171365612174,
+      "a2": 0.9177396212854794,
+      "b2": 0.1313902980787507
+    },
+    "harm5_coef": {
+      "c0": -0.017297159087478982,
+      "a2": 0.9178188402295724,
+      "b2": 0.13102100545493103,
+      "a4": 0.02680697020678203,
+      "b4": -0.06819241012406663
+    },
+    "A2": 0.9271234693128949,
+    "A4": 0.07327222154538651,
+    "R42": 0.07903178375981534,
+    "R42_CI95_pose_bootstrap": [
+      0.04158983789118975,
+      0.11776092623503208
+    ],
+    "A4_CI95_pose_bootstrap": [
+      0.03813061662462923,
+      0.11076261216900286
+    ],
+    "R42_CI95_txn_bootstrap": [
+      0.07386165073717339,
+      0.08396908333854168
+    ],
+    "A4_null_noise_floor_pose_resid_p95": 0.04862765891246221,
+    "p_A4_vs_pose_resid_null": 0.0005,
+    "A4_null_meas_noise_only_p95": 0.0056410976105270285,
+    "p_A4_vs_meas_noise_null": 0.0,
+    "F_test_4psi": {
+      "F": 9.109878712113176,
+      "df": [
+        2,
+        31
+      ],
+      "p": 0.0007725818214702196,
+      "dSSE": 0.0967145928040282,
+      "dSSE_frac_of_SSE3": 0.3701716216760232
+    },
+    "fourier_order6": {
+      "A1": 0.043596852796660854,
+      "A2": 0.9271891796408759,
+      "A3": 0.03208673305926928,
+      "A4": 0.07188993038500888,
+      "A5": 0.028270924192667926,
+      "A6": 0.06978331398695746
+    },
+    "nonlinear_theta": {
+      "g": -0.01659711127304166,
+      "rho_p": 0.9501708598728446,
+      "rho_m": 0.9172275977162032,
+      "phi_p_deg": 8.32109321912037,
+      "phi_m_deg": -0.331507496113026
+    },
+    "nonlinear_implied": {
+      "A2": 0.9274175172160162,
+      "A4": 0.06544320233148755,
+      "A6": 0.004617998530216001,
+      "R42": 0.07056498407312742
+    }
+  },
+  "P4": {
+    "within_pose_sd_median": 0.05624029418044284,
+    "within_pose_lag1_median": -0.022973408328977298,
+    "n_eff_median": 31.410815745947232,
+    "pose_mean_SE_rms_naive": 0.009991776806751472,
+    "pose_mean_SE_rms_ar1": 0.009764808801466034,
+    "eq4_pose_resid_rms": 0.08519089731153204,
+    "harm5_pose_resid_rms": 0.06760896773332246,
+    "resid_over_SE_eq4": 37.33008913014696,
+    "resid_over_SE_harm5": 23.797368531296286,
+    "systematic_var_eq4": 0.007162137493814809,
+    "note": "Polarization transactions are not independent (lag-1 within pose); SE uses AR(1) effective n. dBm vs mW averaging needs per-port powers, not in C6 inputs."
+  },
+  "P5": {
+    "pairs": 36,
+    "e_pi_raw_rms": 0.10375292584056277,
+    "e_pi_corr_rms": 0.0893441512585832,
+    "e_pi_corr_max": 0.21412895926528341,
+    "odd_harm_amp": 0.06106954369321991,
+    "even_harm_amp": 0.9325865363840956,
+    "odd_over_even": 0.06548405033811015,
+    "expected_e_pi_rms_from_meas_noise": 0.013809525041013434
+  },
+  "P6_note": "Zones by |dx| of each sweep. R42 grows when A2 is small, so A4 is reported too. Eq.(5) is derived at nadir; off-nadir rows test only the empirical 3-coef form."
+}
