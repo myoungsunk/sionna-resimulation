@@ -1,0 +1,22 @@
+p0 rt1 (1차, 첫 축 오해로 오류) exit 1; 수정 후 재실행
+p0.py rt1 exit 0
+p1a.py exit 0
+run.py rt1 exit 0
+diag.py rt1 exit 0
+check.py rt1 exit 0
+p0.py meastraj exit 0
+cause.py exit 0
+run.py rt1 --metrics-only (자세 허용치 수정 후) exit 0
+run.py rt1 --metrics-only (시각 허용치 수정 후) exit 0
+loop smoke exit 0
+--- 합류 ---
+run.py bz exit 0
+diag.py bz exit 0
+run.py loop exit 0
+check.py bz exit 0
+diag.py loop exit 0
+check.py loop exit 1
+rot.py exit 0
+merge.py exit 0
+check.py loop (같은 trace 를 쓰는 두 자세 구분 후 재실행) exit 0
+merge.py (구역별 보충 추가 후) exit 0

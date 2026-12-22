@@ -1,0 +1,37 @@
+case,expect,got
+clean,"1,1","coverage=1.000,1.000"
+NaN metric one visit,strata a/0 L1 fails or tolerates 1 fail,"coverage=0.750,1.000"
+all metrics NaN,0,"coverage=0.000,0.000"
+inf metric,0,"coverage=0.000,0.000"
+negative metric,0,"coverage=0.000,0.000"
+text metric,0,"coverage=0.000,0.000"
+duplicate outcome key,error,"ValueError: Empty, duplicate or missing keys"
+duplicate roster key,error,"ValueError: Empty, duplicate or missing keys"
+NaN key,error,"ValueError: Empty, duplicate or missing keys"
+unpaired roster,error,ValueError: Outcomes not in roster
+outcome not in roster,error,ValueError: Outcomes not in roster
+short samples,0,"coverage=0.000,0.000"
+extra samples,0,"coverage=0.000,0.000"
+no outcomes,0,"coverage=0.000,0.000"
+unvisited cell b,0.25,"coverage=0.250,0.250"
+unvisited heading a/90,0.75,"coverage=0.750,0.750"
+n=30 only,0,"coverage=0.000,0.000"
+k=0,0,"coverage=0.000,0.000"
+all_valid=True bool,1,"coverage=1.000,1.000"
+all_valid='1' str,0/err,"coverage=0.000,0.000"
+threshold NaN,0/err,"coverage=0.000,0.000"
+alpha NaN,error,ValueError: Invalid rates
+p_required=1,0,"coverage=0.000,0.000"
+area mismatch in cell,error,ValueError: Invalid area
+area NaN,error,ValueError: Invalid area
+k_active>N,error,"TypeError: ufunc 'isfinite' not supported for the input types, and the "
+SILENT? max_position_m=Infinity in json,error,"coverage=1.000,1.000"
+SILENT? task limit key misspelled (max_task),error or fail,"coverage=1.000,1.000"
+SILENT? same visit relabelled 1/01,error,"coverage=1.000,1.000"
+failing cell b,L1 .25,"coverage=0.250,1.000"
+SILENT? failing cell b deleted from domain+roster+outcomes,undetectable,"coverage=1.000,1.000"
+SILENT? expected_samples cut to 1 and actual 1,undetectable,"coverage=1.000,1.000"
+"K=6, n=94 all pass (needs 94)","1,1","coverage=1.000,1.000"
+"K=6, n=80","0,0","coverage=0.000,0.000"
+SILENT? same n=80 but drop layout L2 afterwards (K=3),undetectable,coverage=1.000
+layouts.csv carries extra column worst_lcb,"1,1",coverage=
