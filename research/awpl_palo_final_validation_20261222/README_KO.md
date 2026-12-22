@@ -1,5 +1,7 @@
 # PALO AWPL 최종 검증 (2026-12-22)
 
+> **감사 결과(2026-12-22, MSK):** [AUDIT_20261222_KO.md](AUDIT_20261222_KO.md). 이 README의 일부 수치 귀속과 해석에 대한 수정 사항 10개가 7절에 정리되어 있다.
+
 MSK의 "PALO AWPL 최종 검증 계획"(Stage 0 → 1A·1B → 2 → 3)을 저장소 자료로 실행한 기록이다. 논문 설정(C6 PRIMARY M4, DYF off, box 시작, seed 10–29, NIS gate 10.83, κr 7.16, κs 8.76)은 바꾸지 않았다. 설정을 바꾼 실행은 모두 **원인 진단용**이며 Table I을 대체하지 않는다.
 
 - 기준 release: `analysis/awpl-c6-range-error-20261217` @ `1c66685`, `research/awpl_c6_range_error_20261217` (이 폴더 밖, 수정 없음)
