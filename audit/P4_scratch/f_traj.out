@@ -1,0 +1,166 @@
+D:\SLAM_bot\research\pol_heading_causal_20261221\audit\P4_scratch\f_traj.py:10: DeprecationWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  print(S.groupby('run').apply(lambda q: pd.Series(dict(n=len(q),full=rms(q.ds),nodup=rms(q.dn),floor=rms(q.floor-q.direct),wall=rms(q.wall-q.direct),loo_floor=rms(q.loo_floor-q.direct),loo_wall=rms(q.loo_wall-q.direct)))).round(4).to_string())
+D:\SLAM_bot\research\pol_heading_causal_20261221\audit\P4_scratch\f_traj.py:14: DeprecationWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  print(S.groupby('rb',observed=True).apply(lambda q: pd.Series(dict(n=len(q),rms=rms(q.dn),mx=abs(q.dn).max(),kept=q.he.notna().mean(),med=q.he.median(),p95=q.he.quantile(.95),floor=rms(q.floor-q.direct),wall=rms(q.wall-q.direct),loo_floor=rms(q.loo_floor-q.direct),loo_wall=rms(q.loo_wall-q.direct),rmax=q.r.max()))).round(4).to_string())
+D:\SLAM_bot\research\pol_heading_causal_20261221\audit\P4_scratch\f_traj.py:15: DeprecationWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  print(S.groupby(['rb','yb'],observed=True).apply(lambda q: pd.Series(dict(n=len(q),rms=rms(q.dn),kept=q.he.notna().mean(),med=q.he.median(),floor=rms(q.floor-q.direct),wall=rms(q.wall-q.direct),loo_floor=rms(q.loo_floor-q.direct),loo_wall=rms(q.loo_wall-q.direct)))).round(4).to_string())
+n 9482 vs author max diff: {'direct': 4.998299218961222e-08, 'full': 4.99870037584671e-08, 'nodup': 4.998818614598832e-08, 'floor': 4.9992260109377185e-08, 'wall': 4.9999718587656616e-08, 'ceiling': 4.9996322304401986e-08, 'end': 4.99988656033068e-08, 'early2': 4.999950997675029e-08, 'late4': 4.999969038799179e-08, 'transmitted': 4.9994343997994406e-08} a_L4 4.999917460057901e-07
+ALL: RMS full 0.044221553507810665 nodup 0.0326081239642503  max|full-nodup| 0.7076570993614764 n>0.05 67 n>0.02 234 max|ds| 0.7841077178901958 max|dn| 0.3926566922159005
+worst nodup at A1_R19B 2.026522970942392 0.2863271161925058 42.822758867024994
+              n    full   nodup   floor    wall  loo_floor  loo_wall
+run                                                                 
+A1_R19B   955.0  0.1098  0.0617  0.0293  0.0343     0.0353    0.0335
+A2_R19B   534.0  0.0593  0.0593  0.0455  0.0084     0.0116    0.0505
+A2_R20    958.0  0.0479  0.0479  0.0357  0.0080     0.0096    0.0388
+B        2699.0  0.0219  0.0162  0.0092  0.0126     0.0122    0.0092
+C2       1406.0  0.0297  0.0298  0.0261  0.0109     0.0108    0.0260
+C2S_R20   968.0  0.0191  0.0190  0.0137  0.0104     0.0110    0.0152
+S1_R18   1517.0  0.0047  0.0047  0.0030  0.0041     0.0043    0.0034
+S2_R18    445.0  0.0075  0.0075  0.0052  0.0059     0.0061    0.0055
+ALL groups RMS vs direct: {'nodup': 0.0326, 'floor': 0.0219, 'wall': 0.0144, 'ceiling': 0.0005, 'end': 0.0, 'transmitted': 0.0037, 'multi': 0.0008, 'early2': 0.0416, 'late4': 0.0007, 'loo_floor': 0.0148, 'loo_wall': 0.0236, 'loo_floor_wall': 0.0037, 'loo_transmitted': 0.0311, 'loo_multi': 0.0328}
+resid vs full(archive): {'nodup': 0.0235, 'floor': 0.0333, 'wall': 0.0368, 'ceiling': 0.0443, 'end': 0.0442, 'early2': 0.0105, 'late4': 0.0443}
+resid vs nodup: {'floor': 0.0169, 'wall': 0.0269, 'early2': 0.0254}
+             n     rms      mx    kept     med     p95   floor    wall  loo_floor  loo_wall    rmax
+rb                                                                                                 
+(0, 1]  2720.0  0.0055  0.0266  0.3452  0.1656  0.6324  0.0016  0.0053     0.0053    0.0020  1.0000
+(1, 2]  3400.0  0.0108  0.0861  0.3306  0.2189  1.1466  0.0077  0.0067     0.0068    0.0078  1.9998
+(2, 3]  2433.0  0.0270  0.1526  0.3103  0.9958  3.1662  0.0216  0.0145     0.0141    0.0213  2.9997
+(3, 4]   929.0  0.0918  0.3927  0.3617  2.9597  9.7180  0.0587  0.0363     0.0383    0.0654  3.5740
+                            n     rms    kept     med   floor    wall  loo_floor  loo_wall
+rb     yb                                                                                 
+(0, 1] (-0.001, 0.05]   129.0  0.0073  0.9302  0.1713  0.0040  0.0063     0.0063    0.0041
+       (0.05, 0.2]      242.0  0.0070  0.9132  0.1346  0.0021  0.0065     0.0065    0.0040
+       (0.2, 0.4]      1371.0  0.0039  0.2947  0.1120  0.0013  0.0039     0.0039    0.0014
+       (0.4, 0.7]       978.0  0.0066  0.1984  0.2659  0.0011  0.0064     0.0065    0.0013
+(1, 2] (-0.001, 0.05]   522.0  0.0133  0.3851  0.2489  0.0113  0.0062     0.0065    0.0113
+       (0.05, 0.2]      293.0  0.0148  0.7850  0.1924  0.0112  0.0089     0.0089    0.0113
+       (0.2, 0.4]      1570.0  0.0097  0.2503  0.2558  0.0068  0.0062     0.0063    0.0070
+       (0.4, 0.7]      1015.0  0.0095  0.2956  0.1684  0.0050  0.0069     0.0070    0.0051
+(2, 3] (-0.001, 0.05]   544.0  0.0199  0.1397  1.6905  0.0142  0.0093     0.0089    0.0139
+       (0.05, 0.2]      315.0  0.0322  0.4857  1.1329  0.0269  0.0161     0.0163    0.0268
+       (0.2, 0.4]      1089.0  0.0216  0.3003  0.7049  0.0168  0.0122     0.0116    0.0168
+       (0.4, 0.7]       485.0  0.0386  0.4103  1.0923  0.0318  0.0213     0.0209    0.0311
+(3, 4] (-0.001, 0.05]   451.0  0.0762  0.4723  2.4039  0.0628  0.0052     0.0169    0.0758
+       (0.05, 0.2]       78.0  0.0466  0.3974  0.6767  0.0207  0.0200     0.0341    0.0199
+       (0.2, 0.4]       400.0  0.1123  0.2300  7.6124  0.0590  0.0544     0.0535    0.0581
+share of positions where |wall-only ds|>|floor-only ds|: 0.5543134359839696
+B        n=2699 xy_max=1.6e-05 yaw_max=3.6e+02 | s_full trace vs archive max 7.93e-02 s_direct 3.65e-02 | RMS archive 0.0200 trace 0.0219 nodup 0.0162 | diff rms 0.0136 corr 0.792 | nodup-vs-archive diff rms 0.0136 corr 0.736 | LoS s diff rms 0.0023
+C2       n=1406 xy_max=1.6e-05 yaw_max=2.8e-14 | s_full trace vs archive max 6.35e-02 s_direct 3.15e-02 | RMS archive 0.0286 trace 0.0297 nodup 0.0298 | diff rms 0.0157 corr 0.854 | nodup-vs-archive diff rms 0.0160 corr 0.850 | LoS s diff rms 0.0042
+A1_R19B  n=955 xy_max=8.9e-16 yaw_max=1.4e-14 | s_full trace vs archive max 2.42e-13 s_direct 2.10e-13 | RMS archive 0.1098 trace 0.1098 nodup 0.0617 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0721 corr 0.784 | LoS s diff rms 0.0000
+A2_R19B  n=534 xy_max=8.9e-16 yaw_max=1.4e-14 | s_full trace vs archive max 2.62e-13 s_direct 2.24e-13 | RMS archive 0.0593 trace 0.0593 nodup 0.0593 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0001 corr 1.000 | LoS s diff rms 0.0000
+A2_R20   n=958 xy_max=8.9e-16 yaw_max=1.4e-14 | s_full trace vs archive max 2.63e-13 s_direct 2.23e-13 | RMS archive 0.0479 trace 0.0479 nodup 0.0479 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0009 corr 1.000 | LoS s diff rms 0.0000
+S1_R18   n=1517 xy_max=8.9e-16 yaw_max=5.7e-14 | s_full trace vs archive max 2.26e-13 s_direct 2.23e-13 | RMS archive 0.0047 trace 0.0047 nodup 0.0047 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0006 corr 0.992 | LoS s diff rms 0.0000
+S2_R18   n=445 xy_max=8.9e-16 yaw_max=7.1e-15 | s_full trace vs archive max 2.31e-13 s_direct 2.30e-13 | RMS archive 0.0075 trace 0.0075 nodup 0.0075 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0002 corr 1.000 | LoS s diff rms 0.0000
+C2S_R20  n=968 xy_max=8.9e-16 yaw_max=7.1e-15 | s_full trace vs archive max 2.23e-13 s_direct 2.23e-13 | RMS archive 0.0191 trace 0.0191 nodup 0.0190 | diff rms 0.0000 corr 1.000 | nodup-vs-archive diff rms 0.0010 corr 0.999 | LoS s diff rms 0.0000
+paths 382483 author 382483
+mirror err ps:
+          count       max
+label                   
+ceiling   9482  0.003922
+curtain   9482  0.015117
+floor     9482  0.002046
+left     10185  0.038827
+rear      9482  0.006018
+right     7126  0.003005
+pos with any dup 4810  with single-wall dup 1996  floor dup 0
+label
+left       1996
+multi2     7162
+multi3    11120
+dtype: int64
+single-wall dup by seq:
+ seq
+Rleft_00    1916
+Rleft_06      80
+dtype: int64
+top dup seqs:
+ seq
+Rceiling>Rleft_06>Rfloor         82
+Rfloor>Rceiling>Rleft_00        251
+Rright_06>Rceiling>Rleft_06     263
+Rright_00>Rrear>Rleft_06        384
+Rfloor>Rleft_00>Rceiling       1670
+Rceiling>Rleft_00              1675
+Rceiling>Rleft_00>Rfloor       1709
+Rleft_00                       1916
+Rleft_00>Rfloor                1936
+Rceiling>Rrear>Rleft_06        3193
+Rrear>Rleft_06                 3343
+Rrear>Rleft_06>Rfloor          3441
+dtype: int64
+near_same_seq (1-50 ps apart, not flagged): 0  triple+ copies: 0
+single wall reflections by object: n positions, n duplicated
+           size   sum
+seq                  
+Rleft_00   2047  1916
+Rleft_02   3033     0
+Rleft_04   3016     0
+Rleft_06     93    80
+Rright_04  1163     0
+Rright_06   942     0
+Rright_08  3003     0
+Rright_10  2018     0
+diag distance (image-method refl point to quad diagonal v0-v2), dup vs not, for left_00 and left_06:
+                 count   mean    std    min    25%    50%    75%    max
+seq      isdup                                                         
+Rleft_00 False   131.0  1.324  0.157  0.935  1.195  1.297  1.462  1.691
+         True   1916.0  1.333  0.147  0.852  1.225  1.297  1.433  1.687
+Rleft_06 False    13.0  0.656  0.037  0.617  0.634  0.645  0.664  0.755
+         True     80.0  0.636  0.025  0.611  0.615  0.624  0.648  0.700
+separation of the two stored reflection points (m): {'count': 1996.0, 'mean': 0.0059, 'std': 0.0011, 'min': 0.0041, '25%': 0.005, '50%': 0.0058, '75%': 0.0066, 'max': 0.0096}
+dtau ps of pairs: {'count': 1996.0, 'mean': 0.0289, 'std': 0.0056, 'min': 0.0178, '25%': 0.0249, '50%': 0.0275, '75%': 0.0346, 'max': 0.0391}
+rho ratio 2nd/1st: {'count': 1996.0, 'mean': 0.974, 'std': 0.099, 'min': 0.455, '25%': 0.995, '50%': 0.996, '75%': 0.997, 'max': 1.001}
+left_00 not-duplicated cases: rp_x,rp_z
+            pos     rp_x     rp_z  diag_dist_m   tau_ns      rho
+count   131.000  131.000  131.000      131.000  131.000  131.000
+mean   4307.962    6.264    0.967        1.324    2.225    0.124
+std    2555.794    0.380    0.143        0.157    0.765    0.071
+min     749.000    5.851    0.689        0.935    0.938    0.046
+25%    2482.500    5.967    0.854        1.195    1.504    0.062
+50%    3890.000    6.182    0.999        1.297    2.482    0.097
+75%    6407.000    6.554    1.120        1.462    2.916    0.172
+max    9476.000    7.313    1.156        1.691    3.546    0.311
+dup single-wall: tau range 0.9304841341872816 3.538763060362271  n with tau<2: 1082  dup any with tau<2: 1344
+             tau_min  tau_max  rho_max
+label                                 
+ceiling        3.363    6.004    0.119
+end           12.787   45.100    0.109
+floor          0.695    1.548    0.230
+multi          1.663   81.304    0.376
+transmitted    1.622    7.907    0.291
+wall           0.930    6.229    0.540
+pct pos: floor<1.7 100.0 wall<1.7 25.9 wall1.7-2 19.6 wall2-4 89.2 wall>=4 12.4
+    pos       seq    tau_ns       rho   x_map_m   y_map_m
+0  4234  Rleft_06  1.144339  0.540233  2.014614  0.299198
+1  4227  Rleft_06  1.146101  0.540245  2.012803  0.297824
+2  4230  Rleft_06  1.145966  0.540378  2.011469  0.297697
+rho/tau vs author (sorted compare of floor): 4.9995158804549966e-08 4.999508738112723e-07  dup count mine/author 20278 20278
+partial-presence paths: 15883 positions 7929 max rho 0.236120265016031 min tau 0.933368049516048 rho>0.02: 347
+         pos label       seq    tau_ns       rho   present
+170330  4078  left  Rleft_00  1.169173  0.223221  0.818182
+169994  4071  left  Rleft_00  1.169404  0.223713  0.818182
+170522  4082  left  Rleft_00  1.165936  0.225792  0.818182
+100841  2423  left  Rleft_00  0.933368  0.234390  0.793103
+103021  2472  left  Rleft_00  0.933936  0.236120  0.793103
+expected-by-image single reflections absent from trace: 3694
+                   n  margin_med  margin_max
+obj      has_T                              
+left_00  False    24    0.046612    0.049984
+         True    107    0.023346    0.043816
+left_04  False    55    0.143371    0.224283
+         True   1117    0.118652    0.217393
+right_04 False   327    0.238933    0.982415
+         True   1688    0.357027    0.980247
+right_06 False    33    0.040647    0.043853
+         True    250    0.016234    0.038520
+right_10 False    23    0.003396    0.037983
+         True     70    0.019927    0.033950
+       pos         x         y       obj    margin       rpx    rpy       rpz seqs  has_T
+3134  8155  2.801496 -0.010039  right_04  0.578969  4.071031 -1.815  1.010471  NaN  False
+1778  5365  3.000122 -0.294944  right_04  0.579933  4.070067 -1.815  0.943338  NaN  False
+1358  4308  2.580784  0.300708  right_04  0.579964  4.070036 -1.815  1.072641  NaN  False
+13      85  2.791349 -0.001411  right_04  0.581018  4.068982 -1.815  1.012340  NaN  False
+2238  5820  2.210578 -0.319008  right_04  0.937141  3.626266 -1.815  0.937141  NaN  False
+1777  5271  2.188232 -0.295661  right_04  0.943154  3.626128 -1.815  0.943154  NaN  False
+2108  5690  2.047047 -0.141509  right_04  0.980849  3.628585 -1.815  0.980849  NaN  False
+2107  5689  2.040144 -0.134796  right_04  0.982415  3.628294 -1.815  0.982415  NaN  False

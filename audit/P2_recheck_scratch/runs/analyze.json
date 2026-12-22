@@ -1,0 +1,379 @@
+{
+ "created_local": "2026-12-21T20:01:37+0900",
+ "command": "python -B P2/code/analyze_p2.py",
+ "cwd": "D:\\SLAM_bot\\research\\pol_heading_causal_20261221",
+ "inputs": {
+  "P2/runs/grid_l3.npz": "7af106658fdff37d920a397c69b8e1ff061496acf5a20326232af7db5bef0813",
+  "P2/runs/compute.json": "c999c5de43d4ec8de72188a3f7b86f3adfcba44cd8581a11b0b37e1c994f94e0",
+  "P2/runs/traj_B.csv": "8b8ae9a923a8463a56df5fbcc2bea24ae81904f8340200ad47961d5fab0f7320",
+  "P2/runs/traj_C2.csv": "dcf6774ca74d24e3cceaf944e53ae95dd6872de773db1c861211e66d637f24ba",
+  "P0/runs/pose_levels/pose_levels_899.csv": "b1e85701b96a314faf4e7b14deb0b52aff83e3fd74db743cd14dc98c3cbdee52",
+  "forward_replay_inputs/poses.csv": "7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8",
+  "LP_plus45_bank.npz": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b",
+  "LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9",
+  "meas_ffd_forward.py": "f5732076f7038e1ac5d3a52a789a69fddd618c4287868f9dad68cee68e725784"
+ },
+ "outputs": {
+  "audit/P2_recheck_scratch/runs/ambiguity.npz": "e2882855b80e497b0cc228e93557dd3ef156e84c638175eaea290fb5fc039c98",
+  "audit/P2_recheck_scratch/runs/requirement_fractions.csv": "2c013c17e7c1d2e71ec835a8c4011a279ef1247c2483c0f929d2b15f0a704c29",
+  "audit/P2_recheck_scratch/runs/by_distance.csv": "b27abe33dcfa87f2ca49a22cc42bae25765975d6379c131650e61a65c607c9d2",
+  "audit/P2_recheck_scratch/runs/drives_B.csv": "146571476c6d157c61fd792b5e23cc5eb9152f5eeddbbfd56c55f1e93c31c8f1",
+  "audit/P2_recheck_scratch/runs/drives_C2.csv": "fc638bc113e05ec28b78d6ea91b3801a908f42791af0fbd38cc4bf5265dcf0b2",
+  "audit/P2_recheck_scratch/figures/fig02_s_by_distance.png": "e4f3029825b05f2c0c5f84e8199f02cf423b08326b004ccca0d1c9d8281eea9f",
+  "audit/P2_recheck_scratch/figures/fig03_s_by_azimuth.png": "3149902689bbf7f7a8b57cbf1652ec475f53d494533c55dbfba4bd2d39f989fa",
+  "audit/P2_recheck_scratch/figures/fig04_sensitivity_r_psi.png": "460bc07c052891c71a4d35d6e4e2b8b7da76d963c423c544af4dcda8ed95179e",
+  "audit/P2_recheck_scratch/figures/fig05_fisher_phi_psi.png": "0eedc616a1e09b249110d57df03df3e080af0210f8be025c104405744aef4881",
+  "audit/P2_recheck_scratch/figures/fig06_xy_maps.png": "5602880392ee789ca36bb3733f4f99b141a0056417d52b40029ec1b13d25b648",
+  "audit/P2_recheck_scratch/figures/fig07_polar.png": "b81d03048c7d629004520adba2e8c45b91f3ff10ac629fa6e0a8d7f68173fb1e",
+  "audit/P2_recheck_scratch/figures/fig08_position_uncertainty.png": "482bfeb8ed35c55c44296816cf0ce3b5351fd8048eba7ca5c2ca2050b4e43c6c",
+  "audit/P2_recheck_scratch/figures/fig09_singular_ambiguous.png": "42dd562123c550349df0bd71ab4b57ed7206a5058d4162b6259c8c7ff1c78298",
+  "audit/P2_recheck_scratch/figures/fig10_l1_l2_l3.png": "2a667ad4a6029d911b6e96811a33c76375701fc11eed14d278d3ae203a9b8016",
+  "audit/P2_recheck_scratch/figures/fig11_drives.png": "3177aaf2ca3f717d4caa41af2f620224428dae2641d92387f71b69696a2d00c1"
+ },
+ "scripts": {
+  "P2/code/analyze_p2.py": "af552b6f16908fbaa685138cab23548ee4a7647287db7556c3e477a7e0383ffe",
+  "P1/code/pol_model.py": "76cb481688663838ae61fd9e529b7280ad5074948da5c82e97f65811dfff2ccb"
+ },
+ "values": {
+  "corridor: share of area, of cells with r <= .6 m": [
+   0.15,
+   0.463
+  ],
+  "corridor cells": 72432,
+  "I_psi [1/rad^2] grid: min, median, mean, p99, max": [
+   0.0,
+   141.7,
+   228.9,
+   1346.8,
+   2721.8
+  ],
+  "I_psi [1/rad^2] corridor: min, median, mean, p99, max": [
+   0.0,
+   174.3,
+   241.1,
+   1057.7,
+   2109.3
+  ],
+  "max I at r, phi, psi; sigma_eq [deg]": [
+   4.7,
+   150.0,
+   215.0,
+   1.1
+  ],
+  "corridor, fixed map heading 0,45,..,315: median sigma_eq [deg], area": [
+   13.7,
+   2.7,
+   22.2,
+   2.8,
+   7.5,
+   2.9,
+   7.9,
+   2.8
+  ],
+  "corridor, fixed map heading 0,45,..,315: median sigma_eq [deg], cells": [
+   17.8,
+   2.7,
+   26.8,
+   2.7,
+   13.8,
+   2.7,
+   13.0,
+   2.7
+  ],
+  "tap-averaged heading-mean I at r=0,1,2,3,4,5": [
+   235.7,
+   232.9,
+   230.9,
+   227.5,
+   225.5,
+   225.1
+  ],
+  "  same, 5-deg difference (audit)": [
+   233.3,
+   230.0,
+   226.8,
+   222.7,
+   220.4,
+   219.8
+  ],
+  "tap-averaged phi max/min of heading-mean I at r=1,2,3,5": [
+   1.44,
+   2.13,
+   2.44,
+   2.43
+  ],
+  "tap-averaged median sigma_eq at r=0,5 [deg]": [
+   3.77,
+   5.0
+  ],
+  "field-noise variant: SNR at r=0 giving mean V = .0081, used at every r": 131.7,
+  "I field noise: mean term, variance term (medians); share of grid with variance term larger": [
+   142.24,
+   1.78,
+   0.01
+  ],
+  "measured within-pose SD of s, median by |dx| 0-.5,-1,-1.5,-2,-2.5,-3,-3.5 m": [
+   0.11,
+   0.091,
+   0.042,
+   0.062,
+   0.099,
+   0.094,
+   0.094
+  ],
+  "  same, mean": [
+   0.104,
+   0.093,
+   0.082,
+   0.08,
+   0.136,
+   0.116,
+   0.116
+  ],
+  "  same, p90": [
+   0.174,
+   0.164,
+   0.14,
+   0.172,
+   0.305,
+   0.232,
+   0.215
+  ],
+  "L3 port power sum at r=3.3, phi=0 and 180, and r=5 relative to nadir [dB]": [
+   -21.8,
+   -23.4,
+   -28.5
+  ],
+  "azimuth of min / max heading-mean I at r=1,2,3,5": [
+   [
+    55,
+    310
+   ],
+   [
+    45,
+    320
+   ],
+   [
+    45,
+    320
+   ],
+   [
+    35,
+    330
+   ]
+  ],
+  "psi-phi=0 deg: median sigma_eq over phi at r=1,2,3,5; share < 5 deg": [
+   3.96,
+   5.89,
+   7.9,
+   13.94,
+   0.39
+  ],
+  "psi-phi=90 deg: median sigma_eq over phi at r=1,2,3,5; share < 5 deg": [
+   4.25,
+   6.56,
+   7.99,
+   10.93,
+   0.41
+  ],
+  "psi-phi=180 deg: median sigma_eq over phi at r=1,2,3,5; share < 5 deg": [
+   4.09,
+   4.33,
+   4.23,
+   4.52,
+   0.61
+  ],
+  "psi-phi=270 deg: median sigma_eq over phi at r=1,2,3,5; share < 5 deg": [
+   4.26,
+   5.68,
+   8.01,
+   10.42,
+   0.39
+  ],
+  "number of headings with the same s: share of grid": {
+   "2": 0.116,
+   "4": 0.876,
+   "6": 0.007,
+   "8": 0.0
+  },
+  "  same, corridor": {
+   "2": 0.102,
+   "4": 0.897,
+   "6": 0.002,
+   "8": 0.0
+  },
+  "nearest other solution [deg]: p10, median, p90": [
+   8.7,
+   44.7,
+   81.2
+  ],
+  "share of cells whose nearest alias is closer than 20 / 30 deg": [
+   0.226,
+   0.337
+  ],
+  "number of zeros of s_psi per place, raw 1-deg curves: share": {
+   "4": 0.712,
+   "6": 0.18,
+   "8": 0.065,
+   "10": 0.03,
+   "12": 0.013
+  },
+  "nadir: zeros of s_psi [deg]": [
+   359.8,
+   90.1,
+   179.8,
+   270.1
+  ],
+  "RMS over psi of s(psi)-s(psi+180), mean over phi at r=0,.5,1,2,3,5": [
+   0.0,
+   0.112,
+   0.179,
+   0.25,
+   0.28,
+   0.308
+  ],
+  "largest shift of a zero of s_psi from its nadir heading at r=1,2,3,5 [deg]": [
+   14.2,
+   22.1,
+   25.1,
+   28.5
+  ],
+  "RMS shift, same r": [
+   7.4,
+   10.4,
+   11.2,
+   11.6
+  ],
+  "prior 10 cm, 5 deg, corr(y,psi)=0/.8/-.8: median posterior sigma_psi [deg], corridor": [
+   3.32,
+   3.38,
+   3.21
+  ],
+  "  same where |s_psi| < .1": [
+   4.99,
+   4.99,
+   4.99
+  ],
+  "turn in place, 72 headings: singular values of stacked [s_x,s_y,s_psi], r/phi = 0/0,1/0,2/0,2/40,3/0": [
+   [
+    11.86,
+    1.54,
+    0.41
+   ],
+   [
+    11.76,
+    1.38,
+    0.58
+   ],
+   [
+    12.14,
+    1.12,
+    0.32
+   ],
+   [
+    9.02,
+    1.52,
+    0.73
+   ],
+   [
+    12.11,
+    0.93,
+    0.21
+   ]
+  ],
+  "RMS over grid: L1-L3, L2-L3; corridor same": [
+   0.273,
+   0.713,
+   0.229,
+   0.591
+  ],
+  "RMS of s_psi: L1-L3, L2-L3 (grid)": [
+   0.71,
+   1.496
+  ],
+  "sigma_p 10 cm, share < 5 deg (grid, corridor): tap-averaged slope; raw 2 cm slope of q_map": [
+   0.514,
+   0.567,
+   0.483,
+   0.552
+  ],
+  "B yaw_deg as used (+0.000 deg): share <3,<5,<10,>10 deg; median": [
+   0.051,
+   0.164,
+   0.302,
+   0.698,
+   13.494
+  ],
+  "B yaw_mapicp (+2.242 deg): share <3,<5,<10,>10 deg; median": [
+   0.055,
+   0.167,
+   0.427,
+   0.573,
+   12.18
+  ],
+  "B yaw_opposite (-2.242 deg): share <3,<5,<10,>10 deg; median": [
+   0.049,
+   0.181,
+   0.368,
+   0.632,
+   14.357
+  ],
+  "B: longest stretch >10 deg [poses, s]": [
+   544.0,
+   164.1
+  ],
+  "B: sigma_p = 10 cm, share <3,<5,<10": [
+   0.041,
+   0.161,
+   0.3
+  ],
+  "C2 yaw_deg as used (+0.000 deg): share <3,<5,<10,>10 deg; median": [
+   0.49,
+   0.893,
+   0.934,
+   0.066,
+   3.005
+  ],
+  "C2 yaw_mapicp (+2.536 deg): share <3,<5,<10,>10 deg; median": [
+   0.576,
+   0.888,
+   0.942,
+   0.058,
+   2.951
+  ],
+  "C2 yaw_opposite (-2.536 deg): share <3,<5,<10,>10 deg; median": [
+   0.449,
+   0.893,
+   0.946,
+   0.054,
+   3.039
+  ],
+  "C2: longest stretch >10 deg [poses, s]": [
+   22.0,
+   6.3
+  ],
+  "C2: sigma_p = 10 cm, share <3,<5,<10": [
+   0.38,
+   0.891,
+   0.934
+  ],
+  "B: share of poses within 15 deg of 0/90/180/270; share > 10 deg inside, outside": [
+   0.877,
+   0.788,
+   0.057
+  ],
+  "C2: share of poses within 15 deg of 0/90/180/270; share > 10 deg inside, outside": [
+   0.102,
+   0.646,
+   0.0
+  ],
+  "number of zeros of s_psi, tap-averaged 5-deg curves: share": {
+   "4": 0.993,
+   "6": 0.007
+  },
+  "share of cells where s_psi differs by > .3 from the tap-averaged slope; largest tap-averaged |s_psi|": [
+   0.009,
+   3.822
+  ]
+ }
+}

@@ -1,0 +1,88 @@
+=== (b) s_L3 at sampled grid points ===
+points 60 r range 0.0 5.0 off-centreline (|y|>0.05): 58 max |mine - grid s| 0.0
+1-deg curves (float32 stored): max diff 2.9186176364603966e-08
+899: rows 899 max |q_map - P0 s_L3| 1.1102230246251565e-16  max|y - 0| of 899 poses 0.0194  psi_deg vs yaw_rad max diff deg 5.684341886080802e-14
+=== (c) a_psi ===
+step  5.0000 deg: max|fd - P2 s_psi| 0.2126  median|fd - analytic| 1.03e-02  p90 0.0442  max 0.2272
+step  2.0000 deg: max|fd - P2 s_psi| 0.0056  median|fd - analytic| 3.48e-03  p90 0.0164  max 0.0286
+step  1.0000 deg: max|fd - P2 s_psi| 0.0000  median|fd - analytic| 3.64e-03  p90 0.0158  max 0.0253
+step  0.5000 deg: max|fd - P2 s_psi| 0.0015  median|fd - analytic| 3.85e-03  p90 0.0165  max 0.0245
+step  0.1000 deg: max|fd - P2 s_psi| 0.0018  median|fd - analytic| 3.88e-03  p90 0.0167  max 0.0243
+step  0.0100 deg: max|fd - P2 s_psi| 0.0018  median|fd - analytic| 3.87e-03  p90 0.0167  max 0.0243
+step  0.0001 deg: max|fd - P2 s_psi| 0.0018  median|fd - analytic| 3.87e-03  p90 0.0167  max 0.0243
+RMS a (sample) 1.2867556418683257
+corridor cells 72432 ; of these r<=0.6: 36288  exact zeros in s_psi: 0  matches P2 mask: True
+corridor median sigma_eq by heading 0..315: [19.68, 2.66, 28.18, 2.68, 15.63, 2.68, 14.25, 2.73]
+  same, area weighted          : [13.69, 2.7, 22.21, 2.82, 7.54, 2.86, 7.92, 2.84]
+  same, corridor r>=1 only     : [13.22, 2.73, 21.63, 2.91, 6.88, 3.27, 7.09, 2.86]
+heading-mean I r=0, r=5: 235.65455527715773 229.79841731407285  median sigma r=0, r=5: 3.772434999887988 5.068063727386567  r=3 max/min over phi: 2.415802957868277 118.37764742040973 285.9770707837138 45 320  r=1: 1.4389367969288511
+sigma_p 0.00 corridor <5deg: cells 0.612  area 0.576 | r>=1 cells 0.570 | grid 0.549
+sigma_p 0.05 corridor <5deg: cells 0.609  area 0.574 | r>=1 cells 0.567 | grid 0.547
+sigma_p 0.10 corridor <5deg: cells 0.602  area 0.567 | r>=1 cells 0.561 | grid 0.542
+sigma_p 0.20 corridor <5deg: cells 0.564  area 0.536 | r>=1 cells 0.530 | grid 0.519
+sigma_p 0.50 corridor <5deg: cells 0.170  area 0.300 | r>=1 cells 0.329 | grid 0.318
+raw-grid coarse slope, radial span 0.2 m: RMS gx,gy 0.127 0.132 ; corridor <5deg at sp=.1/.5: 0.602 0.189 (r>=0.3 only: 0.596 0.207 ; P2 same subset 0.596 0.208)
+raw-grid coarse slope, radial span 0.4 m: RMS gx,gy 0.123 0.129 ; corridor <5deg at sp=.1/.5: 0.602 0.189 (r>=0.3 only: 0.596 0.206 ; P2 same subset 0.596 0.208)
+=== trajectories ===
+B yaw offset +0.000: n 2700 share >10 0.698 <5 0.164 median 13.49 max |s_psi - P2 traj| 5.00e-07
+B yaw offset +2.242: n 2700 share >10 0.573 <5 0.167 median 12.18 
+B yaw offset -2.242: n 2700 share >10 0.632 <5 0.181 median 14.36 
+B r range 0.3985826315552001 3.3155528599857926 |y| max 0.5939884021098348 within 15 deg of axis 0.8770370370370371
+C2 yaw offset +0.000: n 1407 share >10 0.066 <5 0.893 median 3.01 max |s_psi - P2 traj| 4.99e-07
+C2 yaw offset +2.536: n 1407 share >10 0.058 <5 0.888 median 2.95 
+C2 yaw offset -2.536: n 1407 share >10 0.054 <5 0.893 median 3.04 
+C2 r range 0.012976065455671643 3.334148686133956 |y| max 0.4294336834285639 within 15 deg of axis 0.1023454157782516
+=== (d) discontinuity along r === 32
+tap in path length 0.14955225880474907
+phi 30 psi 20: tap changes 24 (port changes 0), mean path spacing 0.1498 m; |ds| at tap change RMS 0.0148 max 0.0177 ; |ds| elsewhere (2 mm) max 0.00019
+phi 200 psi 100: tap changes 25 (port changes 0), mean path spacing 0.1489 m; |ds| at tap change RMS 0.0150 max 0.0210 ; |ds| elsewhere (2 mm) max 0.00044
+phi 0 psi 45: tap changes 24 (port changes 1), mean path spacing 0.1493 m; |ds| at tap change RMS 0.0108 max 0.0131 ; |ds| elsewhere (2 mm) max 0.00018
+phi 150 psi 215: tap changes 25 (port changes 0), mean path spacing 0.1472 m; |ds| at tap change RMS 0.0591 max 0.0704 ; |ds| elsewhere (2 mm) max 0.00110
+--- along psi (0.1 deg) at fixed position ---
+r 0.0 phi 0: taps used [7], tap changes over psi 0, strongest-port changes 4; |ds| at tap change max 0.0000; elsewhere max 0.00343
+r 1.0 phi 30: taps used [9], tap changes over psi 0, strongest-port changes 4; |ds| at tap change max 0.0000; elsewhere max 0.00327
+r 2.0 phi 30: taps used [13], tap changes over psi 0, strongest-port changes 4; |ds| at tap change max 0.0000; elsewhere max 0.00365
+r 3.0 phi 200: taps used [19], tap changes over psi 0, strongest-port changes 4; |ds| at tap change max 0.0000; elsewhere max 0.00429
+r 4.7 phi 150: taps used [29 30], tap changes over psi 4, strongest-port changes 4; |ds| at tap change max 0.0876; elsewhere max 0.00618
+r 5.0 phi 45: taps used [31 32], tap changes over psi 6, strongest-port changes 4; |ds| at tap change max 0.0624; elsewhere max 0.00347
+=== (d) position-gradient definitions, corridor subsample === 85
+analytic s_psi vs P2 s_psi on subsample: median 0.0010 p99 0.0180
+P2 tap-averaged          RMS gx,gy 0.155 0.184 | <3/<5/<5(r>=1) at sp 0,.05,.1,.2,.5: 0.271/0.611/0.574  0.256/0.609/0.572  0.197/0.602/0.564  0.076/0.564/0.531  0.022/0.174/0.340
+P2 raw 2 cm              RMS gx,gy 0.223 0.196 | <3/<5/<5(r>=1) at sp 0,.05,.1,.2,.5: 0.271/0.611/0.574  0.250/0.607/0.568  0.178/0.594/0.545  0.046/0.535/0.466  0.003/0.106/0.175
+coarse FD span 0.3 m     RMS gx,gy 0.156 0.184 | <3/<5/<5(r>=1) at sp 0,.05,.1,.2,.5: 0.271/0.611/0.574  0.256/0.608/0.571  0.197/0.602/0.564  0.073/0.564/0.529  0.020/0.171/0.330
+coarse FD span 0.6 m     RMS gx,gy 0.152 0.181 | <3/<5/<5(r>=1) at sp 0,.05,.1,.2,.5: 0.271/0.611/0.574  0.257/0.609/0.572  0.202/0.602/0.564  0.077/0.566/0.531  0.023/0.176/0.337
+analytic Jacobian        RMS gx,gy 0.187 0.188 | <3/<5/<5(r>=1) at sp 0,.05,.1,.2,.5: 0.271/0.611/0.574  0.253/0.608/0.569  0.185/0.599/0.558  0.053/0.552/0.505  0.003/0.119/0.212
+sigma_p 0.05 (first 2000 cells, 48 draws) MC var: <3 0.242 <5 0.601 | P2 tap-averaged: <5 0.601, median var ratio lin/MC 0.91 | P2 raw 2 cm: <5 0.600, median var ratio lin/MC 1.07 | coarse FD span 0.3 m: <5 0.600, median var ratio lin/MC 0.92 | coarse FD span 0.6 m: <5 0.601, median var ratio lin/MC 0.88 | analytic Jacobian: <5 0.600, median var ratio lin/MC 1.06
+sigma_p 0.10 (first 2000 cells, 48 draws) MC var: <3 0.191 <5 0.594 | P2 tap-averaged: <5 0.594, median var ratio lin/MC 0.95 | P2 raw 2 cm: <5 0.589, median var ratio lin/MC 1.13 | coarse FD span 0.3 m: <5 0.594, median var ratio lin/MC 0.97 | coarse FD span 0.6 m: <5 0.594, median var ratio lin/MC 0.92 | analytic Jacobian: <5 0.593, median var ratio lin/MC 1.12
+sigma_p 0.20 (first 2000 cells, 48 draws) MC var: <3 0.086 <5 0.561 | P2 tap-averaged: <5 0.556, median var ratio lin/MC 0.97 | P2 raw 2 cm: <5 0.526, median var ratio lin/MC 1.18 | coarse FD span 0.3 m: <5 0.556, median var ratio lin/MC 0.99 | coarse FD span 0.6 m: <5 0.558, median var ratio lin/MC 0.96 | analytic Jacobian: <5 0.543, median var ratio lin/MC 1.17
+sigma_p 0.50 (first 2000 cells, 48 draws) MC var: <3 0.021 <5 0.216 | P2 tap-averaged: <5 0.180, median var ratio lin/MC 1.17 | P2 raw 2 cm: <5 0.103, median var ratio lin/MC 1.46 | coarse FD span 0.3 m: <5 0.175, median var ratio lin/MC 1.19 | coarse FD span 0.6 m: <5 0.180, median var ratio lin/MC 1.15 | analytic Jacobian: <5 0.115, median var ratio lin/MC 1.43
+=== (e) coverage and anchor === 224
+LP_plus45_bank.npz theta [  0. 180.] phi [-180.  180.] n freq 257 min |E| over theta<=73: 4.735209941864014 theta step [1.]
+LP_minus45_bank.npz theta [  0. 180.] phi [-180.  180.] n freq 257 min |E| over theta<=73: 4.751740455627441 theta step [1.]
+max incidence theta at r=5: 72.58857523953162
+anchor V4 vs RT at r=0.0: RMS 0.0032 max 0.0066
+anchor V4 vs RT at r=0.1: RMS 0.0032 max 0.0067
+anchor V4 vs RT at r=0.2: RMS 0.0032 max 0.0069
+anchor V4 vs RT at r=0.5: RMS 0.0036 max 0.0160
+anchor V4 vs RT at r=1.0: RMS 0.0030 max 0.0077
+=== (f) sigma_s against distance ===
+               n  median   mean    p90
+dx_m                                  
+(-0.1, 0.5]  143   0.110  0.104  0.174
+(0.5, 1.0]   144   0.091  0.093  0.164
+(1.0, 1.5]    72   0.042  0.082  0.140
+(1.5, 2.0]   144   0.062  0.080  0.172
+(2.0, 2.5]   207   0.099  0.136  0.305
+(2.5, 3.0]    92   0.094  0.116  0.232
+(3.0, 3.5]    97   0.094  0.116  0.215
+overall median epoch_sd 0.08987419931479958  max |dx| 3.3137  spearman(|dx|, epoch_sd) SignificanceResult(statistic=np.float64(0.08348608398309412), pvalue=np.float64(0.012277007238800215))  by station count 26
+L3 power at |dx| 3.3 m rel nadir [dB] -22.29913082424327  at 5 m -28.541351787810413
+=== (g) ambiguity brute force === 281
+cell r 0.0 phi 0 psi 15: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 4, brute raw 0.05deg 4, brute tap-avg 1deg 4 at [  0.5  90.5 180.5 270.5] ; P2 tap-avg zeros [359.8  90.1 179.8 270.1]
+cell r 1.0 phi 30 psi 100: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 4, brute raw 0.05deg 4, brute tap-avg 1deg 4 at [  3.5  91.5 187.5 275.5] ; P2 tap-avg zeros [  2.6  91.4 186.6 275.5]
+cell r 2.0 phi 200 psi 255: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 10, brute raw 0.05deg 12, brute tap-avg 1deg 4 at [ 78.5 164.5 252.5 351.5] ; P2 tap-avg zeros [351.5  78.4 164.5 251.9]
+cell r 3.0 phi 45 psi 0: P2 n_solutions 2 | brute (P2 level) 2, (level s(psi_k)) 2 ; zeros of s_psi: P2 raw 1deg 4, brute raw 0.05deg 4, brute tap-avg 1deg 4 at [  6.5  92.5 188.5 270.5] ; P2 tap-avg zeros [  5.6  92.5 186.9 269.9]
+cell r 4.7 phi 150 psi 215: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 6, brute raw 0.05deg 8, brute tap-avg 1deg 4 at [ 91.5 162.5 259.5 354.5] ; P2 tap-avg zeros [354.2  90.9 162.3 258.7]
+cell r 5.0 phi 330 psi 50: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 4, brute raw 0.05deg 6, brute tap-avg 1deg 4 at [ 88.5 197.5 289.5 353.5] ; P2 tap-avg zeros [352.8  87.9 196.6 288.5]
+cell r 1.5 phi 0 psi 180: P2 n_solutions 4 | brute (P2 level) 4, (level s(psi_k)) 4 ; zeros of s_psi: P2 raw 1deg 4, brute raw 0.05deg 4, brute tap-avg 1deg 4 at [ 85.5 187.5 279.5 355.5] ; P2 tap-avg zeros [355.8  85.1 187.4 279.3]
+done 336

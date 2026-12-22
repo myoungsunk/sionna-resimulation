@@ -1,0 +1,202 @@
+{
+ "created_local": "2026-12-21T18:27:17+0900",
+ "command": "python P1/code/verify_p1.py",
+ "cwd": "D:\\SLAM_bot\\research\\pol_heading_causal_20261221\\audit\\P2_scratch\\relocated",
+ "python": "3.13.15",
+ "numpy": "2.2.4",
+ "seed": 20261221,
+ "inputs": {
+  "P0/runs/pose_levels/pose_levels_899.csv": "b1e85701b96a314faf4e7b14deb0b52aff83e3fd74db743cd14dc98c3cbdee52"
+ },
+ "scripts": {
+  "pol_model.py": "76cb481688663838ae61fd9e529b7280ad5074948da5c82e97f65811dfff2ccb",
+  "verify_p1.py": "5400e35dc8094f52794ffa3cdba16edf42340bb8759b0245c86066cfccb568e9"
+ },
+ "result": "PASS",
+ "values": {
+  "L2 TD closed vs 3-D vectors, s": {
+   "value": 2.6645352591003757e-15,
+   "limit": 1e-10
+  },
+  "L2 TD closed vs 3-D vectors, power": {
+   "value": 9.992007221626409e-16,
+   "limit": 1e-10
+  },
+  "Huygens TD = cos 2psi everywhere (L1)": {
+   "value": 4.440892098500626e-16,
+   "limit": 1e-10
+  },
+  "L2 AD closed vs 3-D vectors, s": {
+   "value": 3.4416913763379853e-15,
+   "limit": 1e-10
+  },
+  "L2 AD closed vs 3-D vectors, power": {
+   "value": 1.1102230246251565e-15,
+   "limit": 1e-10
+  },
+  "Huygens AD = cos 2psi everywhere (L1)": {
+   "value": 4.440892098500626e-16,
+   "limit": 1e-10
+  },
+  "TD gradient analytic vs numeric": {
+   "value": 5.7761351257568094e-11,
+   "limit": 1e-07
+  },
+  "TD position gradient at nadir": {
+   "value": 0.0,
+   "limit": 1e-14
+  },
+  "AD gradient analytic vs numeric": {
+   "value": 3.037285978280124e-10,
+   "limit": 1e-07
+  },
+  "AD position gradient at nadir": {
+   "value": 0.0,
+   "limit": 1e-14
+  },
+  "AD s0, eta, psi0 vs least squares": {
+   "value": 8.951173136040325e-16,
+   "limit": 1e-10
+  },
+  "AD dropped-harmonic RMS": {
+   "value": 5.551115123125783e-17,
+   "limit": 1e-10
+  },
+  "r=1.0: theta, m, TD delta(phi=0), AD eta, AD dropped RMS": [
+   32.5279,
+   0.169,
+   -9.5922,
+   0.9714,
+   0.1178
+  ],
+  "r=2.0: theta, m, TD delta(phi=0), AD eta, AD dropped RMS": [
+   51.9036,
+   0.4486,
+   -24.1595,
+   0.7988,
+   0.2835
+  ],
+  "r=3.3: theta, m, TD delta(phi=0), AD eta, AD dropped RMS": [
+   64.5852,
+   0.6889,
+   -34.5639,
+   0.5254,
+   0.3531
+  ],
+  "r=5.0: theta, m, TD delta(phi=0), AD eta, AD dropped RMS": [
+   72.5886,
+   0.8356,
+   -39.8834,
+   0.3017,
+   0.3246
+  ],
+  "eq(5) s0 residual at (g=.06,eps=.03) and half": [
+   6.44167334275976e-05,
+   8.008976371157855e-06
+  ],
+  "4-psi coefficient -eta(eps+g eta)/2": {
+   "value": 0.0001314462540086478,
+   "limit": 0.005
+  },
+  "TD elliptic wave: eta = linear pol. degree": {
+   "value": 1.1102230246251565e-16,
+   "limit": 1e-10
+  },
+  "special points: 4 zeros of a_psi, 4 headings per s": "pass",
+  "TD min power: r=3.3 value (kappa^2), phi deg": [
+   0.0339,
+   135.0
+  ],
+  "TD min power = kappa^2": {
+   "value": 0.0,
+   "limit": 1e-12
+  },
+  "AD max |s_psi| at r=3.3, phi=0.4 and bound 2/kappa": [
+   9.772,
+   10.859
+  ],
+  "Fisher incl. variance derivative vs integral": {
+   "value": 9.76595604385011e-09,
+   "limit": 1e-05
+  },
+  "field-noise Var(s), s=0.0 SNR=200: rel. err": {
+   "value": 0.018383086503730994,
+   "limit": 0.03
+  },
+  "field-noise mean = s SNR/(SNR+2), s=0.0 SNR=200": {
+   "value": 2.8081863054336793e-05,
+   "limit": 0.005
+  },
+  "field-noise Var(s), s=0.6 SNR=200: rel. err": {
+   "value": 0.01933537344422731,
+   "limit": 0.03
+  },
+  "field-noise mean = s SNR/(SNR+2), s=0.6 SNR=200": {
+   "value": 4.925765797914039e-06,
+   "limit": 0.005
+  },
+  "field-noise Var(s), s=0.98 SNR=200: rel. err": {
+   "value": 0.018906151588676035,
+   "limit": 0.03
+  },
+  "field-noise mean = s SNR/(SNR+2), s=0.98 SNR=200": {
+   "value": 4.8929426497479334e-05,
+   "limit": 0.005
+  },
+  "field-noise Var(s), s=0.6 SNR=30: rel. err": {
+   "value": 0.12162759817978208,
+   "limit": 0.15
+  },
+  "field-noise mean = s SNR/(SNR+2), s=0.6 SNR=30": {
+   "value": 0.0011309082615817978,
+   "limit": 0.005
+  },
+  "general port variance formula: rel. err": {
+   "value": 0.000827751098412266,
+   "limit": 0.02
+  },
+  "dB noise: sigma_s = (1-s^2)(ln10/20) sigma_D, rel. err": {
+   "value": 2.7693678951501433e-05,
+   "limit": 0.01
+  },
+  "effective heading information vs 3x3 information matrix": {
+   "value": 9.735545702937998e-13,
+   "limit": 1e-06
+  },
+  "rank of stacked H_s, one place, full turn, known increments": {
+   "TD nadir": 1,
+   "TD centreline r=2": 1,
+   "TD r=2 phi=40": 1,
+   "AD nadir": 1,
+   "AD centreline r=2": 3,
+   "AD r=2 phi=40": 3
+  },
+  "TD d(delta)/dx at r=0.5, phi=0 [deg/m]": -10.53,
+  "TD d(delta)/dx at r=1.0, phi=0 [deg/m]": -15.65,
+  "TD d(delta)/dx at r=2.0, phi=0 [deg/m]": -11.8,
+  "TD d(delta)/dx at r=3.3, phi=0 [deg/m]": -5.05,
+  "eta=1, sigma_s=.09: fraction of headings with sigma_psi,eq < 3 deg": 0.342,
+  "eta=1, sigma_s=.09: fraction of headings with sigma_psi,eq < 5 deg": 0.655,
+  "eta=1, sigma_s=.09: fraction of headings with sigma_psi,eq < 10 deg": 0.834,
+  "eta=1, sigma_s=.09: min sigma_psi,eq [deg]; sqrt(sigma_s/2) half width of dead zone [deg]": [
+   2.58,
+   12.2
+  ],
+  "RMS of (model - s_L3), 899 centreline poses": {
+   "L1": 0.2206,
+   "L2 TD": 0.5655,
+   "L2 AD": 0.3402
+  },
+  "L3 psi0 slope at nadir [deg/m]": 5.99,
+  "L3 psi0 at outermost stations [deg] vs L2 TD": [
+   -7.57,
+   11.18,
+   -34.62,
+   -33.22
+  ],
+  "L3 max amplitude of 1-psi and 3-psi harmonics": [
+   0.226,
+   0.153
+  ]
+ }
+}

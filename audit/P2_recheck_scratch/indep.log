@@ -1,0 +1,56 @@
+axes [0.  0.1 0.2] 5.0 [ 0  5 10] (51, 72, 72)
+corridor cells 72432 area by weights [m^2] 8.857545953871222 true 8.76
+area median fixed heading 0..315: [13.7, 2.7, 22.2, 2.8, 7.5, 2.9, 7.9, 2.8]
+cell median (r=0 once):         [17.8, 2.7, 26.8, 2.7, 13.8, 2.7, 13.0, 2.7]
+cell median (plain, old audit): [19.7, 2.7, 28.2, 2.7, 15.6, 2.7, 14.3, 2.7]
+sp 0 corridor area <3,<5,<10: [0.2588, 0.5758, 0.8131]  cells(r0 once): [0.272, 0.6119, 0.8228]  plain cells: [0.2724, 0.6118, 0.8235]  grid area: [0.2207, 0.5189, 0.7692]
+sp 0.05 corridor area <3,<5,<10: [0.2501, 0.5736, 0.8128]  cells(r0 once): [0.2552, 0.6092, 0.8224]  plain cells: [0.2568, 0.6093, 0.8231]  grid area: [0.2177, 0.5177, 0.7687]
+sp 0.1 corridor area <3,<5,<10: [0.2201, 0.567, 0.8118]  cells(r0 once): [0.1958, 0.601, 0.8212]  plain cells: [0.1957, 0.6017, 0.8221]  grid area: [0.2079, 0.5137, 0.7672]
+sp 0.2 corridor area <3,<5,<10: [0.146, 0.5364, 0.8076]  cells(r0 once): [0.0807, 0.5613, 0.8168]  plain cells: [0.075, 0.5639, 0.8179]  grid area: [0.1731, 0.4987, 0.7612]
+sp 0.5 corridor area <3,<5,<10: [0.0519, 0.3, 0.7639]  cells(r0 once): [0.0232, 0.1813, 0.766]  plain cells: [0.0216, 0.1704, 0.7678]  grid area: [0.0697, 0.3899, 0.722]
+share r<=.6 in corridor: area 0.14985221674876845 cells(r0 once) 0.46310160427807484 plain 0.5009940357852882
+Cartesian MC, median fixed heading: [13.7, 2.7, 22.3, 2.8, 7.5, 2.9, 7.9, 2.8]
+Cartesian MC sp 0 <3,<5,<10 [0.2586, 0.5754, 0.8125]
+Cartesian MC sp 0.1 <3,<5,<10 [0.2199, 0.5665, 0.8112]
+Cartesian MC sp 0.5 <3,<5,<10 [0.0512, 0.2993, 0.7637]
+raw heading-mean I r=0,1,2,3,5 [235.65 232.77 232.96 226.59 229.8 ]
+raw median sigma r=0,5 [3.77 5.07]
+tapmean 5deg diff I r=0..5 [233.27 230.   226.77 222.75 220.42 219.84]
+tapmean exact (Parseval, Nyquist dropped) r=0..5 [235.66 232.87 230.89 227.49 225.46 225.12]
+   Nyquist kept [235.66 232.87 230.89 227.5  225.47 225.13]
+tapmean interp 0.25deg diff r=0..5 [235.65 232.86 230.88 227.48 225.45 225.1 ]
+harmonic power share above k=8 in tapmean (aliasing risk): 0.00010686234442457406
+tap-mean phi max/min r=1,2,3,5 [1.44 2.13 2.44 2.43]
+raw phi max/min [1.439 2.266 2.416 2.54 ]
+B 2700 {'sigma_eq_deg': [0.051, 0.164, 0.302, 0.698, 13.49], 'sigma_eq_mapicp_deg': [0.055, 0.167, 0.427, 0.573, 12.18], 'sigma_eq_opposite_deg': [0.049, 0.181, 0.368, 0.632, 14.36]}
+  sigma_eq vs s_psi col maxdiff 2.6957951649455936
+C2 1407 {'sigma_eq_deg': [0.49, 0.893, 0.934, 0.066, 3.01], 'sigma_eq_mapicp_deg': [0.576, 0.888, 0.942, 0.058, 2.95], 'sigma_eq_opposite_deg': [0.449, 0.893, 0.946, 0.054, 3.04]}
+  sigma_eq vs s_psi col maxdiff 0.14911851645729257
+[('899 poses: max |s - P0 s_L3|', 1.1102230246251565e-16), ('B: poses, vs map-ICP max |dx|,|dy| [m], yaw offset median and max deviation [deg]', [2700, 1e-05, 1e-05, -2.242, 0.0]), ('C2: poses, vs map-ICP max |dx|,|dy| [m], yaw offset median and max deviation [deg]', [1407, 1e-05, 1e-05, -2.536, 0.0])]
+{'created_local': '2026-12-21T18:16:28+0900', 'command': 'python -B P2/code/compute_p2.py', 'cwd': 'D:\\SLAM_bot\\research\\pol_heading_causal_20261221', 'python': '3.13.15', 'numpy': '2.2.4', 'seconds': 1836, 'seed': 20261221, 'inputs': {'artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_plus45_bank.npz': 'b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b', 'artifacts\\AWPL_STATION_SWEEP_EQ5_20261209_git\\LP_minus45_bank.npz': '39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9', 'deliverables\\AWPL_Station_Sweep_1_Measurement_RT_20261209.zip': '1ce548e7093b1912936963f16b1546f7397cd5024b5adcbd5282ed43e5b291e8', 'research\\pol_heading_causal_20261221\\P0\\runs\\pose_levels\\pose_levels_899.csv': 'b1e85701b96a314faf4e7b14deb0b52aff83e3fd74db743cd14dc98c3cbdee52', 'deliverables\\AWPL_3ZONE_GITHUB_20261210\\payload\\forward_replay_inputs\\poses.csv': '7bc2948f43337eecb79c10b2db6923ccb23c5a6e9d8c749f7cc40d06f6d4b5a8', 'artifacts\\F6_MEASTRAJ_RT_GITHUB_20261213\\data\\F6_RF_PACKAGE_MEASTRAJ_20261212\\B\\RF_MEASUREMENTS.csv': '0151d7ae67446031cd56c16f736384b23b56fdd8474f740d6e92a3725f33e624', 'meas_ffd_ekf_results\\phase1_inputs\\reference_precompute\\mapicp_B.pkl': '89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b', 'artifacts\\F6_MEASTRAJ_RT_GITHUB_20261213\\data\\F6_RF_PACKAGE_MEASTRAJ_20261212\\C2\\RF_MEASUREMENTS.csv': '4dc543b58712f2db6ed60724e77a73c325ef35359f3057d4fabf8af66c804932', 'meas_ffd_ekf_results\\phase1_inputs\\reference_precompute\\mapicp_C2.pkl': '5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6'}, 'scripts': {'research\\pol_heading_causal_20261221\\P2\\code\\compute_p2.py': '8ba2d665c0bdbdd47d258bb99df44c1395dc41fb6a8dde6ec541735ae9bf5baf', 'meas_ffd_forward.py': 'f5732076f7038e1ac5d3a52a789a69fddd618c4287868f9dad68cee68e725784', 'research\\pol_heading_causal_20261221\\P1\\code\\pol_model.py': '76cb481688663838ae61fd9e529b7280ad5074948da5c82e97f65811dfff2ccb'}, 'output': {'grid_l3.npz': '7af106658fdff37d920a397c69b8e1ff061496acf5a20326232af7db5bef0813'}}
+analyze inputs P2/runs/grid_l3.npz OK
+analyze inputs P2/runs/compute.json OK
+analyze inputs P2/runs/traj_B.csv OK
+analyze inputs P2/runs/traj_C2.csv OK
+analyze inputs P0/runs/pose_levels/pose_levels_899.csv OK
+analyze inputs forward_replay_inputs/poses.csv OK
+analyze inputs LP_plus45_bank.npz OK
+analyze inputs LP_minus45_bank.npz OK
+analyze inputs meas_ffd_forward.py OK
+analyze outputs P2/runs/ambiguity.npz OK
+analyze outputs P2/runs/requirement_fractions.csv OK
+analyze outputs P2/runs/by_distance.csv OK
+analyze outputs P2/runs/drives_B.csv OK
+analyze outputs P2/runs/drives_C2.csv OK
+analyze outputs P2/figures/fig02_s_by_distance.png OK
+analyze outputs P2/figures/fig03_s_by_azimuth.png OK
+analyze outputs P2/figures/fig04_sensitivity_r_psi.png OK
+analyze outputs P2/figures/fig05_fisher_phi_psi.png OK
+analyze outputs P2/figures/fig06_xy_maps.png OK
+analyze outputs P2/figures/fig07_polar.png OK
+analyze outputs P2/figures/fig08_position_uncertainty.png OK
+analyze outputs P2/figures/fig09_singular_ambiguous.png OK
+analyze outputs P2/figures/fig10_l1_l2_l3.png OK
+analyze outputs P2/figures/fig11_drives.png OK
+analyze scripts P2/code/analyze_p2.py OK
+analyze scripts P1/code/pol_model.py OK

@@ -1,0 +1,63 @@
+pointwise worsening region (1e6 random q, K)                     pass
+MSE change vs formula, worst z-score of 6 cases                  3.402e+00  (< 5.0e+00)
+assumed R too small by 1.5x, P/Rhat=.5: MSE change formula, MC   [-0.2222, -0.2241]
+assumed R too small by 2.0x, P/Rhat=.5: MSE change formula, MC   [-0.1111, -0.1088]
+assumed R too small by 3.0x, P/Rhat=.5: MSE change formula, MC   [0.1111, 0.1113]
+K=0.1, b/e0=-3.0: first worse update                             7
+K=0.1, b/e0=-1.2: first worse update                             23
+K=0.4, b/e0=-3.0: first worse update                             2
+K=0.4, b/e0=-1.2: first worse update                             5
+static KF, n equal biases: e0 R/(nP+R) + b nP/(nP+R)             1.110e-16  (< 1.0e-12)
+steady error with dead-reckoning drift d: b + d(1-K)/K           5.551e-17  (< 1.0e-12)
+[a, prior sigma deg, bias limit] sigma_s=.09 matched             [[0.2, 3.0, 0.0906], [0.2, 5.0, 0.0917], [0.2, 10.0, 0.0965], [0.5, 3.0, 0.0937], [0.5, 5.0, 0.1], [0.5, 10.0, 0.1254], [1.0, 3.0, 0.1041], [1.0, 5.0, 0.1254], [1.0, 10.0, 0.1964], [1.8, 3.0, 0.1303], [1.8, 5.0, 0.181], [1.8, 10.0, 0.3268]]
+worst-case MSE ratio, b=0.15                                     9.016e-06  (< 1.0e-03)
+b=0.15: worst MSE ratio, RMS ratio, a*sigma_psi there            [1.284, 1.133, 0.062]
+worst-case MSE ratio, b=0.25                                     3.955e-06  (< 1.0e-03)
+b=0.25: worst MSE ratio, RMS ratio, a*sigma_psi there            [2.461, 1.569, 0.079]
+worst-case MSE ratio, b=0.35                                     1.236e-05  (< 1.0e-03)
+b=0.35: worst MSE ratio, RMS ratio, a*sigma_psi there            [4.297, 2.073, 0.084]
+P(worse), optimal K, R/P=0.1: MC - atan(2 sqrt(R/P))/pi          4.285e-04  (< 3.0e-03)
+  general formula agrees, R/P=0.1                                2.776e-17  (< 1.0e-12)
+  R/P=0.1: P(worse), MSE ratio                                   [0.179, 0.091]
+P(worse), optimal K, R/P=1.0: MC - atan(2 sqrt(R/P))/pi          4.538e-05  (< 3.0e-03)
+  general formula agrees, R/P=1.0                                0.000e+00  (< 1.0e-12)
+  R/P=1.0: P(worse), MSE ratio                                   [0.352, 0.5]
+P(worse), optimal K, R/P=10.0: MC - atan(2 sqrt(R/P))/pi         2.710e-04  (< 3.0e-03)
+  general formula agrees, R/P=10.0                               0.000e+00  (< 1.0e-12)
+  R/P=10.0: P(worse), MSE ratio                                  [0.45, 0.909]
+AR(1) static rho=0.3 n=5: ratio rel. err                         1.079e-03  (< 2.0e-02)
+  true/believed variance                                         1.438
+AR(1) static rho=0.3 n=30: ratio rel. err                        8.992e-03  (< 2.0e-02)
+  true/believed variance                                         1.765
+AR(1) steady K=.2 rho=0.3: ratio rel. err                        4.799e-03  (< 2.0e-02)
+  true/believed variance                                         1.351
+AR(1) static rho=0.7 n=5: ratio rel. err                         1.501e-03  (< 2.0e-02)
+  true/believed variance                                         2.485
+AR(1) static rho=0.7 n=30: ratio rel. err                        4.052e-03  (< 2.0e-02)
+  true/believed variance                                         4.889
+AR(1) steady K=.2 rho=0.7: ratio rel. err                        7.618e-04  (< 2.0e-02)
+  true/believed variance                                         2.414
+AR(1) static rho=0.9 n=5: ratio rel. err                         3.623e-03  (< 2.0e-02)
+  true/believed variance                                         3.327
+AR(1) static rho=0.9 n=30: ratio rel. err                        4.800e-03  (< 2.0e-02)
+  true/believed variance                                         12.488
+AR(1) steady K=.2 rho=0.9: ratio rel. err                        4.986e-04  (< 2.0e-02)
+  true/believed variance                                         3.857
+AR(1) batch worse than prior (P=.1,R=2,rho=.95,n=20): F, limit, MC var/P0 [14.622, 3.0, 3.928]
+static KF leave-one-out: (z_j - e_without)/(R/P0+n)              5.703e-17  (< 1.0e-12)
+cumulative change e0=1.0 d0=-0.3 b=0.0 K=0.2                     1.332e-15  (< 1.0e-09)
+  immediate, cumulative                                          [-0.51, -1.417]
+cumulative change e0=1.0 d0=-0.3 b=-1.5 K=0.2                    3.209e-14  (< 1.0e-09)
+  immediate, cumulative                                          [-0.51, 0.583]
+cumulative change e0=1.0 d0=0.3 b=0.0 K=0.2                      6.661e-16  (< 1.0e-09)
+  immediate, cumulative                                          [0.69, 1.917]
+cumulative change e0=-0.5 d0=0.3 b=1.0 K=0.1                     5.551e-15  (< 1.0e-09)
+  immediate, cumulative                                          [-0.21, 1.737]
+true xi=0 deg, prior 10 deg: MSE+/P linear at truth, EKF actual, EKF believed [1.0, 0.547, 0.566]
+true xi=5 deg, prior 10 deg: MSE+/P linear at truth, EKF actual, EKF believed [0.688, 0.62, 0.529]
+true xi=12 deg, prior 10 deg: MSE+/P linear at truth, EKF actual, EKF believed [0.287, 0.697, 0.388]
+true xi=25 deg, prior 10 deg: MSE+/P linear at truth, EKF actual, EKF believed [0.102, 0.236, 0.152]
+true xi=45 deg, prior 10 deg: MSE+/P linear at truth, EKF actual, EKF believed [0.062, 0.078, 0.072]
+3-state, E nu^2/Shat = 1.6: MSE change / P per state             [-0.045, -0.007, -0.222]
+3-state, E nu^2/Shat = 2.4: MSE change / P per state             [0.044, 0.007, 0.225]
+P7 PASS

@@ -1,0 +1,66 @@
+--- A2: 24 random poses, brute 3-D vs cos2(psi-Delta) and AD closed form
+r=3.055 phi=  -42.19 psi=   36.03  TD brute=-0.051608446534 err=+2.8e-16  AD err=-1.1e-16
+r=4.818 phi= -109.38 psi=  -58.67  TD brute=-0.957862524833 err=+0.0e+00  AD err=-1.0e-15
+r=2.842 phi=   14.25 psi=   84.98  TD brute=-0.812641339022 err=-2.2e-16  AD err=-3.9e-16
+r=2.154 phi= -159.29 psi= -120.22  TD brute=-0.869275423593 err=+1.1e-16  AD err=-2.8e-17
+r=3.787 phi=   64.78 psi=   72.55  TD brute=-0.367633072620 err=-5.6e-17  AD err=+2.2e-16
+max |err| TD, AD: [np.float64(2.7755575615628914e-16), np.float64(9.992007221626409e-16)]
+dx=0.01 dy=0.003: Delta polar=-0.001060 deg, cartesian=-0.001060, small-r approx=-0.001060
+dx=0.0001 dy=-0.0002: Delta polar=0.000000 deg, cartesian=0.000000, small-r approx=0.000000
+dx=1.2 dy=-0.7: Delta polar=-10.417511 deg, cartesian=-10.417511, small-r approx=-11.069401
+dx=-3.3 dy=0.0: Delta polar=-34.563907 deg, cartesian=-34.563907, small-r approx=-126.890293
+dx=3.06 dy=0.0: Delta polar=-33.251868 deg, cartesian=-33.251868, small-r approx=-109.104678
+TD at r=0 vs cos2psi: 2.220446049250313e-16  AD: 2.393918396847994e-16
+anchor -45 port: s = -cos2(psi - D'), tanD'=+m cos2phi/(1-m sin2phi): err 4.440892098500626e-16
+--- A3: sensitivity, zeros, ambiguity, sigma_eq numbers (brute on a fine grid)
+r=0 phi=0: max|a_num-a_an|(coarse FD)=4.06e-04, zeros of a per turn=5, headings per s level=[4, 4, 4]
+r=1.3 phi=0.8: max|a_num-a_an|(coarse FD)=4.06e-04, zeros of a per turn=4, headings per s level=[4, 4, 4]
+r=3.3 phi=2.4: max|a_num-a_an|(coarse FD)=4.06e-04, zeros of a per turn=4, headings per s level=[4, 4, 4]
+min sigma_eq deg: 2.5783100780887045  fractions <3,5,10 deg: [np.float64(0.34162777777777775), np.float64(0.6550944444444444), np.float64(0.8339833333333333)]
+formula fractions: [np.float64(0.341628961155908), np.float64(0.6550920521891574), np.float64(0.8339844371691055)]  mean info*sig^2: 2.0
+Fisher MC (score variance): 65.28926112562696  formula a^2/V + V'^2/(2V^2): 65.21051356476204  mean term only: 60.845396726182905
+s=0.0 SNR=200: MC var=9.87570e-03 formula=1.00500e-02  MC mean=0.00002 formula=0.00000
+s=0.6 SNR=200: MC var=6.33602e-03 formula=6.46800e-03  MC mean=0.59402 formula=0.59406
+s=0.6 SNR=30: MC var=4.01304e-02 formula=4.56889e-02  MC mean=0.56121 formula=0.56250
+s=0.95 SNR=50: MC var=5.05681e-03 formula=5.42200e-03  MC mean=0.91273 formula=0.91346
+additive equal noise: MC var 0.0009293622149109817  formula 2 sn^2 (1+s^2)/T^2 = 0.0009280000000000001
+--- A4: position-uncertainty version
+H_s analytic vs FD of brute: 6.491878146164254e-10  I_eff vs 3x3 (rel): 1.9317880628477724e-14  sigma_eff uncorrelated (rel): 5.995204332975845e-15
+brute FD position gradient at nadir: [0. 0.]  s_psi: -1.6829419697272918
+nadir singular values TD: [8.485281 0.       0.      ]  AD: [8.485281 0.       0.      ]
+r=2 centre singular values TD: [8.77914 0.      0.     ]  AD: [10.557612  3.059072  1.288922]
+r=2 phi=40 singular values TD: [8.881465 0.       0.      ]  AD: [10.559633  2.019258  1.504708]
+--- A5: L1/L2 vs s_L3 on 899 poses
+n = 899  max|y - 0.0156| = 0.0233  max|y| = 0.0194
+RT anchor (5.3564,0) : RMS L1 0.2206  L2 TD 0.5655  L2 AD 0.3402  (L2 TD with opposite Delta sign 0.5002)
+meas anchor (5.3586,0.0156) : RMS L1 0.2206  L2 TD 0.5660  L2 AD 0.3401  (L2 TD with opposite Delta sign 0.5000)
+  max |L2TD(RT anchor) - L2TD(meas anchor)| all poses: 0.0057 ; for r<0.1 m: 0.00010 (n=36, min r RT 0.0158, meas 0.0000)
+RMS(s_L5 - s_L6) = 0.3500648739020581
+dx  n  psi0(9-term)  psi0(3-term)  eta2  a1  a3  cond
+-3.311  35   -7.57   -7.56 0.904 0.092 0.114 1.6
+-3.001  35   -7.77   -7.98 0.907 0.093 0.114 1.6
+-2.702  27  -12.76   -8.53 0.802 0.226 0.091 14.3
+-2.409  36   -7.21   -7.19 0.920 0.088 0.114 1.4
+-2.105  35   -7.44   -7.55 0.926 0.089 0.117 1.6
+-1.815  36   -7.04   -7.05 0.938 0.089 0.117 1.4
+-1.505  36   -6.88   -6.87 0.942 0.084 0.110 1.4
+-1.202  36   -5.98   -5.98 0.955 0.076 0.102 1.4
+-0.896  36   -5.17   -5.15 0.968 0.069 0.092 1.4
+-0.602  36   -3.73   -3.74 0.977 0.051 0.070 1.4
+-0.286  36   -1.86   -1.84 0.980 0.029 0.040 1.4
++0.002  36   +0.02   +0.02 0.977 0.002 0.002 1.4
++0.283  35   +1.80   +1.70 0.968 0.025 0.035 1.6
++0.317  36   +1.91   +1.91 0.968 0.031 0.043 1.4
++0.620  36   +3.43   +3.43 0.960 0.055 0.075 1.4
++0.927  36   +5.04   +5.04 0.954 0.074 0.097 1.4
++1.229  36   +6.40   +6.41 0.948 0.087 0.112 1.4
++1.524  36   +7.70   +7.70 0.943 0.103 0.124 1.4
++1.810  36   +8.79   +8.77 0.936 0.118 0.136 1.4
++2.099  34   +9.41   +9.21 0.941 0.128 0.127 1.6
++2.117  36   +9.35   +9.36 0.939 0.123 0.134 1.4
++2.422  34  +10.11  +10.12 0.933 0.124 0.129 1.6
++2.447  32  +10.30  +10.56 0.940 0.125 0.116 2.2
++2.726  33  +10.53  +10.63 0.940 0.159 0.130 2.1
++2.753  32  +10.33  +10.50 0.971 0.174 0.119 2.9
++3.055  27  +11.18  +10.90 0.930 0.193 0.153 2.8
+slope of psi0 near nadir deg/m: 5.989277104171078  sign(psi0)*sign(dx) all same for |dx|>0.2: {np.float64(1.0)}
