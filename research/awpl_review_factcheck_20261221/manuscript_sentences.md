@@ -30,3 +30,19 @@ Fig. 4 범례: `Loop GT`, `Zigzag GT` → `Loop reference`, `Zigzag reference`.
 
 ## 투고 뒤로 미룬 것
 - 정지·주행 전력 평균 통일 비교 EKF(A: 둘 다 mW, B: 둘 다 dBm): 심사 대응용.
+
+---
+## 2026-12-22 재검토 (MSK 요청: 1–4의 근거 타당성)
+
+| 문장 | 판정 | 이유 |
+|---|---|---|
+| 1 | 수정 필요 | "aligned to the map frame"은 틀림. `truth.py`는 map-ICP heading에서 δ를 빼 로봇의 온보드 LiDAR 추정 heading에 맞춘다. `mapicp.py`는 LiDAR yaw 장착각(0.0314 rad = 1.80°)을 적용하지 않아 δ 2.54° 중 약 1.8°는 이 장착각으로 보인다(추정). δ를 0–3.5°로 바꾸면 H2 1.85–2.58°, H0 4.32–7.40°로 DR baseline이 크게 움직인다(`lidar_reference/out/claim_A_offset_sweep.csv`). 저장된 추정값을 다시 채점만 했고 초기화는 다시 하지 않은 민감도다 |
+| 2 | 유효 | 수치 재현. 태그 시계 잔차에 대한 민감도일 뿐 전체 센서 시간 오차 검증은 아님 |
+| 3 | 유효, 표현 완화 | 32+6건 모두 반복 포트 FP 차 5.8–16.9 dB인데 전체 RX 차는 중앙값 0.3 dB, 최대 2.7 dB(`power_averaging/out/large_ds_repeat_spread.csv`). FP index 이동은 Zigzag 6건 중 4건만 >2 sample이라 "detection jump"는 일반화하지 않음 |
+| 4 | 수정 필요 | 감소율은 보정 곡선을 맞춘 같은 데이터에서 계산한 값(in-sample). 이를 밝히지 않으면 검증처럼 읽힌다 |
+
+### 수정안
+1. > Reference poses were obtained by registering each LiDAR scan to a static corridor map built before the drives, using odometry for initialization. For Zigzag, a constant heading offset (2.5°) between the registered heading and the robot's onboard LiDAR estimate was removed. Varying this offset between 1.8° and 2.5° changed the heading RMSE by at most 0.2° for the proposed method and 0.7° for DR, and the ranking of the three methods was unchanged. For Loop, re-scoring against a registration that excludes a movable curtain from the map changed the heading RMSE of the proposed method from 5.36° to 5.51°.
+2. (변경 없음)
+3. > Between the two probes of the repeated port within a transaction, first-path power occasionally differed by up to 17 dB while the total received power differed by less than 3 dB. Since the tag moved only a few millimetres in this interval, this is consistent with fluctuations of the first-path estimate rather than a change of the channel. Averaging the repeated port in the linear or logarithmic domain changed s by more than 0.1 in 32 of 4,724 Loop transactions and 6 of 1,215 Zigzag transactions.
+4. > On the absorber-based power sweeps used to fit it (three datasets, 38 sessions), the receiver compression correction reduced the spread of the median inter-port power difference across transmit-power settings from 3.8–4.1 dB to 0.7–1.3 dB. Of the received-power samples in the evaluated drives, 98.2% (Loop) and 99.5% (Zigzag) fell within the power range covered by these sweeps.
