@@ -53,7 +53,7 @@ Dual-LP UWB 태그의 장착각을 바꿔 전역 회전 오차를 줄일 수 있
 | 자료 | 위치 |
 |---|---|
 | 재현 키트(검증 대상, 수정 없음) | `kit/` |
-| Loop RT trace: 4,723위치와 ±0.5° 회전 946위치 | **아직 올리지 못했다.** 저장소의 Git LFS 예산이 초과돼 푸시가 거절됐다(2026-12-22). 묶음 파일 `loop_trace.tar`(672,522,240바이트), `loop_trace_rot.tar`(134,103,040바이트)의 sha256은 `stage2/loop_rt/TAR_SHA256SUMS`에 있다 |
+| Loop RT trace: 4,723위치와 ±0.5° 회전 946위치 | GitHub에는 없다(저장소의 Git LFS 예산 초과). 소유자의 Google Drive 폴더 `PALO_VALIDATION_20261222_LOOP_RT_TRACE`에 `loop_trace.tar`(672,522,240바이트), `loop_trace_rot.tar`(134,103,040바이트)로 있다. sha256은 `stage2/loop_rt/TAR_SHA256SUMS`에 있다 |
 | trace 해시와 자세 표 | 묶음 파일 해시는 `stage2/loop_rt/TAR_SHA256SUMS`. 파일별 해시는 `stage2/loop_rt/trace/SERVER_SHA256SUMS`, `trace_rot/SERVER_SHA256SUMS`. 자세는 `LOOP_POSES.csv`, `ROT_POSES.csv` |
 | 각도별 관측 배열과 자세별 표 | `stage2/post/out/{loop,bz,rt1,rot}/obs.npz`, `observations.csv.gz` |
 | 필터 seed별 원자료 | `stage3/out/seeds_*.csv` |
