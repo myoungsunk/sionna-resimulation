@@ -223,3 +223,43 @@ python -I stage3/stage3.py 20; python -I stage3/r4.py; python -I stage3/r5_sens.
 ```
 
 `ekf_diag.py`는 `C6_DIR`의 `code/ekf.py`에서 `Model`과 상수를 가져온다. 각 스크립트는 `out/` 상대 경로로 쓴다(해당 단계 폴더에서 실행). `L2_basin.csv`는 L1과 같아서 넣지 않았다.
+
+## 추가: PC 전용 자료 반영 (2026-12-22, 두 번째)
+
+PC 세션이 올린 `claude/awpl-pc-evidence-20261222` @ `43ff39a`, `data/awpl-pc-evidence-20261222/`를 썼다. `SHA256SUMS` 393개가 모두 맞고, `AWPL_review_evidence.zip`의 sha256(`0dcf192e…`)도 기존 기록과 같다. `AWPL_review_raw.zip`은 Google Drive에 있어 이번에는 열지 않았다.
+
+**Loop Table I 기준의 생성 과정을 재현했다.** `ekf_timeseries_Loop.csv`(sha256 `3f200207…`)가 Loop.npz Tr의 원천이다. Zigzag 기준을 만든 `mapicp.py` + `truth.py`(`analysis/awpl-meas-ekf-bc2-20261211`, 수정 없음)를 R30 Loop 원본 rosbag에 그대로 돌리면 Tr 4,727행과 위치 5e-6 m(CSV 반올림), 헤딩 0까지 같다(`pc_evidence_check/run_r30.py`, `out/truth_b_loop3_rf.csv.gz`).
+
+- 따라서 Loop 기준도 Zigzag와 같은 규칙이다: ψ_ref = map-ICP yaw − δ, δ = 출발 직후(kit x < 1 m)의 (map-ICP yaw − kit LiDAR 추정 yaw) 중앙값. **Loop δ = 1.881°**, Zigzag δ = 2.536°.
+- 이 규칙의 ICP는 laser x −64 mm, laser yaw 0을 쓴다. kit와 `mapref.py`는 laser x −87 mm, laser yaw 0.0314 rad(1.80°)를 쓴다. δ는 사실상 kit의 장착 yaw(1.80°)를 기준 헤딩에 옮겨 주는 값이다. Loop는 1.80°와 0.08°, Zigzag는 0.74° 다르다.
+- 2.536°의 "근거"는 이 `truth.py` 규칙 자체다. 값을 따로 정한 기록은 PC에도 없다.
+- 진행 방향 시험(L4)과 합치면, 진행 방향에 맞는 δ는 Loop 약 2.27°, Zigzag 약 2.11°로 두 주행이 0.2° 안에서 비슷하다. 현재 기준은 Loop가 0.39° 작게, Zigzag가 0.42° 크게 잡혀 있다.
+
+Loop δ를 바꾼 재평가(`stage1a/out/L4_loop_delta.csv`, 재실행 헤딩):
+
+| Loop δ | H0 | H1 | H2 |
+|---|---:|---:|---:|
+| 0 | 12.67 | 44.06 | 3.93 |
+| 1.0° | 12.67 | 43.37 | 4.63 |
+| 1.80°(kit laser yaw) | 12.67 | 40.63 | 5.29 |
+| 1.881°(논문) | 12.67 | 40.35 | 5.36 |
+| 2.27°(진행 방향) | 12.67 | 38.98 | 5.70 |
+| 2.536° | 12.67 | 38.03 | 5.94 |
+| 3.0° | 12.67 | 36.34 | 6.37 |
+
+순위(H2 < H0 < H1)는 모든 δ에서 유지된다. Loop H2는 δ에 따라 3.9–6.4°로 움직인다. 진행 방향에 맞춘 δ로는 Loop H2 5.70°, Zigzag H2 1.91°다.
+
+**12/22 PC 실험과의 대조.**
+
+| PC 실험 | PC 결과 | 이 폴더 | 판정 |
+|---|---|---|---|
+| LOOP_RANGE_CAUSE: 실측 / 평균 제거 / 잔차 0 | 40.35 / 33.57 / 17.74° | 40.35 / 33.57 / 17.74° | 같음 |
+| 순서 섞기(3회) | 19.2–22.9° | 20.87° [15.9, 30.6] (20회) | 3회 범위가 20회 분포 안 |
+| 평균 제거 + 섞기(3회) | 11.2–15.9° | 15.00° [12.7, 20.3] (20회) | 3회 범위가 20회 분포 안 |
+| TIME_SYNC: RF 시각 ±19.27 ms(Loop), ±13.61 ms(Zigzag) | H1 39.91–40.34°, H2 5.20–5.37°; Zigzag 거의 불변 | (재실행 안 함) | 시계 잔차의 영향은 작다 |
+| AVG_MODE: 정지·주행 모두 mW(A) / 모두 dBm(B) | Loop H2 5.43 / 5.14°, Zigzag H2 2.04 / 2.03° | (재실행 안 함) | 평균 방식의 영향은 0.2° 이하 |
+| LIDAR_DEGRADE: 빔·시야·잡음 약화 | 정합이 되는 한 LiDAR 헤딩 RMS ≤ 1.9° | (재실행 안 함) | 기준 궤적의 강건성 근거. 절대 정확도는 아님 |
+
+PC의 LOOP_RANGE_CAUSE는 "순서 섞기"의 효과를 시간 상관으로 읽었지만, 그 README도 적었듯 위치에 따라 변하는 편향이 함께 섞인다. 이 폴더의 칸 단위 시험(칸 평균만 29.6°, 칸 안 섞기 28.0°, 칸 평균 제거 21.3°)이 그 둘을 부분적으로 나눈다.
+
+**남은 미확인**: 주행 당시 LiDAR 장착을 직접 잰 기록(PC에도 없음), 외부 GT, Loop 거리 상수 offset −22.7 cm의 원인, `AWPL_review_raw.zip`(Drive) 내용 확인.
