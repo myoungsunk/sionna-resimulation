@@ -29,6 +29,22 @@ Dual-LP UWB 태그의 장착각을 바꿔 전역 회전 오차를 줄일 수 있
 | 3. 필터 비교 | [STAGE3_PLAN_KO.md](STAGE3_PLAN_KO.md) | [stage3/REPORT_KO.md](stage3/REPORT_KO.md) | 기준선(H0/H1/H2) 재현. 13개 각도 × 3경로 × 모델 2 × 잡음 2 × seed 20 |
 | 다음: 실내 재장착 실측 | [PREREG_REMOUNT_DRAFT_KO.md](PREREG_REMOUNT_DRAFT_KO.md) | 없음 | 사전 등록 초안. 입력 칸이 비어 있고 확정되지 않았다 |
 
+## Stage 4–6 시뮬레이션 (2026-12-22–23 추가)
+
+실측 전에 "동시 개선(4) → 설치 수(5) → 비용(6)"을 시뮬레이션으로 확인하려 했다. 계획과 판정은 [STAGE4_6_PLAN_KO.md](STAGE4_6_PLAN_KO.md)에 있다. **세 질문 모두 지지도 기각도 되지 않았다.** 관측 생성기가 0° 실측 필터 결과를 재현하지 못했고, 새 각도와 새 앵커 지점의 실측이 없다. 아래는 "결론이 어느 가정에 좌우되는가"의 기록이다.
+
+| 레인 | 보고서 | 요약 |
+|---|---|---|
+| K. 점검 묶음 검증 | [stage4/kitcheck/REPORT_KO.md](stage4/kitcheck/REPORT_KO.md) | 검산 재실행 차이 0. 판정 도구 세 개는 계산이 맞지만 입력 실수 24가지에 조용히 틀린 결론을 낸다 |
+| G. 0° 관측 생성기 | [stage4/gen/REPORT_KO.md](stage4/gen/REPORT_KO.md) | 남긴 경로의 필터 재현 실패(합성/실측 H2: Loop 7.16/5.36°, Zigzag 6.61/2.03°, B 7.29/3.79°) |
+| E. 각도 후보 탐색 | [stage4/explore/REPORT_KO.md](stage4/explore/REPORT_KO.md) | ±22.5°는 잔차 가정에 따라 개선과 손실이 갈린다. +45°는 Zigzag에서 손실 |
+| M. 다중 앵커 후보 RT | [stage5/rt/REPORT_KO.md](stage5/rt/REPORT_KO.md) | 후보 8곳 × 8,830위치. 후보는 도면 없이 임의 선정 |
+| S. 배치·방식 비교 | [stage5/est/REPORT_KO.md](stage5/est/REPORT_KO.md) | 확정 기준을 만족한 방식이 앵커 4대까지 없다. 편파 방식의 설치 수 이득 0칸 |
+
+- 검증 대상인 Stage 4–6 점검 묶음은 `kit46/`(수정 없음)이다.
+- 다중 앵커 trace(후보별 tar 8개, 9.2 GiB)는 GitHub에 없다. 소유자의 Google Drive 폴더 `PALO_VALIDATION_20261222_STAGE5_MULTI_ANCHOR_TRACE`에 있고, 파일별 해시는 `stage5/rt/out/C*_SERVER_SHA256SUMS`다.
+- 캐시, 가상환경, 재실행용 저장소 사본은 올리지 않았다.
+
 ## 감사 세션의 재계산
 
 | 파일 | 다시 계산한 것 |
@@ -37,6 +53,7 @@ Dual-LP UWB 태그의 장착각을 바꿔 전역 회전 오차를 줄일 수 있
 | `audit/audit_stage1.py`, `.log` | 원본 직접파 모델로 0° 재현과 후보 9개 × 3경로 |
 | `audit/audit_stage2.py`, `.log` | Loop의 회전 끌림·모델 차이·포트 전력, 0° 채널 재현 표본 |
 | `audit/audit_stage3.py`, `.log` | Zigzag 기준선 재실행, 판정 표 144칸 |
+| `audit/audit_s46_k.py`, `_e.py`, `_s.py`, `.log` | Stage 4 도구의 블록 ID 중복 재현, 각도 탐색 108칸, 배치 30개의 실패율 |
 
 ## 알려진 한계
 

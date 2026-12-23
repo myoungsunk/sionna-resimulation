@@ -1,0 +1,14 @@
+sign_audit	0	11s	python3 -B audit/sign_audit.py /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/results signed_q.csv > sign_audit.out
+f0_replay	0	18s	python3 -B audit/f0_replay.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 > f0_replay.out
+check_receipt	0	1s	python3 -B audit/check_receipt.py /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 > check_receipt.out
+verify_s2	0	20s	python3 -B audit/verify_s2.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/results/meas_drive_epochs.csv.gz /mnt/d/SLAM_bot/PALO_validation/_upload_pending_traces/loop_trace_rot.tar > s2_check.log
+timing_rescore	0	22s	python3 -B audit/timing_rescore.py /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 2 > timing_rescore.out
+paired_baseline	0	24s	python3 -B audit/paired_baseline.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 > paired_baseline.out
+recompute	0	28s	python3 -B audit/recompute.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 . > results.txt
+screen	0	10s	python3 -B audit/screen.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 . > screen.txt
+replay_ratio	0	40s	python3 -B audit/replay_ratio.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 4 > ratio_check.log
+audit01	0	43s	python3 -B audit/audit01.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/results > checks01.log
+verify_s2_main	0	47s	python3 -B audit/verify_s2.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/results/meas_drive_epochs.csv.gz /mnt/d/SLAM_bot/PALO_validation/_upload_pending_traces/loop_trace_rot.tar /mnt/d/SLAM_bot/PALO_validation/_upload_pending_traces/loop_trace.tar > s2_with_main.log
+ma_replay	0	89s	python3 -B audit/ma_replay.py /mnt/d/SLAM_bot/PALO_validation/stage4/kitcheck/src_V/research/palo_validation_20261222 /mnt/d/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221 4 stress > ma_replay.out
+diagnostic	0	0s	python3 -B audit/diagnostic.py  > diagnostic.out
+ALL_DONE
