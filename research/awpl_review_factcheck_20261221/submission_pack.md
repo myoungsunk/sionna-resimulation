@@ -44,3 +44,30 @@ This work has not been published and is not under consideration elsewhere. All a
 Sincerely,
 Myoungsun Kim
 Department of Electrical Engineering, POSTECH
+
+---
+## 2026-12-24 ver.3.3 반영
+morning brief 전언: PC 세션 "AWPL 논문 작성"이 12/23 22:33에 ver.3.3(Word, PDF 5쪽)을 저장했고, 3.2 이후 IV-C 문장·초록의 위치 개선율·그림 인용·4쪽 배치가 바뀌었다고 함. 이 세션과 파일은 찾지 못해 직접 확인하지 못함. 교수님 승인(12/23 메일)은 12/22에 보낸 ver.3.0 기준.
+
+### 확인표 추가 항목
+- [ ] PDF 5쪽 중 5쪽째에 참고문헌·사사만 있는지(기술 내용은 4쪽 이내)
+- [ ] 초록의 위치 개선율이 Table I과 맞는지: Loop 39.3 → 18.0 cm(54%), Zigzag 23.7 → 11.0 cm(54%), 기준 DR
+- [ ] 머리글 원고 번호: 템플릿 예시문을 지우거나 비워 둠
+- [ ] 첫 쪽 각주: 아래 초안으로 교체
+- [ ] 커버 레터 수치(heading 12.7→5.4°, 6.5→2.0°)가 ver.3.3 초록과 같은지
+
+### 첫 쪽 각주 초안 (IEEE 형식, [ ]만 채움)
+Manuscript received [Month DD, 2026]. This work was supported by [funding agency] under Grant [grant number]. (Corresponding author: [name].)
+
+The authors are with the Department of Electrical Engineering, Pohang University of Science and Technology (POSTECH), Pohang [postal code], South Korea (e-mail: [corresponding author e-mail]).
+
+- revised/accepted 날짜는 투고 시 비워 둠
+- 과제가 여러 개면 "and in part by ... under Grant ..."로 이어 씀
+
+### 교수님께 보낼 메일 초안 (RE: 저널 답장)
+교수님, 김명선입니다.
+
+검토해 주신 최종본(ver.3.0) 이후 IV-C 문장, 초록의 위치 개선율, 그림 인용과 4쪽 배치를 다듬은 ver.3.3으로 오늘 투고하겠습니다.
+
+감사합니다.
+김명선 올림
