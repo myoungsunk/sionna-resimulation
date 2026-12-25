@@ -90,3 +90,12 @@ AWPL 투고를 완료했습니다. 원고 번호는 [원고 번호]이며, 말�
 
 감사합니다.
 김명선 올림
+
+---
+## 2026-12-26 사사문구 대조
+- 포스텍 반도체대학원 공식 안내(사사문구 표기 안내, gradsemi.postech.ac.kr)의 영문 사사:
+  "This [paper] was supported by Korea Institute for Advancement of Technology (KIAT) grant funded by the Korea Government (MOTIE) (RS-2024-00401466, HRD Program for Industrial Innovation)"
+- 즉 반도체대학원 사사 = KIAT·MOTIE 산업혁신인재성장지원사업(HRD Program for Industrial Innovation). morning brief 전언대로 ver.3.8 각주가 KIAT HRD 문구라면 같은 사업일 가능성이 높음.
+- ver.3.8 파일은 열지 못함 → 과제 번호(RS-2024-00401466), 사업명, KIAT·MOTIE 표기가 위와 글자 그대로 같은지 MSK 확인 필요.
+- 안내 페이지: 다른 과제 기여가 있으면 기여에 따라 함께 적을 수 있음(과제 수 제한 없음).
+- 12/26 07시(KST)까지 AWPL 접수 확인 메일 없음.
