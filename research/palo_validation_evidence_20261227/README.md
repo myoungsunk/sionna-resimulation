@@ -95,10 +95,28 @@ cd research/palo_validation_evidence_20261227
 sha256sum -c SHA256SUMS
 ```
 
-`SHA256SUMS`는 이 폴더의 모든 파일(4,164개)을 담는다. 줄바꿈 변환 없이 올렸다. 자료 안에 원본 저장소의 `.gitattributes`가 들어 있는 폴더가 있어, 내려받는 쪽 Git 설정에 따라 줄바꿈이 바뀔 수 있다. 해시가 다르면 `git config core.autocrlf false`로 다시 받는다.
+`SHA256SUMS`는 이 폴더의 모든 파일을 담는다. 줄바꿈 변환 없이 올렸다. 자료 안에 원본 저장소의 `.gitattributes`가 들어 있는 폴더가 있어, 내려받는 쪽 Git 설정에 따라 줄바꿈이 바뀔 수 있다. 해시가 다르면 `git config core.autocrlf false`로 다시 받는다.
 
 ## 한계
 
 - 보안 검사는 글자로 읽을 수 있는 파일과 zip·tar.gz·gz 안을 대상으로 했다. `.npz`, `.npy`, `.png`, `.pdf` 안은 검사하지 않았다. 이미 Drive에 있던 tar 10개는 다시 검사하지 않았다.
 - 보고서와 스크립트 안의 경로는 실행한 PC의 절대 경로다.
 - 이 브랜치는 `main`과 이력이 이어지지 않는 독립 브랜치다.
+
+## 추가: 이번 주(12월 21~27일)의 다른 검증·감사 (`week_20261221_27/`)
+
+같은 날 범위를 넓혀 추가했다. 원래 PC 경로는 `D:\SLAM_bot\artifacts\F6_LEFT_SWEEP_SHADOW_20261127\run3_fafb_20261128\fusion_fafb13_20261206\<폴더>`이고, 파일별 위치는 `manifest/MANIFEST_week_20261221_27.csv`에 있다.
+
+새로 올린 것(89개, 약 2 MB, `week_20261221_27/fusion_fafb13_20261206/` 아래):
+`LIDAR_FDE_DUALLP_20261221`, `R49F_RF_ROUTE_PLOT_20261221`, `R49G_P01ALIGN_CAUSE_20261222`, `R49G_R02CCW_STOP_CAUSE_20261222`, `R49G_T03010_STOP_CAUSE_20261222`, `R49H_AUDIT_20261222`, `R49H_ROTATION_STALL_CAUSE_20261224`, `R49I_CLOCK_FAIL_CAUSE_20261224`, `CMD_STALL_CAUSE_WORK_20261224`, `R49J_AUDIT_20261224`, `FREE_ROUTE_R49J_AUDIT_20261225`. `R49I_AUDIT_20261224`와 `EXP_A_*`는 위 `field_0deg_R49I_20261224/`에 있다.
+
+바뀐 것이 없어 다시 올리지 않은 것:
+- `LIDAR_DEGRADE_HEADING_20261221`, `TIME_SYNC_CHECK_20261222`, `AVG_MODE_COMPARE_AB_20261222`, `LOOP_RANGE_CAUSE_20261222`: 363개 모두 브랜치 `claude/awpl-pc-evidence-20261222`와 같다.
+- `D:\SLAM_bot\research\pol_heading_causal_20261221`: 20,772개 모두 이미 있다(대부분 브랜치 `analysis/pol-heading-causal-20261221`). 271 MB인 `P0/runs/huber_rf_full/RF_COMPONENT_TRACE.csv.gz`는 그 브랜치의 `large_file_parts/`에 조각 3개로 있고, 이어 붙인 해시가 PC 파일과 같다.
+- 이 추가분에서 IP 주소, 비밀번호, 토큰, 키, 비공개 표시는 나오지 않았다.
+
+검증이 아니라서 올리지 않은 같은 주의 폴더:
+- 설계·방향 문서: `DRIVE_MODES_DESIGN_20261224`, `MANUAL_DRIVE_DESIGN_20261224`, `KEEP_GOING_DIRECTION_20261224`, `MAP_DRAW_DIRECTION_20261224`, `ROUGH_TRAJECTORY_DIRECTION_20261224`.
+- 주행 소프트웨어 수정 작업: `R49H_LINE_END_TAPER_WORK_20261222`, `R49I_GC_BEFORE_ARM_WORK_20261224`, `R49J_FREE_REAIM_WORK_20261224`, `FREE_ROUTE_R49J_20261225`, `FREE_ROUTE_RF_20261224`, `FREE_ROUTE_V4_PREP_20261224`, `FREE_ROUTE_V4_R49I_20261224`, `DRAW_ROUTE_20261224`, `DRAW_ROUTE_STUCK_20261224`, `DRAW_ROUTE_PIECE07_20261225`.
+- 다른 주행 원자료: `R49G_FIELD_20261222`(2.8 GB), `R49H_FIELD_20261222`(0.5 GB). 요청 범위(검증·감사 폴더)에 없어 열어 보지 않았다.
+- 이번 주 클라우드 분석은 `claude/project-thread-*` 브랜치에 이미 있다고 하여 다시 올리지 않았다.

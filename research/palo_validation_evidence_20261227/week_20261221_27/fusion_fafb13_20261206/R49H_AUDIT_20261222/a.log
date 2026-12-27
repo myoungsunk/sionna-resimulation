@@ -1,0 +1,86 @@
+Tue Dec 22 17:44:18 KST 2026
+/home/myoungsunkim/audit49h.Jn88
+/home/myoungsunkim/audit49h.Jn88/fus/w/all49h.sh:4:[ -n "$1" ] && bash "$1" r49h 2>&1 | sed "s#$HOME#~#g" | tee "$R/prep49h_console.txt"     # $1: prep.sh (Pi p
+/home/myoungsunkim/audit49h.Jn88/fus/w/gates49h.sh:6:c=$1; L=fafb13_${c}_$2; O=$HOME/f6_regression49h; REL=$ROOT/run3_fafb_20261128/candidate_fafb13_fusion_c7_0
+/home/myoungsunkim/audit49h.Jn88/fus/w/postarm49h.sh:7:python3 -IB $C/tests/check_post_arm_imports.py --release $C --template $HOME/prep_r49h/w/host_only --outp
+/home/myoungsunkim/audit49h.Jn88/fus/w/repeatgates49h.sh:7:T=$HOME/prep_${1:-r49h}/w/host_only; O=$HOME/g49h_${1:-r49h}; rm -rf "$O"; mkdir -p "$O"; cd "$O"
+/home/myoungsunkim/audit49h.Jn88/fus/w/repeatgates49h.sh:20:              'false:', [k for k, v in d['checks'].items() if not v])" | sed "s#$HOME#~#g"
+/home/myoungsunkim/audit49h.Jn88/fus/w/teach49h.sh:8:python3 -IB "$W/teach49h.py" "$F/candidate_fafb13_fusion_c7_07_r49h" "$HOME/prep_r49h/prepared" \
+== hashes
+cand_bad 0
+kit_bad 0
+work_bad 0
+r49g_bad 0
+== new test
+#!/bin/bash
+# R49h: tests/test_c7_07_r49h.py against the kit of candidate $1 (r49h: must pass; r49g: negative control, must fail).
+W=$(cd "$(dirname "$0")" && pwd); F=/mnt/d/SLAM_bot/artifacts/F6_LEFT_SWEEP_SHADOW_20261127/run3_fafb_20261128
+D=$F/candidate_fafb13_fusion_c7_07_r49h; C=$F/candidate_fafb13_fusion_c7_07_$1; A=$C/kit/runtime/F6_E1_10cm
+V=$F/dev_template/F6_E1_10cm/vendor/candidate/runtime
+export PYTHONPATH=$A:$V:$C/kit OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+cd /
+python3 -B -c "import sweep,sys,runpy; sweep.__path__.insert(0,sys.argv.pop(1)); t=sys.argv.pop(1); sys.argv=['r49h','-v']; runpy.run_path(t, run_name='__main__')" \
+  "$A/vendor/candidate/runtime/sweep" "$D/tests/test_c7_07_r49h.py" > "$W/results/test_c7_07_r49h_on_$1.log" 2>&1; rc=$?
+echo "$1 rc $rc"; grep -E "^(test_|Ran|OK|FAILED|AssertionError|[A-Za-z]*Error)" "$W/results/test_c7_07_r49h_on_$1.log"
+r49h rc 0
+test_every_speed_and_a_late_shift (__main__.LineEnd) ... ok
+test_the_field_line_ends_inside_the_envelope (__main__.LineEnd) ... ok
+test_the_law_before_the_speed_taper_is_unchanged (__main__.LineEnd) ... ok
+test_copies (__main__.SameLaw) ... ok
+Ran 4 tests in 0.016s
+OK
+r49g rc 1
+test_every_speed_and_a_late_shift (__main__.LineEnd) ... FAIL
+test_the_field_line_ends_inside_the_envelope (__main__.LineEnd) ... FAIL
+test_the_law_before_the_speed_taper_is_unchanged (__main__.LineEnd) ... ok
+test_copies (__main__.SameLaw) ... ERROR
+AttributeError: 'Obs' object has no attribute 'taper'
+AssertionError: 7.596576025022441 not less than 5.0 : (0.03, 0.1)
+AssertionError: 6.944136273304609 not less than 5.0
+Ran 4 tests in 0.016s
+FAILED (failures=2, errors=1)
+Ran 4 tests in 0.016s
+FAILED (failures=2, errors=1)
+Ran 4 tests in 0.016s
+OK
+== focused
+tests49c 0
+g5 0
+g3 0
+g1 0
+g2 0
+g4 0
+r41 0
+Ran 41 tests in 6.607s
+OK
+Ran 28 tests in 10.652s
+OK
+Ran 132 tests in 3.809s
+OK
+Ran 110 tests in 14.944s
+OK
+Ran 34 tests in 1.143s
+OK
+Ran 29 tests in 2.303s
+OK
+Ran 18 tests in 0.685s
+OK
+== anchor
+test_rf_error (check_anchor_r34_collect.Collect) ... ok
+test_storage_error (check_anchor_r34_collect.Collect) ... ok
+test_teach_identity (check_anchor_r34_collect.Collect) ... ok
+test_zero_deadline (check_anchor_r34_collect.Collect) ... ok
+Ran 12 tests in 44.289s
+OK
+== staged
+staged 0
+Prepared and offline tested. No ROS, board or motion session was opened.
+v17 0
+17
+== postarm
+python3: can't open file '/home/myoungsunkim/audit49h.Jn88/candidate_fafb13_fusion_c7_07_r49h/tests/check_post_arm_imports.py': [Errno 2] No such file or directory
+rc=2
+cp: cannot stat '/home/myoungsunkim/audit49h.Jn88/pai49h/post_arm_imports.json': No such file or directory
+find: ‘/home/myoungsunkim/audit49h.Jn88/candidate_fafb13_fusion_c7_07_r49h’: No such file or directory
+Tue Dec 22 17:48:53 KST 2026
+ALLDONE

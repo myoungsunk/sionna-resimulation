@@ -1,0 +1,148 @@
+Thu Dec 24 21:01:54 KST 2026
+ 21:01:54 up 1 min,  1 user,  load average: 0.45, 0.16, 0.06
+/home/myoungsunkim/audit49j.JPmO
+/home/myoungsunkim/audit49j.JPmO/fus/w/one49j.sh:1
+/home/myoungsunkim/audit49j.JPmO/fus/w/vreaim.sh:1
+/home/myoungsunkim/audit49j.JPmO/fus/w/prep49j.sh:0
+/home/myoungsunkim/audit49j.JPmO/fus/w/postarm49j.sh:1
+/home/myoungsunkim/audit49j.JPmO/fus/w/same_routes.sh:1
+== hashes
+candidate_fafb13_fusion_c7_07_r49j bad 0
+kit bad 0
+R49J_FREE_REAIM_WORK_20261224 bad 0
+candidate_fafb13_fusion_c7_07_r49i bad 0
+DRAW_ROUTE_STUCK_20261224 bad 0
+== new test
+r49j rc 0
+test_a_stopped_run_keeps_its_later_pieces (__main__.Pieces) ... ok
+test_flag (__main__.Rules) ... ok
+test_limits_end_as_before (__main__.Rules) ... ok
+test_new_steps_reach_the_next_point_and_keep_the_rest (__main__.Rules) ... ok
+test_supervisor_time_is_enough_and_unchanged (__main__.Rules)
+The line step's watchdog (from the sealed plan) covers the aim turn's budget + the longer line. ... ok
+test_lane (__main__.Wall) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.163s
+
+OK
+r49i rc 1
+    _run_code(code, mod_globals, init_globals,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "T/tests/test_c7_07_r49j.py", line 13, in <module>
+    from offset_cal.lidar_route_collect import _path_clear
+ImportError: cannot import name '_path_clear' from 'offset_cal.lidar_route_collect' (T/kit/runtime/F6_E1_10cm/offset_cal/lidar_route_collect.py)
+== prep
+Ran 14 tests in 0.041s
+OK
+Ran 7 tests in 0.730s
+OK
+Ran 2 tests in 0.126s
+OK
+Ran 14 tests in 0.159s
+OK
+Ran 12 tests in 0.011s
+OK
+Ran 7 tests in 0.540s
+OK
+r49j validate_run2_final rc=0
+app 0 [76]
+legacy 0 [196]
+supervisor 0 [27]
+supervisor_config 0 [3]
+route_policy 0 [12]
+collector_deadlines 0 [12]
+pc_campaign 0 [21]
+station_pose 0 [8]
+route_tests 0 [8]
+collector_zero 0 [12]
+zero_two_stage 0 [9]
+readonly_workerfault 0 [6]
+guard_status_queries 0 [5]
+guard_status_transport 0 []
+execution_monitor 0 [14]
+poststop_pc_evidence 0 [3]
+terminal_commit_recovery 0 [15]
+== focused
+tests49c 0
+g5 0
+g1 0
+g3 0
+g2 0
+g4 0
+r41 0
+Ran 41 tests in 6.308s
+OK
+Ran 28 tests in 10.057s
+OK
+Ran 145 tests in 7.328s
+OK
+Ran 110 tests in 14.395s
+OK
+Ran 34 tests in 1.080s
+OK
+Ran 29 tests in 2.651s
+OK
+Ran 18 tests in 0.727s
+OK
+== anchor
+test_zero_deadline (check_anchor_r34_collect.Collect) ... ok
+Ran 12 tests in 41.103s
+OK
+== postarm
+ "static_problems": [],
+ "status": "PASS"
+}
+rc=0
+== replay mine 1222 r49j vs R49I audit
+rc 0
+REPLAY_SAME_AS_R49I_AUDIT
+== replay theirs
+r49i 1224 rc 0
+r49j 1224 rc 0
+r49i 1222 rc 0
+r49j 1222 rc 0
+1222 identical
+list 100 
+1224 identical
+list 18 
+== same routes
+i1 rc 0
+j rc 0
+02-CW ROUTE_CAPTURE_COMPLETE steps 22 commands 5615 
+02-CCW ROUTE_CAPTURE_COMPLETE steps 23 commands 6133 
+03-010 ROUTE_CAPTURE_COMPLETE steps 26 commands 7115 
+03-020 ROUTE_CAPTURE_COMPLETE steps 26 commands 6097 
+04-A ROUTE_CAPTURE_COMPLETE steps 20 commands 9091 
+04-B ROUTE_CAPTURE_COMPLETE steps 28 commands 8899 
+05-CW ROUTE_CAPTURE_COMPLETE steps 22 commands 5615 
+05-CCW ROUTE_CAPTURE_COMPLETE steps 22 commands 5625 
+b_loop ROUTE_CAPTURE_COMPLETE steps 46 commands 14460 
+zigzag ROUTE_CAPTURE_COMPLETE steps 5 commands 1159 
+r.02-CCW.json 2001981 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.02-CW.json 1933443 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.03-010.json 2221765 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.03-020.json 1517277 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.04-A.json 2793725 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.04-B.json 2978475 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.05-CCW.json 1975093 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.05-CW.json 1933464 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.b_loop.json 5437831 bytes: r49i twice same, r49i-r49j IDENTICAL
+r.zigzag.json 349525 bytes: r49i twice same, r49i-r49j IDENTICAL
+== rf
+-- r49i
+{"tar": "run_bl006_full.tar.gz", "run": "run_bl006/route_001", "pieces": 2, "raw": 1917, "table": 1676, "point_json": false, "rebuilt": 1676, "same_transactions": false, "old_rows_unchanged": true, "same_fit": true, "added": []}
+{"tar": "run_bl48b1_full.tar.gz", "run": "run_bl48b1/route_001", "pieces": 3, "raw": 3511, "table": 1675, "point_json": false, "rebuilt": 1675, "same_transactions": false, "old_rows_unchanged": true, "same_fit": true, "added": []}
+UNREADABLE run_rt16.tar.gz FileNotFoundError
+runs with RF 2
+-- r49j
+{"tar": "run_bl006_full.tar.gz", "run": "run_bl006/route_001", "pieces": 2, "raw": 1917, "table": 1676, "point_json": false, "rebuilt": 1917, "same_transactions": true, "old_rows_unchanged": true, "same_fit": true, "added": [1690, 1930]}
+{"tar": "run_bl48b1_full.tar.gz", "run": "run_bl48b1/route_001", "pieces": 3, "raw": 3511, "table": 1675, "point_json": false, "rebuilt": 3511, "same_transactions": true, "old_rows_unchanged": true, "same_fit": true, "added": [1683, 3539]}
+UNREADABLE run_rt16.tar.gz FileNotFoundError
+runs with RF 2
+== vreaim
+Thu Dec 24 21:06:11 KST 2026
+30 /mnt/d/SLAM_bot/artifacts/F6_LEFT_SWEEP_SHADOW_20261127/run3_fafb_20261128/fusion_fafb13_20261206/R49J_AUDIT_20261224/vreaim_r49j.txt
+Thu Dec 24 21:11:06 KST 2026
+ALLDONE
