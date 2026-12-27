@@ -1,0 +1,60 @@
+2026-12-23T17:55:42+09:00 START obs_old: PALO_BANK=old PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/obs.py
+2026-12-23T17:57:57+09:00 END obs_old exit 0
+2026-12-23T17:57:57+09:00 START obs_new: PALO_BANK=new PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/obs.py
+2026-12-23T17:58:50+09:00 END obs_new exit 0
+2026-12-23T17:58:50+09:00 START repro: PALO_BANK=old PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/repro.py
+2026-12-23T17:58:59+09:00 END repro exit 1
+2026-12-23T17:58:59+09:00 START sha_rt1: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B ../../stage2/post/scripts/sha_inputs.py rt1
+2026-12-23T17:59:01+09:00 END sha_rt1 exit 0
+2026-12-23T17:59:01+09:00 START sha_loop: PALO_BANK= PALO_COND= bash -c cd ../../stage2/loop_rt/trace && sha256sum -c --quiet LOCAL_SHA256SUMS && echo ok $(wc -l < LOCAL_SHA256SUMS)
+2026-12-23T17:59:05+09:00 END sha_loop exit 0
+2026-12-23T17:59:12+09:00 START repro: PALO_BANK=old PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/repro.py
+2026-12-23T18:01:57+09:00 END repro exit 0
+2026-12-23T18:02:14+09:00 START resid2: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/resid2.py
+2026-12-23T18:02:14+09:00 START select_A: PALO_BANK= PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/select_terms.py
+2026-12-23T18:02:19+09:00 END resid2 exit 0
+2026-12-23T18:02:19+09:00 START fig: PALO_BANK= PALO_COND= python scripts/fig.py
+2026-12-23T18:02:25+09:00 END fig exit 0
+2026-12-23T18:02:25+09:00 END select_A exit 0
+2026-12-23T18:02:25+09:00 START gobs_A: PALO_BANK= PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:02:30+09:00 START fig: PALO_BANK= PALO_COND= python scripts/fig.py
+2026-12-23T18:02:34+09:00 END gobs_A exit 0
+2026-12-23T18:02:34+09:00 START filter_A: PALO_BANK= PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:02:35+09:00 END fig exit 0
+2026-12-23T18:02:59+09:00 START posthoc_flip: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/posthoc_flip.py
+2026-12-23T18:03:53+09:00 END filter_A exit 0
+2026-12-23T18:03:53+09:00 START cmp_A: PALO_BANK= PALO_COND=A ../../stage0/venv/Scripts/python.exe -B scripts/cmpA.py
+2026-12-23T18:03:54+09:00 END cmp_A exit 0
+2026-12-23T18:03:54+09:00 START select_C: PALO_BANK= PALO_COND=C ../../stage0/venv/Scripts/python.exe -B scripts/select_terms.py
+2026-12-23T18:04:10+09:00 END select_C exit 0
+2026-12-23T18:04:10+09:00 START gobs_B: PALO_BANK= PALO_COND=B ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:04:22+09:00 END gobs_B exit 0
+2026-12-23T18:04:23+09:00 START gobs_C: PALO_BANK= PALO_COND=C ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:04:35+09:00 END gobs_C exit 0
+2026-12-23T18:04:35+09:00 START gobs_A_mc: PALO_BANK= PALO_COND=A_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:04:52+09:00 END gobs_A_mc exit 0
+2026-12-23T18:04:52+09:00 START gobs_B_mc: PALO_BANK= PALO_COND=B_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:05:08+09:00 END gobs_B_mc exit 0
+2026-12-23T18:05:09+09:00 START gobs_C_mc: PALO_BANK= PALO_COND=C_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py obs
+2026-12-23T18:05:25+09:00 END gobs_C_mc exit 0
+2026-12-23T18:05:25+09:00 START filter_B: PALO_BANK= PALO_COND=B ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:06:52+09:00 END posthoc_flip exit 0
+2026-12-23T18:06:53+09:00 END filter_B exit 0
+2026-12-23T18:06:53+09:00 START filter_C: PALO_BANK= PALO_COND=C ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:07:02+09:00 START crossF6: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/crossF6.py
+2026-12-23T18:07:05+09:00 END crossF6 exit 1
+2026-12-23T18:07:41+09:00 START crossF6: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/crossF6.py
+2026-12-23T18:07:45+09:00 END crossF6 exit 0
+2026-12-23T18:07:57+09:00 END filter_C exit 0
+2026-12-23T18:07:57+09:00 START filter_A_mc: PALO_BANK= PALO_COND=A_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:09:01+09:00 END filter_A_mc exit 0
+2026-12-23T18:09:02+09:00 START filter_B_mc: PALO_BANK= PALO_COND=B_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:10:06+09:00 END filter_B_mc exit 0
+2026-12-23T18:10:06+09:00 START filter_C_mc: PALO_BANK= PALO_COND=C_mc ../../stage0/venv/Scripts/python.exe -B scripts/holdout.py filter
+2026-12-23T18:11:14+09:00 END filter_C_mc exit 0
+2026-12-23T18:11:17+09:00 START agg: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/agg.py
+2026-12-23T18:11:19+09:00 END agg exit 0
+2026-12-23T18:11:39+09:00 START posthoc_flip: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/posthoc_flip.py
+2026-12-23T18:14:34+09:00 END posthoc_flip exit 0
+2026-12-23T18:14:34+09:00 START posthoc_clean: PALO_BANK= PALO_COND= ../../stage0/venv/Scripts/python.exe -B scripts/posthoc_clean.py
+2026-12-23T18:15:23+09:00 END posthoc_clean exit 0

@@ -1,0 +1,781 @@
+{
+  "question_id": "PALO_FFD_REPLAY_01",
+  "as_of": "2026-12-23T17:33:44.576690+09:00",
+  "role": "PROPOSER",
+  "status": "PLAN_ONLY",
+  "scope": "Reference snapshot only. No new PALO simulation, generator fit, filter run, deployment or independent audit. Full trace checks are pending execution.",
+  "governance": [
+    {
+      "path": "C:/Users/Myoungsun Kim/.codex/research-governance/COMMON_CONTRACT.md",
+      "sha256": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb"
+    },
+    {
+      "path": "C:/Users/Myoungsun Kim/.codex/research-governance/ROLE_PROPOSER.md",
+      "sha256": "e7c4e6efa050448fc1624c9fe28c227b948631f189531ce75c7c6c0a695bc53e"
+    }
+  ],
+  "governance_source": "local fallback, no pinned copy found for PALO",
+  "root": {
+    "path": "D:/SLAM_bot/PALO_validation",
+    "git": null,
+    "note": "Directory of scripts and separate source checkouts. Hash the actual files as well as recording the commits."
+  },
+  "checkouts": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo",
+      "branch": "claude/project-thread-9nxcuw",
+      "head": "a0274f1ef3b7a78d040621b8f71efa9415372694"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A",
+      "branch": "claude/project-thread-25c1mz",
+      "head": "4d93b47201df945dcc59dcb9d58b0a3c440e5b20"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/src/c6re",
+      "branch": "analysis/awpl-c6-range-error-20261217",
+      "head": "1c6668567fdeb450f8ee981af3d1fdef2cd05859"
+    },
+    {
+      "path": "D:/SLAM_bot/research/pol_heading_causal_20261221",
+      "branch": "main",
+      "head": "50e5d947de5081db478e926e5a037f868c6f69a5"
+    }
+  ],
+  "bank_order": [
+    "LP_plus45",
+    "LP_minus45"
+  ],
+  "banks": {
+    "A": [
+      {
+        "path": "D:/SLAM_bot/artifacts/AWPL_STATION_SWEEP_EQ5_20261209_git/LP_plus45_bank.npz",
+        "sha256": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b"
+      },
+      {
+        "path": "D:/SLAM_bot/artifacts/AWPL_STATION_SWEEP_EQ5_20261209_git/LP_minus45_bank.npz",
+        "sha256": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9"
+      }
+    ],
+    "B_and_C": [
+      {
+        "path": "C:/Users/Myoungsun Kim/Documents/Codex/2026-12-22/ffd/outputs/RT_257/LP_plus45_bank.npz",
+        "sha256": "f88f80e0dfa48cf3857b08251ce1282070e0f222c03ab75c43f30da951b64683"
+      },
+      {
+        "path": "C:/Users/Myoungsun Kim/Documents/Codex/2026-12-22/ffd/outputs/RT_257/LP_minus45_bank.npz",
+        "sha256": "8070ea2e627c3ab59375af742ce9891ec2b7d9a3e386296094996154b0e914e6"
+      }
+    ]
+  },
+  "station_lineage": {
+    "sources": [
+      {
+        "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/inputs/station_pose_vs_rt.csv",
+        "sha256": "b83056b5e47e2330bc74d1f79a48437f8036063712f1ea272e53dc3d3846ece4"
+      },
+      {
+        "path": "C:/Users/Myoungsun Kim/Documents/Codex/2026-12-22/ffd/outputs/P5_FFD_Comparison_20261223/paired_899.csv",
+        "sha256": "3e027b2f6c45478cb0d3fb07bd59fd7ef71f82c399e429bb2d55f1b7b3dafab8"
+      }
+    ],
+    "unique_join": [
+      "station",
+      "psi_deg"
+    ],
+    "matched": 899,
+    "max_abs_s_sim_vs_s_L5_old": 1.8318679906315083e-15,
+    "Ma_input_only": "Use s_L5_new for Ma. Keep s_PRIMARY and the station merging rule. This station detector is not the PALO drive detector."
+  },
+  "gate_reference": [
+    {
+      "held": "B",
+      "arm": "H1",
+      "mix": "real_all",
+      "real": "11.6817",
+      "syn_med": "11.6842",
+      "diff": "0.00248534",
+      "tol": "1.75225",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "11.6842",
+      "q1": "11.6842",
+      "q3": "11.6842",
+      "hi": "11.6842",
+      "result": "PASS"
+    },
+    {
+      "held": "B",
+      "arm": "H1",
+      "mix": "syn",
+      "real": "11.6817",
+      "syn_med": "12.7453",
+      "diff": "1.06363",
+      "tol": "1.75225",
+      "sets_ok": "3",
+      "n": "20",
+      "lo": "7.06423",
+      "q1": "8.91515",
+      "q3": "18.8426",
+      "hi": "21.8562",
+      "result": "PASS"
+    },
+    {
+      "held": "B",
+      "arm": "H2",
+      "mix": "real_all",
+      "real": "3.78877",
+      "syn_med": "3.79634",
+      "diff": "0.00756781",
+      "tol": "0.568315",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "3.79634",
+      "q1": "3.79634",
+      "q3": "3.79634",
+      "hi": "3.79634",
+      "result": "PASS"
+    },
+    {
+      "held": "B",
+      "arm": "H2",
+      "mix": "real_range",
+      "real": "3.78877",
+      "syn_med": "7.67801",
+      "diff": "3.88924",
+      "tol": "0.568315",
+      "sets_ok": "0",
+      "n": "20",
+      "lo": "4.36618",
+      "q1": "6.52259",
+      "q3": "9.90546",
+      "hi": "13.8566",
+      "result": "FAIL"
+    },
+    {
+      "held": "B",
+      "arm": "H2",
+      "mix": "real_s",
+      "real": "3.78877",
+      "syn_med": "3.97846",
+      "diff": "0.189692",
+      "tol": "0.568315",
+      "sets_ok": "19",
+      "n": "20",
+      "lo": "3.71516",
+      "q1": "3.87295",
+      "q3": "4.1217",
+      "hi": "4.37763",
+      "result": "PASS"
+    },
+    {
+      "held": "B",
+      "arm": "H2",
+      "mix": "syn",
+      "real": "3.78877",
+      "syn_med": "7.28739",
+      "diff": "3.49862",
+      "tol": "0.568315",
+      "sets_ok": "1",
+      "n": "20",
+      "lo": "4.16375",
+      "q1": "6.66749",
+      "q3": "9.86579",
+      "hi": "13.2417",
+      "result": "FAIL"
+    },
+    {
+      "held": "Loop",
+      "arm": "H1",
+      "mix": "real_all",
+      "real": "40.3498",
+      "syn_med": "40.4426",
+      "diff": "0.0927999",
+      "tol": "6.05247",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "40.4426",
+      "q1": "40.4426",
+      "q3": "40.4426",
+      "hi": "40.4426",
+      "result": "PASS"
+    },
+    {
+      "held": "Loop",
+      "arm": "H1",
+      "mix": "syn",
+      "real": "40.3498",
+      "syn_med": "21.6535",
+      "diff": "-18.6963",
+      "tol": "6.05247",
+      "sets_ok": "3",
+      "n": "20",
+      "lo": "12.8981",
+      "q1": "16.6938",
+      "q3": "25.6673",
+      "hi": "38.6604",
+      "result": "FAIL"
+    },
+    {
+      "held": "Loop",
+      "arm": "H2",
+      "mix": "real_all",
+      "real": "5.36103",
+      "syn_med": "5.37278",
+      "diff": "0.0117564",
+      "tol": "0.804154",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "5.37278",
+      "q1": "5.37278",
+      "q3": "5.37278",
+      "hi": "5.37278",
+      "result": "PASS"
+    },
+    {
+      "held": "Loop",
+      "arm": "H2",
+      "mix": "real_range",
+      "real": "5.36103",
+      "syn_med": "7.3495",
+      "diff": "1.98848",
+      "tol": "0.804154",
+      "sets_ok": "2",
+      "n": "20",
+      "lo": "5.53167",
+      "q1": "6.70319",
+      "q3": "9.73403",
+      "hi": "16.5225",
+      "result": "FAIL"
+    },
+    {
+      "held": "Loop",
+      "arm": "H2",
+      "mix": "real_s",
+      "real": "5.36103",
+      "syn_med": "6.25071",
+      "diff": "0.889682",
+      "tol": "0.804154",
+      "sets_ok": "9",
+      "n": "20",
+      "lo": "5.73366",
+      "q1": "6.01741",
+      "q3": "6.36466",
+      "hi": "6.87619",
+      "result": "FAIL"
+    },
+    {
+      "held": "Loop",
+      "arm": "H2",
+      "mix": "syn",
+      "real": "5.36103",
+      "syn_med": "7.15869",
+      "diff": "1.79766",
+      "tol": "0.804154",
+      "sets_ok": "3",
+      "n": "20",
+      "lo": "5.42703",
+      "q1": "6.46033",
+      "q3": "9.62051",
+      "hi": "16.6233",
+      "result": "FAIL"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H1",
+      "mix": "real_all",
+      "real": "5.33271",
+      "syn_med": "5.33289",
+      "diff": "0.000182214",
+      "tol": "0.799906",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "5.33289",
+      "q1": "5.33289",
+      "q3": "5.33289",
+      "hi": "5.33289",
+      "result": "PASS"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H1",
+      "mix": "syn",
+      "real": "5.33271",
+      "syn_med": "3.57829",
+      "diff": "-1.75442",
+      "tol": "0.799906",
+      "sets_ok": "4",
+      "n": "20",
+      "lo": "2.26356",
+      "q1": "2.58086",
+      "q3": "5.04744",
+      "hi": "6.21413",
+      "result": "FAIL"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H2",
+      "mix": "real_all",
+      "real": "2.03155",
+      "syn_med": "2.03622",
+      "diff": "0.00467397",
+      "tol": "0.5",
+      "sets_ok": "1",
+      "n": "1",
+      "lo": "2.03622",
+      "q1": "2.03622",
+      "q3": "2.03622",
+      "hi": "2.03622",
+      "result": "PASS"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H2",
+      "mix": "real_range",
+      "real": "2.03155",
+      "syn_med": "6.54346",
+      "diff": "4.51192",
+      "tol": "0.5",
+      "sets_ok": "0",
+      "n": "20",
+      "lo": "3.95101",
+      "q1": "5.46594",
+      "q3": "7.95974",
+      "hi": "11.4561",
+      "result": "FAIL"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H2",
+      "mix": "real_s",
+      "real": "2.03155",
+      "syn_med": "2.07924",
+      "diff": "0.0476929",
+      "tol": "0.5",
+      "sets_ok": "20",
+      "n": "20",
+      "lo": "1.86853",
+      "q1": "2.00901",
+      "q3": "2.13579",
+      "hi": "2.19285",
+      "result": "PASS"
+    },
+    {
+      "held": "Zigzag",
+      "arm": "H2",
+      "mix": "syn",
+      "real": "2.03155",
+      "syn_med": "6.61111",
+      "diff": "4.57956",
+      "tol": "0.5",
+      "sets_ok": "0",
+      "n": "20",
+      "lo": "3.81018",
+      "q1": "5.44674",
+      "q3": "7.92045",
+      "hi": "11.8154",
+      "result": "FAIL"
+    }
+  ],
+  "original_plans": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/VERIFICATION_PLAN_KO.md",
+      "sha256": "3c076d19ea44149de15bd6f063e6719fd0bd177f51c631852e18eef2771a96a8"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/STAGE1_PLAN_KO.md",
+      "sha256": "0fd0ebf63a87ff0e55787c0d2b270c0c64147da852af3a8915f83eac82f68c0d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/STAGE2_PLAN_KO.md",
+      "sha256": "074457ef000a63e9ab314c47968d0d005e16a76b6f8bf9d9a9b1fbbb3c3b176e"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/STAGE3_PLAN_KO.md",
+      "sha256": "9c93964310cc2215956e4c00e0420ecaeb50406e33464f8d6abf326374c50227"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/STAGE4_6_PLAN_KO.md",
+      "sha256": "6ee196f3c3d5f008d0b05f803ebaf7ad2b834491c372cefbc604fdb969f2f042"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/out/PRERUN_CHOICES_KO.md",
+      "sha256": "abb19f0bebe39713f9c09c7ba00feed82c56efb0975aecabd6d348913d7735d8"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/PRERUN_CHOICES_KO.md",
+      "sha256": "a2e34f4b2cd5fa1d17d212090b9c6e361ee8e37704d4c05ffbb10f125be0de81"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/explore/PRERUN_CHOICES_KO.md",
+      "sha256": "4f60f32a7200549ca36b000c58947dfddfea9ab7d8dcc1835d5872073aabfa59"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/PRERUN_CHOICES_KO.md",
+      "sha256": "efd0825d1473cd3acc9836d22fce322c1486f0600281994662d35fa64f4638ca"
+    }
+  ],
+  "historical_reports": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage1/REPORT_KO.md",
+      "sha256": "44615e6d2f5f08fe4b0cbd4f679fc074fb84160cf992d4ca9d52041814852ead"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/REPORT_KO.md",
+      "sha256": "e9a1049d9960f45a3557c358fe41f154ce386cdc9ec226dbbb4f10e6ed838dc5"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/loop_rt/REPORT_KO.md",
+      "sha256": "cace41acd210b027b6cd438873b8294974957ee385f62db21189e88aff1dd645"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/REPORT_KO.md",
+      "sha256": "7e817e6e7e4ad9030a1a18787a80ce800037aab5848f3059bc212d2b84f3772d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/REPORT_KO.md",
+      "sha256": "31a7a8d316a70185115e7eb5bc8e783ab562e60aac4ce0a75abe08d678604c92"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/explore/REPORT_KO.md",
+      "sha256": "7dd5f40e2bcd5583f3edaefda9d7e9d969babb8f286435cb12409400b5ab9180"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/REPORT_KO.md",
+      "sha256": "6037f27c8f7001db9cd6492bd949ab71d0808ca2a6aac5513c4f737a410e735f"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/REPORT_KO.md",
+      "sha256": "a823be7fbd4b58ba460e13eac4b42d0ff7447fbb9f5f88a44cdff513b2c496d6"
+    }
+  ],
+  "code": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/scripts/lib.py",
+      "sha256": "44ba054f2d5ca841174630b0de4d71222bc7f37bef477d712cec12c28aca0d66"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage1/scripts/s1.py",
+      "sha256": "df9bba41adc2ecb5af08481752408cfe646302e4e690ae825e86debfee91c759"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage1/scripts/calc.py",
+      "sha256": "2915067ffe473ea578312184346de3d2cd8d5011f0415e06a58f483c1c98b210"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/scripts/rtpost.py",
+      "sha256": "4bf72a3eb40a739807ba59aa927e2f334bc5dc6b96f24724c18e7d3180bdadfb"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/scripts/run.py",
+      "sha256": "102c49579bf7837926cb7b4f1e157220ef10b4335b79ac4f8cd1470ea0f51c47"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/scripts/p0.py",
+      "sha256": "56b55788e34dcb4cbb644225a89e637a94b3c4ae75ddb120a92889785e51eb7d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/scripts/common.py",
+      "sha256": "f259a040656b9f9c47c07391bc085b5213def508ac99f76fad37182950104366"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/scripts/f1.py",
+      "sha256": "29327075c9deec8d155d0862a198b6a3bead97a95f398eda70678dd246a8ff67"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/scripts/runs.py",
+      "sha256": "e615dd37451a8f072a0cdcd8c00acf0a3bf153d012e1e0af7aea1314262a7b86"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/scripts/gen.py",
+      "sha256": "8f1e338e7e67c3e3fc96d1b6ea7becaed22384f4e869cdd54a26136edbff12ce"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/scripts/select_terms.py",
+      "sha256": "84419a3fe09537ddda56b529c2a1a9bf726cc9f147fbcb8385beed3612fa3499"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/scripts/holdout.py",
+      "sha256": "63cf160b97319b2603a39d2bcae8aea747a330accdf0c48496a8c07026e92957"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/scripts/evalg.py",
+      "sha256": "0a8e574ac2ec82ac4c6caab878f743c550694a4bf21de0cc45f9b58feb494123"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/explore/scripts/explore.py",
+      "sha256": "3b484c3878ff3e4b4e991ab5b648874cdced0089e12e55b51060d7b05e0c052d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/scripts/power.py",
+      "sha256": "2a0aacdbe5ce85e9c3f2303ecca0997d5903456119f33f51eabfad7660091ec7"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/scripts/est.py",
+      "sha256": "af423b68ff5e76ed4a29dcee4107f077b296b3ff6edbc4d4858dfdb3be14b1b2"
+    }
+  ],
+  "reference_artifacts": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/out/bz/run_info.json",
+      "sha256": "3f007e5b971ead0738c8c173b32b124c6e7ce02428e06fe98d3a5b04b1f7c185"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/out/loop/run_info.json",
+      "sha256": "063be88a651e0df2a11e93cae753f984b853a78d5ceb4707acf3b1e47188f2b1"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/out/bz/obs.npz",
+      "sha256": "2cafb5c550aff8ae07bf3dd397f148f8d3dfdbf9964d6e3fa63597203f6bedce"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/post/out/loop/obs.npz",
+      "sha256": "12309224e9eac570d6187faf6ff0f0eccbfa588e34f42539f4a11f47df54b60a"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/loop_rt/trace/LOOP_POSES.csv",
+      "sha256": "61ae18c5a882a385a303b86672d124f5a14183fbd06ab6121f1a1662c3302025"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage2/loop_rt/trace_rot/ROT_POSES.csv",
+      "sha256": "a5491b05528c99adef0ffa79247b5eb2550e77408cbf1343a8fce9d6473d9d35"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/out/epoch_match.csv",
+      "sha256": "1eb498c0a4de2ba3aec921baa6dc02a112e50af9c2f6820bb203a47b5aada0be"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/out/f0.txt",
+      "sha256": "cafd7ff80dd013f2ad29f6f8b8d4d14b6850cd9a40e09f1a6a94267ad26238d8"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage3/out/ma_stations22.csv",
+      "sha256": "bba0cf7d020b50951b558965241d85b4f3e4c8f00d950f0bbb77ccff74fd9804"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/meas_txn.csv",
+      "sha256": "51e78cd356c8b63886bc2c26d70eb43ca11444d1f22b936716de04cb9a9a055d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/coefficients.json",
+      "sha256": "f1cb5b030827fdac84e4518ddbebaad5ab13e0690c45b9b297e964b997fb60f8"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/picked_levels.json",
+      "sha256": "7e71f0147e89919808d73bd8f820f06f80136ed0ac747023e629e1fb979838bb"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/holdout_G1_G4.csv",
+      "sha256": "d8f664e5c09896ca41100dde03cb27b97f812b8f2889850e71e7643b01ff8fb4"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/holdout_G5.csv",
+      "sha256": "c230e4d32821fb829cd44fdc23f9dd3a9f881d16ccb2c08528a11183e4e893e7"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage4/gen/out/holdout_G6.csv",
+      "sha256": "4115f248cad3ff5a755fd617db2334e3dbaa76f72063ef041bc8b9d5f520f365"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/placement_log.csv",
+      "sha256": "1a524a98ad54ecb57921889a7f180dc0958047d01116084deac3e1d8680ff843"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/ALL_POSES.csv",
+      "sha256": "8ce6dbf38ddafba88989357c39ae36c60c1b2c1fad44821cf291b5226b37340e"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/out/finalists.csv",
+      "sha256": "f1d4b20f5560d57a925aa66f6c0f40da8d63ea0f6a2bad41eb30e050ddb785e5"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/est/out/min_n.csv",
+      "sha256": "4994caf93a12365c844eff189fde784f6ca95c21b6f347c7b01365833d06632a"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/code/ffd_los.py",
+      "sha256": "1935e7d2b8fd90cd5d1801721c461a7361cdf774b966fca81edfe61702b16062"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo/research/awpl_rotation_info_20261221/results/meas_drive_epochs.csv.gz",
+      "sha256": "4d30c2920a273d9e6550060b339338deb904177593eb76a77c5c32c3cf3a410d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/c6_snapshot/code/ekf.py",
+      "sha256": "63547f972f99f875c6ba6239b82befa617a3ee71e45ed9bb2bfd7045df053e6e"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/c6_snapshot/coefficients.json",
+      "sha256": "a4c36d8053535c6c9dea6d00c1af451ebdebf4618b2c238b9cc1da1f5480c61b"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/c6_snapshot/calibration/stations_22.csv",
+      "sha256": "f6d51391a37b923c4e295b454636d7076d42692b5194a6b908e0d2ae72bb64ee"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/c6_snapshot/inputs/Loop.npz",
+      "sha256": "499a7e3fe125d3be2e3b4471a363e16e926a7950d783c1b45e3f59cbda25765d"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/c6_snapshot/inputs/Zigzag.npz",
+      "sha256": "9f0a4973352278da2bee085514ef19500f3f0f722bdc5bfea93b6b32677266e5"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage0/src/repo_A/research/awpl_heading_rmse_vs_axes_20261221/supplementary_inputs/B.npz",
+      "sha256": "91176ad1c5852e84f0aa9200cd7b2e1dd5bbe8317f6af46613bf93b0f4c1c682"
+    },
+    {
+      "path": "D:/SLAM_bot/research/pol_heading_causal_20261221/P4/server_trace/DYNAMIC_8RUNS_POSES.csv",
+      "sha256": "2f9f2d0c9643d1a885360486c83d6a84d1b84aa209cb8f671032883355cfeef6"
+    },
+    {
+      "path": "C:/Users/Myoungsun Kim/Documents/Codex/2026-12-22/ffd/outputs/RT_257/BANK_MANIFEST.json",
+      "sha256": "4df1b9770403576d78f06aec9fa91d4f7153c68d9004a90c5cf97fb20c278631"
+    },
+    {
+      "path": "C:/Users/Myoungsun Kim/Documents/Codex/2026-12-22/ffd/outputs/README_KO.md",
+      "sha256": "fd7175289579c42a8e12fb353e4fbd1cb7427c35779d37e0435a3ac64c2a65bf"
+    }
+  ],
+  "trace_sources_to_verify_before_use": [
+    "D:\\SLAM_bot\\research\\pol_heading_causal_20261221\\P4\\server_trace\\rt1\\trace",
+    "D:\\SLAM_bot\\PALO_validation\\stage2\\loop_rt\\trace",
+    "D:\\SLAM_bot\\PALO_validation\\stage2\\loop_rt\\trace_rot",
+    "D:\\SLAM_bot\\PALO_validation\\stage5\\rt\\tar"
+  ],
+  "placement_reference_lists": [
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C0_SERVER_SHA256SUMS",
+      "sha256": "699ff0f87af14c0966526d7a2c569e92356736b1e37519d3afdd105cb7516dd9"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C1_SERVER_SHA256SUMS",
+      "sha256": "4c531e69b4c3b1bd7b1f506e9ba81c00b9c818c52f561fe1d249d0ea37590e5c"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C2_SERVER_SHA256SUMS",
+      "sha256": "1b00e7f0fe3ece66454ce59aaca3d551530c422f5d3cb8626005ca443cad98f2"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C3_SERVER_SHA256SUMS",
+      "sha256": "cc34040d91d6c99f6d7acb1e6a9a17fc8f231b6e4f9267c08f99134c104d9ffd"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C4_SERVER_SHA256SUMS",
+      "sha256": "896b05466813df0184a6816cd64a4ac7470d0993a4b994aba1d7569a02871cf9"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C5_SERVER_SHA256SUMS",
+      "sha256": "fd634c7e6ceef95dcfe2e9e19be18bdb0fd0a71ca8700920ebd74abf35c8f957"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C6_SERVER_SHA256SUMS",
+      "sha256": "c1b315c75e5b46bab38a81c46831ae239c098838ebc717a60137243e4047d155"
+    },
+    {
+      "path": "D:/SLAM_bot/PALO_validation/stage5/rt/out/C7_SERVER_SHA256SUMS",
+      "sha256": "0eb3946b0b487801fe7387fee7988f10d40c0d02a07e0db8380ac9b4adafcf94"
+    }
+  ],
+  "prespecified_comparisons": {
+    "scope": "Proposal only, separate from the frozen historical protocols. Fixed-coefficient bank substitution is the primary contrast. Secondary refitting follows the old ladder, with no tuning on the scored route.",
+    "gates": {
+      "A": "Original bank, original fit and detection rules, reference counts and gate decisions.",
+      "B": "Feed bank on TX/RX, A coefficients fixed, same detector and draws. Report the change in s, power, chosen taps, missingness and G5 mismatch.",
+      "C": "Feed bank on TX/RX, within-fold refit using select_terms.py with the same choices. Report C-B and C-A separately.",
+      "G5": "Original G5 is required per held-out route and each of H1/H2. Never select a better arm post hoc. Baseline failure is a reference to reproduce, not a requirement for A to pass G5.",
+      "frozen_levels_A_and_B": {
+        "Loop": {
+          "P": 3,
+          "R": 5
+        },
+        "Zigzag": {
+          "P": 4,
+          "R": 2
+        },
+        "B": {
+          "P": 3,
+          "R": 2
+        }
+      },
+      "sets": 20,
+      "seeds": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "held_out": [
+        "Loop",
+        "Zigzag",
+        "B"
+      ],
+      "default_sens_db": 0,
+      "default_cap": "train",
+      "sens_db": [
+        -3,
+        0,
+        3
+      ],
+      "caps": [
+        "none",
+        "train",
+        "low"
+      ],
+      "mixtures": [
+        "syn",
+        "real_range",
+        "real_s",
+        "real_all"
+      ],
+      "G5_denominator": "absolute difference between median of 20 synthetic seed-medians and real-input seed median in degrees. Compare with max(0.5 deg,0.15*real).",
+      "G5_scope": "Full synthetic inputs determine G5. Mixtures are diagnostics. Replicate original masks and scoring schedule. Never drop failed simulations."
+    },
+    "code_order": [
+      "stage1/scripts/s1.py sub(): make the bank and all cache roots explicit. Validate frequency, angular axes, complex phase, normalization, and LP order before use. No common-phase fitting to scored data.",
+      "stage2/post/scripts/rtpost.py segments, channel and fp_obs, then run.py. Project zero-angle first, preserving trace identities and the original 7 variants. Use variant 3 for the main first-path comparison. Retain raw trace indices for the other tags.",
+      "stage3/scripts/common.py observations and stream, then stage4/gen/scripts/gen.py slots, power, fit and generate, select_terms.py, holdout.py and evalg.py. Isolate fitted coefficients and cached powers, including fallback code for non-grid angles. Preserve the original M4 calibration in G5.",
+      "If the relevant gate allows exploration, run Stage 1 T0-T7 and Stage 2 P0-P3. Do not use the old kit optimum as the expected new optimum. Keep the original T1 interpolation and P1b processing discrepancies visible. Use the archived Loop rotated traces for the joint derivative check.",
+      "Stage 3 common.py ma / merged / Direct, runs.py F2-F5 and Stage 4 G7 with fixed_position vs joint_rotation, differences +/-5 and +/-2.5 deg. Mark slopes ambiguous below 0.1/rad or if signs disagree. Preserve the restriction on the joint RT approximation. Only permit the M0 reference at zero angle.",
+      "Stage 4 explore.py with the original 18 scenarios. Stage 5 power.py and est.py regenerate all per-anchor powers and measurements from the C0-C7 traces. Check C0 against the original RT1 and Loop identity. Preserve the C4 no-LoS path handling, identify it as an uncertainty. Retain all original certification limitations and no claim of deployment or cost savings."
+    ],
+    "stage4_effects": {
+      "A_deg": "L(H2)-L(H3)",
+      "Dpol_deg": "[L(H1_gamma)-L(H3)]-[L(H1_zero)-L(H2)]",
+      "primary_grid": "3 residual assumptions x 3 sensitivity levels x 2 models x 3 routes. Use 10 synthetic sets, seeds 10 through 29, misscal on. Keep the no-misscal sensitivity separate.",
+      "guards": "A >= 0.5 deg, P95 ratio <= 1.10, 2-sigma miss change <= 5 pp, service fail change <= 2 pp, mean longest outage change <= 1 s, H3 maximum longest outage across 10 sets <= 10 s. Evaluate every grid cell and route."
+    },
+    "stage5": {
+      "primary": "Route-equal mean. Screen seeds 10-14, sets 0-2. Recheck 3 placements per method, budget and N with seeds 10-29, sets 0-9. Record both fixed old and reselected finalists. Report post-selection optimism.",
+      "thresholds_m": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "thresholds_deg": [
+        3,
+        5,
+        10
+      ],
+      "diagnostic_only": "Use canonical IDs with uniqueness, type and completeness checks. Three routes are insufficient independent blocks. The 0.3 m, 10 deg conclusion was weighting-sensitive in the old results. T methods provide no heading. No independent certification.",
+      "break_even": "R* = delta_N * cost_per_anchor / extra_cost_per_robot, only for comparable feasible services and positive extra cost. No numerical cost claim without prices."
+    },
+    "review": "For a later independent review, compare detector taps and LP signs, matched key tables, held-out fit boundaries, paired seed-level scoring, failure handling, selection and claim limits. No such review is claimed here."
+  }
+}

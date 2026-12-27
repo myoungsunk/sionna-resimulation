@@ -1,0 +1,41 @@
+뱅크 sha256 (기존, 새) | 일치 | 매니페스트·sources.json | PASS
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "D:\SLAM_bot\PALO_validation\ffd2\run1\scripts\repro.py", line 12, in h1
+    r = p0.check(j); f = p0.original_fp(); return (*r, r[2]-f(p0.REF[j[2]][j[4]][None, ..., 0])[0], r[3]-f(p0.REF[j[3]][j[4]][None, ..., 0])[0])
+                                                            ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "rt_drive.py", line 37, in fp_obs
+    cir = np.fft.ifft(Hf[:, :, :, 0] * win[None, :, None], n=NP, axis=1); P = np.abs(cir) ** 2
+                      ~~^^^^^^^^^^^^
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\numpy\_core\memmap.py", line 360, in __getitem__
+    res = super().__getitem__(index)
+IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\SLAM_bot\PALO_validation\ffd2\run1\scripts\repro.py", line 27, in <module>
+    with ProcessPoolExecutor(12, initializer=init, initargs=('old',)) as ex: X = np.array(list(ex.map(h1, J, chunksize=10)))
+                                                                                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\process.py", line 620, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 402, in __get_result
+    raise self._exception
+IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed

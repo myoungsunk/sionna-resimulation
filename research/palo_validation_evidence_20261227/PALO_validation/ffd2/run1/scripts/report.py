@@ -1,0 +1,14 @@
+"""REPORT_KO.md 조립. 표는 out/*.csv 에서 만든다."""
+from pathlib import Path
+import pandas as pd
+R = Path(__file__).resolve().parents[1]; md = lambda h, rows: '\n'.join(['| '+' | '.join(h)+' |', '|'+'---|'*len(h)]+['| '+' | '.join(map(str, r))+' |' for r in rows])
+q = pd.read_csv(R/'out/repro.csv'); T1 = md(['검사', '값', '기준', '결과'], q.values); O = pd.read_csv(R/'out/resid_routes.csv'); P = O[O.dup == 'dup_removed'].set_index('route'); a = lambda c, n=3, k=1: [f'{k*P.loc[r, c+"_old"]:.{n}f} → {k*P.loc[r, c+"_new"]:.{n}f}' for r in P.index]
+T2 = md(['지표 (기존 → 새)', *P.index], [['비교 시점 수', *P.n.astype(int)], ['평균 잔차', *a('mean')], ['RMSE', *a('rmse')], ['RMSE 변화 [95%]', *[f'{x.d_rmse:+.3f} [{x.d_rmse_lo:+.3f}, {x.d_rmse_hi:+.3f}]' for x in P.itertuples()]], ['MAE', *a('mae')], ['오차가 준 시점 비율', *[f'{100*x:.0f}%' for x in P.frac_better]], ['포트 전력차 오차 평균 dB', *a('dPmean', 2)], ['포트 전력차 오차 RMSE dB', *a('dPrmse', 2)], ['0.3 s 자기상관', *a('acf03', 2)], ['10 s 자기상관', *a('acf10', 2)], ['1/e 시간 s', *a('tau', 1)], ['30 s 블록 편향의 표준편차', *a('blk_sd')], ['30 s 블록 편향 최대 절댓값', *a('blk_maxabs', 2)], ['실측 s 누락률 (전체 슬롯)', *[f'{100*x:.1f}%' for x in P.meas_missing]], ['RT 첫 탭 미검출률', *a('undet', 0, 100)]])
+Z = pd.read_csv(R/'out/resid_zones.csv'); T3 = md(['경로', '쪽', '구역', 'n', '평균 잔차', 'RMSE', '전력차 오차 RMSE dB', '실측 누락'], [[z.route, z.side, z.zone, int(z.n), f'{z.mean_old:+.2f} → {z.mean_new:+.2f}', f'{z.rmse_old:.2f} → {z.rmse_new:.2f}', f'{z.dPrmse_old:.1f} → {z.dPrmse_new:.1f}', f'{100*z.meas_missing:.1f}%'] for z in Z.itertuples()])
+TP = pd.read_csv(R/'out/resid_tapshift.csv').pivot(index='tap_shift', columns='route', values='pct'); T4 = md(['탭 이동 (새 − 기존)', *P.index], [[f'{i:+d}', *[f'{v:.1f}%' for v in TP.loc[i, P.index]]] for i in TP.index])
+N = dict(dup_removed='전부 제거 (주)', dup1_removed='1회 반사만 제거', dup_kept='제거 전'); T5 = md(['중복 처리', *P.index], [[n, *[f'{x.rmse_old:.3f} → {x.rmse_new:.3f}' for x in O[O.dup == k].itertuples()]] for k, n in N.items()])
+F = pd.read_csv(R/'out/posthoc_flip.csv').set_index(['bank', 'anchor_turn', 'tag_turn', 'route']); C = pd.read_csv(R/'out/posthoc_clean.csv').set_index(['bank', 'anchor_turn', 'tag_turn', 'route'])
+T6 = md(['FFD', '앵커', '태그', *[f'RMSE {r}' for r in P.index], *[f'H2 {r} °' for r in P.index]], [[dict(old='기존', new='새')[b], f'{x}°', f'{y}°', *[f'{F.loc[(b, x, y, r), "rmse"]:.3f}' for r in P.index], *[f'{C.loc[(b, x, y, r), "H2_med"]:.1f}' for r in P.index]] for b in ('old', 'new') for x in (0, 180) for y in (0, 180)])
+t = (R/'scripts/report_body.md').read_text(encoding='utf-8')
+for k, v in dict(T1=T1, T2=T2, T3=T3, T4=T4, T5=T5, T6=T6, G=(R/'out/tables.md').read_text(encoding='utf-8').replace('\n### ', '\n#### ').replace('### 판정', '#### 판정', 1), STEPS=(R/'log/steps.txt').read_text(encoding='utf-8').strip()).items(): assert t.count(f'@@{k}@@') == 1, k; t = t.replace(f'@@{k}@@', v)
+(R/'REPORT_KO.md').write_text(t, encoding='utf-8', newline='\n')

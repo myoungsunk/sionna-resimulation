@@ -1,0 +1,84 @@
+D:\SLAM_bot\research\palo_revalidation_20261224\out\A\scripts\compare_A.py:29: RuntimeWarning: invalid value encountered in subtract
+  d = np.where((x == y) | (np.isnan(x) & np.isnan(y)), 0.0, np.abs(x - y)); m = d.max()
+D:\SLAM_bot\research\palo_revalidation_20261224\out\A\scripts\compare_A.py:29: RuntimeWarning: invalid value encountered in subtract
+  d = np.where((x == y) | (np.isnan(x) & np.isnan(y)), 0.0, np.abs(x - y)); m = d.max()
+status
+MATCH       82
+MISMATCH     5
+NOT_RUN      1
+                                                               item                                                    original             rerun diff      tolerance                                                                                         mismatch_reason    status
+15                           runs.csv:eh_sha16 text cells differing                                                                                462              0                                                                                            text differs  MISMATCH
+63                        guide07 H2 Mb Loop 8.23 / Zigzag 4.80 deg  8.2285 / 4.8047 (commit 64173c59 stage5/est/out/repro.txt)                         round to 2 dp  Mb model and results are not in commit 7a82dd8d; stored value located in 64173c59, not rerun in lane A   NOT_RUN
+71    per-epoch Loop H1: heading error array sha16, stored vs rerun                                            299889ca94c10d2e  15b0725447616f8e               exact                                                                         not bit-identical to stored run  MISMATCH
+75    per-epoch Loop H2: heading error array sha16, stored vs rerun                                            2cc5adb64aa4fde5  fc7e15236f078150               exact                                                                         not bit-identical to stored run  MISMATCH
+83  per-epoch Zigzag H1: heading error array sha16, stored vs rerun                                            fe64a1647adb4bde  4e976a07868d018b               exact                                                                         not bit-identical to stored run  MISMATCH
+87  per-epoch Zigzag H2: heading error array sha16, stored vs rerun                                            71600d9b6f30ccab  8b5a836a574c5657               exact                                                                         not bit-identical to stored run  MISMATCH
+                                                                               item                                                    original     rerun   status
+51                                              guide07 C6 H2 s_all Loop = 5.36 deg                                                     5.36103   5.36103    MATCH
+52                                                 guide07 H2 s_rng Loop = 4.04 deg                                                     4.03821   4.03821    MATCH
+53                               guide07 2R E0 budget rnd0-7 median Loop = 3.58 deg                                                    3.580485  3.580485    MATCH
+54                                guide07 4R E0 budget rnd0-7 median Loop = 2.8 deg                                                     2.79562   2.79562    MATCH
+55                                            guide07 C6 H2 s_all Zigzag = 2.03 deg                                                     2.03155   2.03155    MATCH
+56                                               guide07 H2 s_rng Zigzag = 2.12 deg                                                     2.11619   2.11619    MATCH
+57                             guide07 2R E0 budget rnd0-7 median Zigzag = 3.93 deg                                                    3.932095  3.932095    MATCH
+58                             guide07 4R E0 budget rnd0-7 median Zigzag = 3.83 deg                                                     3.83155   3.83155    MATCH
+59    guide07 Loop joint heading+position 2R <= s_rng RMSE layouts of 8 (guide 6/8)                                                           6         6    MATCH
+60     guide07 Loop joint heading+position 2R <= s_rng P95 layouts of 8 (guide 2/8)                                                           2         2    MATCH
+61  guide07 Zigzag joint heading+position s_rng <= 4R RMSE layouts of 8 (guide 5/8)                                                           5         5    MATCH
+62   guide07 Zigzag joint heading+position s_rng <= 4R P95 layouts of 8 (guide 4/8)                                                           4         4    MATCH
+63                                        guide07 H2 Mb Loop 8.23 / Zigzag 4.80 deg  8.2285 / 4.8047 (commit 64173c59 stage5/est/out/repro.txt)            NOT_RUN
+                                 0                 1                 2                 3                 4                 5
+drive                         Loop              Loop              Loop            Zigzag            Zigzag            Zigzag
+arm                             H0                H1                H2                H0                H1                H2
+epochs                        4727              4727              4727              1215              1215              1215
+seeds                           20                20                20                20                20                20
+max_dt_s                       0.0               0.0               0.0               0.0               0.0               0.0
+max_dheading_deg               0.0               0.0               0.0               0.0               0.0               0.0
+max_dposition_cm               0.0               0.0               0.0               0.0               0.0               0.0
+gate_decisions                   0             47020            141480                 0             12020             36320
+gate_differences                 0                 0                 0                 0                 0                 0
+gate_rejections                  0                 0                 0                 0                 0                 0
+max_dNIS                       0.0               0.0               0.0               0.0               0.0               0.0
+stored_eh_sha16   ed87dd24acef5743  299889ca94c10d2e  2cc5adb64aa4fde5  a9211cc49c6a9f8c  fe64a1647adb4bde  71600d9b6f30ccab
+multi_eh_sha16    ed87dd24acef5743  15b0725447616f8e  fc7e15236f078150  a9211cc49c6a9f8c  4e976a07868d018b  8b5a836a574c5657
+c6_eh_sha16       ed87dd24acef5743  15b0725447616f8e  fc7e15236f078150  a9211cc49c6a9f8c  4e976a07868d018b  8b5a836a574c5657
+                      file                    column  max_abs_diff  rows_gt_1e9  rows_gt_1e6  rows
+0                 runs.csv             head_rmse_med           0.0            0            0   464
+1                 runs.csv             head_rmse_q25           0.0            0            0   464
+2                 runs.csv             head_rmse_q75           0.0            0            0   464
+3                 runs.csv               xy_rmse_med           0.0            0            0   464
+4                 runs.csv               xy_rmse_q25           0.0            0            0   464
+5                 runs.csv               xy_rmse_q75           0.0            0            0   464
+6                 runs.csv              head_p95_med           0.0            0            0   464
+7                 runs.csv                xy_p95_med           0.0            0            0   464
+8                 runs.csv              mirror_seeds           0.0            0            0   464
+9                 runs.csv                  accept_r           0.0            0            0   464
+10                runs.csv                  accept_s           0.0            0            0   464
+11                runs.csv               slots_per_s           0.0            0            0   464
+12                runs.csv                  n_epochs           0.0            0            0   464
+13                runs.csv                  eh_sha16           NaN          462          462   464
+14       runs_per_seed.csv                 head_rmse           0.0            0            0  9280
+15       runs_per_seed.csv                   xy_rmse           0.0            0            0  9280
+16         equivalence.csv                        DR           0.0            0            0   144
+17         equivalence.csv                     DR_1R           0.0            0            0   144
+18         equivalence.csv                 DR_1R_DLP           0.0            0            0   144
+19         equivalence.csv                     DR_2R           0.0            0            0   144
+20         equivalence.csv                     DR_3R           0.0            0            0   144
+21         equivalence.csv                     DR_4R           0.0            0            0   144
+22         equivalence.csv                      N_eq           0.0            0            0   144
+23         equivalence.csv              N_eq_bracket           NaN            0            0   144
+24         equivalence.csv          added_anchors_eq           0.0            0            0   144
+25  paired_layout_wins.csv  dlp_better_or_equal_frac           0.0            0            0   144
+26  paired_layout_wins.csv                 n_layouts           0.0            0            0   144
+27             layouts.csv                       x_m           0.0            0            0    40
+28             layouts.csv                       y_m           0.0            0            0    40
+29         noise_stats.csv          range_res_mean_m           0.0            0            0     2
+30         noise_stats.csv           range_res_std_m           0.0            0            0     2
+31         noise_stats.csv            range_res_lag1           0.0            0            0     2
+32         noise_stats.csv            range_dropouts           0.0            0            0     2
+33         noise_stats.csv            ranging_epochs           0.0            0            0     2
+34         noise_stats.csv              ranging_dt_s           0.0            0            0     2
+35         noise_stats.csv                s_res_mean           0.0            0            0     2
+36         noise_stats.csv                 s_res_std           0.0            0            0     2
+37         noise_stats.csv                s_res_lag1           0.0            0            0     2
+38         noise_stats.csv                duration_s           0.0            0            0     2

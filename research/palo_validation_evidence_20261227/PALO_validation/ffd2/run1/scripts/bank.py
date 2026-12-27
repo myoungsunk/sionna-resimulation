@@ -1,0 +1,14 @@
+"""뱅크 선택. 다른 모듈보다 먼저 import 한다. 환경변수 PALO_BANK = old | new."""
+import os, sys, hashlib
+from pathlib import Path
+sys.dont_write_bytecode = True
+V = Path(__file__).resolve().parents[3]; RUN = V/'ffd2/run1'; sys.path[:0] = [str(V/'stage2/post/scripts'), str(V/'stage1/scripts')]
+import s1
+DIR = dict(old=s1.BANK, new=Path(r'C:\Users\Myoungsun Kim\Documents\Codex\2026-12-22\ffd\outputs\RT_257'))
+SHA = dict(old=('b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b', '39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9'), new=('f88f80e0dfa48cf3857b08251ce1282070e0f222c03ab75c43f30da951b64683', '8070ea2e627c3ab59375af742ce9891ec2b7d9a3e386296094996154b0e914e6'))
+CACHE = {k: RUN/'cache'/f'{a[:8]}_{b[:8]}' for k, (a, b) in SHA.items()}
+def use(k):
+    s1.BANK = DIR[k]; s1.CACHE = CACHE[k]; CACHE[k].mkdir(parents=True, exist_ok=True); return k
+def verify(k):
+    for n, h in zip(('LP_plus45', 'LP_minus45'), SHA[k]): assert hashlib.file_digest((DIR[k]/f'{n}_bank.npz').open('rb'), 'sha256').hexdigest() == h, (k, n)
+NAME = use(os.environ.get('PALO_BANK', 'old'))

@@ -1,0 +1,10 @@
+from s1 import *
+F_=pd.concat([pd.read_csv(O1/f't7_boot_f257_{L}s.csv',keep_default_na=False) for L in (15,30,60,120,240)])
+for c in ('a','b','point','lo','hi'): F_[c]=pd.to_numeric(F_[c],errors='coerce')
+agg=dict(point=('point','first'),lo=('lo','min'),hi=('hi','max'),n_blocks=('block_s','nunique'))
+G=F_[F_.kind=='diff'].groupby(['metric','a','b']).agg(**agg).reset_index(); G['excludes0']=(G.lo>0)|(G.hi<0); G.to_csv(O1/'t7_pairs.csv',index=False,float_format='%.6g')
+Lv=F_[F_.kind=='level'].groupby(['metric','a']).agg(**agg).reset_index(); Lv.to_csv(O1/'t7_levels.csv',index=False,float_format='%.6g')
+p9=G[G.a.isin(CAND)&G.b.isin(CAND)]; print(p9.groupby('metric').excludes0.agg(['sum','size']))
+for m in ('P05','w60','equal','worst_mean'): print(m); print(p9[p9.metric==m].round(3).to_string())
+print(G[((G.a==22.5)&(G.b==-22.5))|((G.a==25)&(G.b==-25))].round(3).to_string()); print(F_[F_.kind=='ratio'].groupby('metric').agg(**agg)); print(F_[F_.kind=='P(best of 9)'].pivot_table(index=['metric','block_s'],columns='a',values='point').round(3).to_string())
+s0=pd.read_csv(ST0/'v7_pairs.csv'); M=G.merge(s0,on=['metric','a','b'],suffixes=('','_s0')); print('vs stage0 pairs',len(M),'max|d point,lo,hi|',[(M[c]-M[c+'_s0']).abs().max() for c in ('point','lo','hi')],'judgement changes',(M.excludes0!=M.excludes0_all_blocks).sum()); print(M[M.excludes0!=M.excludes0_all_blocks].to_string())

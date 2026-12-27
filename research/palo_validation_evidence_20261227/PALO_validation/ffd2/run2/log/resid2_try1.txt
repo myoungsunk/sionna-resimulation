@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "gen_stage4", line 63, in meas
+NameError: name '_M' is not defined. Did you mean: '_V'?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\SLAM_bot\PALO_validation\ffd2\run2\scripts\resid2.py", line 26, in <module>
+    q = frame(r, v); s = summ(q); lo, hi = boot(q); a = {}
+  File "D:\SLAM_bot\PALO_validation\ffd2\run2\scripts\resid2.py", line 8, in frame
+    q = slots(r).copy(); m = meas(r); assert (m.txn.values == q.txn.values).all(); q['PA'], q['PB'] = m.P_A.values, m.P_B.values; q['s_meas'] = q.s
+                             ~~~~^^^
+  File "gen_stage4", line 64, in meas
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\pandas\io\parsers\readers.py", line 1026, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\pandas\io\parsers\readers.py", line 620, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\pandas\io\parsers\readers.py", line 1620, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\pandas\io\parsers\readers.py", line 1880, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SLAM_bot\PALO_validation\stage0\venv\Lib\site-packages\pandas\io\common.py", line 873, in get_handle
+    handle = open(
+        handle,
+    ...<3 lines>...
+        newline="",
+    )
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\SLAM_bot\\PALO_validation\\ffd2\\run2\\A\\out\\meas_txn.csv'

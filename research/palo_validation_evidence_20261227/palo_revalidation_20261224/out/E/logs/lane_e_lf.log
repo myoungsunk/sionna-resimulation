@@ -1,0 +1,74 @@
+PASS 10 synthetic cases
+DEFECT  chain_s4_kit_example     exit 0 | JOINT {"n_blocks": 5, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 1.4, "screen":
+OK      chain_s4_blank_blocks    exit 1 | Rejected: incomplete block manifest
+OK      chain_s4_blank_config    exit 1 | Rejected: denominator_policy
+OK      s4_n20_guide_limits      exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+DEFECT  s4_n5                    exit 0 | JOINT {"n_blocks": 5, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.044039024694
+DEFECT  s4_n19                   exit 0 | JOINT {"n_blocks": 19, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.20629061697
+OK      s4_case_alias            exit 1 | REJECT Rejected: block_ids
+DEFECT  s4_alias_zero            exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+DEFECT  s4_alias_dash            exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+DEFECT  s4_alias_underscore      exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+DEFECT  s4_alias_zero2           exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+DEFECT  s4_identical_rows        exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+OK      s4_nonint_n              exit 1 | REJECT Rejected: invalid literal for int() with base 10: '100.5'
+OK      s4_n_as_100.0            exit 1 | REJECT Rejected: invalid literal for int() with base 10: '100.0'
+OK      s4_blank                 exit 1 | REJECT Rejected: missing/extra field line 2
+OK      s4_fail_True             exit 1 | REJECT Rejected: could not convert string to float: 'True'
+OK      s4_percent_30            exit 1 | REJECT Rejected: invalid ratio, P95 or fraction b0
+OK      s4_heading_deg_400       exit 1 | REJECT Rejected: wrapped RMSE outside 0..180
+UNCLEAR s4_percent_below_1       exit 0 | UNRESOLVED {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": false, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419
+OK      s4_missing_outputs_counted exit 1 | REJECT Rejected: unpaired denominator b0
+OK      s4_missing_rmse_held     exit 0 | UNRESOLVED {"n_blocks": 20, "accuracy_gain": false, "fail_improvement": true, "guard_NI": true, "dpol_gain": false, "max_observed_outage_h3_s": 4.2841
+DEFECT  s4_missing_rmse_survivors exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+OK      s4_all20                 exit 0 | UNRESOLVED {"n_blocks": 20, "accuracy_gain": false, "fail_improvement": true, "guard_NI": true, "dpol_gain": false, "max_observed_outage_h3_s": 4.0852
+DEFECT  s4_drop_bad_blocks       exit 0 | JOINT {"n_blocks": 16, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.08525892133
+OK      s4_cap_exact_10          exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 10.0, "screen
+OK      s4_cap_10.001            exit 0 | LOSS_OR_CAP_BREACH {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": false, "dpol_gain": true, "max_observed_outage_h3_s":
+DEFECT  s4_fail_const_minus10    exit 0 | UNRESOLVED {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": false, "guard_NI": false, "dpol_gain": true, "max_observed_outage_h3_s": 4.2841
+UNCLEAR s4_loose_thresholds      exit 0 | JOINT {"n_blocks": 20, "accuracy_gain": true, "fail_improvement": true, "guard_NI": true, "dpol_gain": true, "max_observed_outage_h3_s": 4.28419640446
+OK      chain_s5_demo_mixed      exit 3 | L1 PASS L2 FAIL
+OK      chain_s5_all_pass        exit 0 | L1 PASS L2 PASS
+OK      chain_s5_position        exit 0 | L1 PASS L2 PASS
+OK      s5_wrong_digest          exit 2 | STOP: Recorded lock SHA-256 mismatch
+OK      s5_relock_same_name      exit 2 | STOP: [Errno 17] File exists: 'D:\\SLAM_bot\\research\\palo_revalidation_20261224\\out\\E\\lf_run\\cases\\SYNTHETIC_chain_s5_refusals\\SYNTHETIC_plan.
+OK      s5_pose_trial_as_position exit 2 | STOP: Set max_heading_deg to null in position-only mode
+OK      s5_first_eval            exit 0 | L1 PASS L2 PASS
+OK      s5_out_exists            exit 2 | STOP: [WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'D:\\SLAM_bot\\research\\palo_revalidation_20261224\\out\\E\\lf_run\\cases\\SYNTHETIC_chain_s5_refusals\\s
+OK      s5_postlock_edit_domain.csv exit 2 | STOP: Frozen plan or program changed
+OK      s5_postlock_edit_layouts.csv exit 2 | STOP: Frozen plan or program changed
+OK      s5_postlock_edit_roster.csv exit 2 | STOP: Frozen plan or program changed
+OK      s5_postlock_edit_thresholds.json exit 2 | STOP: Frozen plan or program changed
+OK      s5_lock_mode_edited      exit 2 | STOP: Recorded lock SHA-256 mismatch
+OK      s5_restored              exit 0 | L1 PASS L2 PASS
+UNCLEAR s5_outcomes_edited       exit 0 | L1 PASS L2 PASS
+OK      s5_position_trial_as_pose exit 2 | STOP: Invalid threshold max_heading_deg
+OK      s5_lock_other_line_endings exit 0 | L1 PASS
+L2 PASS
+OK      s5_64_visits_once        exit 3 | L1 UNPROVEN L2 UNPROVEN
+OK      s5_alias_1_01            exit 2 | REJECT STOP: Alias collision in block for 01
+DEFECT  s5_dup_case              exit 0 | L1 PASS L2 PASS
+DEFECT  s5_dup_zero              exit 0 | L1 PASS L2 PASS
+DEFECT  s5_dup_dash              exit 0 | L1 PASS L2 PASS
+DEFECT  s5_dup_renamed           exit 0 | L1 PASS L2 PASS
+OK      s5_missing_rows_all      exit 3 | L1 UNPROVEN L2 UNPROVEN
+OK      s5_missing_row_one       exit 3 | L1 UNPROVEN L2 PASS
+OK      s5_explicit_no_output    exit 3 | L1 FAIL L2 FAIL
+OK      s5_late_output           exit 3 | L1 FAIL L2 FAIL
+DEFECT  s5_blank_metric_valid_1  exit 3 | L1 FAIL L2 FAIL
+DEFECT  s5_actual_10.0           exit 3 | L1 FAIL L2 FAIL
+DEFECT  s5_valid_True            exit 3 | L1 FAIL L2 FAIL
+DEFECT  s5_valid_2               exit 3 | L1 FAIL L2 FAIL
+DEFECT  s5_time_list             exit 3 | L1 FAIL L2 FAIL
+UNCLEAR s5_p_required_0.80       exit 0 | L1 PASS L2 PASS
+OK      s5_nonint_expected       exit 2 | REJECT STOP: Expected positive integer: 10.0
+OK      chain_s6_all_pass        exit 0 | 9 rows CONDITIONAL proposed savings 4 root 5 R 1..4
+OK      chain_s6_mixed           exit 0 | 1 rows EXCLUDED_FAIL_PASS  savings  root  R 
+UNCLEAR s6_no_prices             exit 2 | tco.py: error: L2 비용 시나리오 누락
+OK      s6_raw_audit_as_input    exit 2 | tco.py: error: D:\SLAM_bot\research\palo_revalidation_20261224\out\E\lf_run\cases\SYNTHETIC_chain_s5_all_pass\s5\layouts_audit.csv 열 이름·순서를 양식과 맞추세요.
+DEFECT  s6_position_vs_pose      exit 0 | 9 rows CONDITIONAL proposed savings 4 root 5 R 1..4
+OK      s6_existing_out          exit 2 | tco.py: error: [Errno 17] File exists: 'D:\\SLAM_bot\\research\\palo_revalidation_20261224\\out\\E\\lf_run\\cases\\SYNTHETIC_s6_existing_out\\SYNTHETI
+OK      stat_K1                  exit 0 | formula 72; [(3, 'L1 UNPROVEN', 72), (0, 'L1 PASS', 72)]
+OK      stat_K6                  exit 0 | formula 107; [(3, 'L1 UNPROVEN', 107), (0, 'L1 PASS', 107)]
+OK      stat_K100                exit 0 | formula 162; [(3, 'L1 UNPROVEN', 162), (0, 'L1 PASS', 162)]
+Counter({'DEFECT': 24, 'OK': 17, 'UNCLEAR': 6}) Counter({'OK': 45, 'DEFECT': 21, 'UNCLEAR': 5}) stored differs: 1

@@ -1,0 +1,458 @@
+diff -r -u --strip-trailing-cr -x __pycache__ out/07/lf_7a82dd8d/research/awpl_dlp_vs_anchors_20261221/code/kernel_multi.py wt_07/research/awpl_dlp_vs_anchors_20261221/code/kernel_multi.py
+--- out/07/lf_7a82dd8d/research/awpl_dlp_vs_anchors_20261221/code/kernel_multi.py	2026-12-21 22:18:24.000000000 +0900
++++ wt_07/research/awpl_dlp_vs_anchors_20261221/code/kernel_multi.py	2026-12-24 17:49:55.193565500 +0900
+@@ -27,6 +27,15 @@
+ GRID = np.asarray(COV['horizontal_knots_m'])
+ B0 = CONFIG['range_model']['b0_m_fixed']
+ B1 = CONFIG['range_model']['b1_m_fitted']
++DWELL = 12                                      # rows between anchor re-selections (3.6 s, as in Stage 5)
++WT = np.array([1 / .09, 1 / .09, 1 / np.deg2rad(5) ** 2])  # selection score weights: 0.30 m, 5 deg
++
++
++def use(cfg):
++    """Switch the filter constants of this process to one calibration design (parsed coefficients.json)."""
++    global COV, GRID, B0, B1
++    COV = cfg['covariance']; GRID = np.asarray(COV['horizontal_knots_m'])
++    B0 = cfg['range_model']['b0_m_fixed']; B1 = cfg['range_model']['b1_m_fitted']
+ 
+ 
+ def wrap(a):
+@@ -62,13 +71,17 @@
+ 
+ def run(U, Tr, t0, t1, rows_t, rows_s, Z, anchors, model, use_s,
+         arw_deg=0.08, scale=0.01, wheel=0.01, bg0_deg=0.03, bgrw=np.deg2rad(0.0003) ** 2,
+-        rb0=0.1, psi0_sig_deg=3.0, rbrw=0.01 ** 2 / 100):
++        rb0=0.1, psi0_sig_deg=3.0, rbrw=0.01 ** 2 / 100, kr=1.0, ks=1.0, select=0, per_epoch=1, slot_rows=None):
+     """U: (n,3) [t, ds, wz]. Tr: (m,4) [t, x, y, yaw] reference. rows_*: RF epochs (all txn rows in window).
+     Z: (len(rows_t), K) ranges, NaN = no measurement from that anchor at that epoch. anchors: (K, 2).
+-    use_s: apply the s update where rows_s is finite.  Returns dict of per-seed metrics and epoch errors."""
++    use_s: apply the s update where rows_s is finite.
++    kr, ks: extra scale on the range / s variance. select = k > 0: Z holds every installed anchor at every ranging epoch
++    and each seed interrogates only k chosen ones, per_epoch per ranging epoch (round robin; slot_rows marks the ranging rows). The choice is redone every
++    DWELL rows from the current state, covariance and the outcome of its own past interrogations; bias states and
++    covariance of all anchors are kept when switching.  Returns dict of per-seed metrics and epoch errors."""
+     anchors = np.asarray(anchors, float).reshape(-1, 2)
+     K = anchors.shape[0] if Z is not None else 0
+-    rss = np.array(COV['V_s']); rrr = COV['kappa_r'] * np.array(COV['V_r_m2']); kappa_s = COV['kappa_s']
++    rss = np.array(COV['V_s']); rrr = kr * COV['kappa_r'] * np.array(COV['V_r_m2']); kappa_s = ks * COV['kappa_s']
+     m = (U[:, 0] >= t0) & (U[:, 0] <= t1); u = U[m]
+     mx = (rows_t >= t0) & (rows_t <= t1)
+     xt = rows_t[mx]; xs = rows_s[mx]; xz = Z[mx] if K else None
+@@ -87,16 +100,30 @@
+         P[:, b, b] = rb0 ** 2
+     I = np.tile(np.eye(NS), (S, 1, 1))
+     ut, uw, ud = u[:, 0], u[:, 2], u[:, 1]
+-    xi = 0; eh = []; exy = []; tt = []; nacc = {'r': 0, 's': 0}; ntry = {'r': 0, 's': 0}
++    act = np.tile(np.arange(max(select, 1)), (S, 1)); num = np.zeros((S, max(K, 1))); den = num.copy(); re = 0; sel = []
++    xi = 0; eh = []; exy = []; tt = []; Sh = []; sg = []; nacc = {'r': 0, 's': 0}; ntry = {'r': 0, 's': 0}
+ 
+-    def update(Hr, nu, Rv, q):
++    def update(Hr, nu, Rv, q, who=True):
+         nonlocal St, P
+-        PH = np.einsum('sij,sj->si', P, Hr); Sn = np.einsum('si,si->s', Hr, PH) + Rv; ni = nu ** 2 / Sn; ok = ni <= GATE
+-        ntry[q] += S; nacc[q] += int(ok.sum())
++        PH = np.einsum('sij,sj->si', P, Hr); Sn = np.einsum('si,si->s', Hr, PH) + Rv; ni = nu ** 2 / Sn; ok = (ni <= GATE) & who
++        ntry[q] += S if who is True else int(who.sum()); nacc[q] += int(ok.sum())
+         Kg = PH / Sn[:, None]; Kg[~ok] = 0; St = St + Kg * nu[:, None]
+         IKH = I - np.einsum('si,sj->sij', Kg, Hr)
+         P = IKH @ P @ IKH.transpose(0, 2, 1) + np.einsum('si,sj->sij', Kg, Kg) * Rv[:, None, None]
+ 
++    def choose():
++        Pq = P; free = np.ones((S, K), bool); pick = np.zeros((S, select), int); si = np.arange(S)
++        for c in range(select):
++            g = np.full((S, K), -1.0); PHs = []
++            for j in range(K):
++                ax, ay = anchors[j]; _, hx, hy = hr_anchor(St[:, 0], St[:, 1], ax, ay)
++                Hr = np.zeros((S, NS)); Hr[:, 0], Hr[:, 1], Hr[:, bidx[j]] = hx, hy, 1.0
++                PH = np.einsum('sij,sj->si', Pq, Hr); Sn = np.einsum('si,si->s', Hr, PH) + vt_at(St[:, 0], St[:, 1], ax, ay, rrr)
++                PHs.append(PH / np.sqrt(Sn)[:, None])
++                g[:, j] = np.where(free[:, j], PHs[j][:, :3] ** 2 @ WT * (1 + num[:, j]) / (1 + den[:, j]), -1)
++            b = g.argmax(1); pick[:, c] = b; free[si, b] = False; w = np.stack(PHs)[b, si]; Pq = Pq - np.einsum('si,sj->sij', w, w)
++        return pick
++
+     for k in range(1, len(u)):
+         dt = ut[k] - ut[k - 1]; ds = ud[k]; dpm = 0.5 * (uw[k] + uw[k - 1]) * dt
+         dpe = dpm - St[:, 3] * dt; pm = St[:, 2] + dpe / 2; c, s = np.cos(pm), np.sin(pm)
+@@ -109,23 +136,33 @@
+             Q[:, b, b] = rbrw * dt
+         P = F @ P @ F.transpose(0, 2, 1) + Q
+         while xi < len(xt) and xt[xi] <= ut[k]:
++            if select:
++                if xi % DWELL == 0: act = choose(); sel.append(act)
++                rngep = slot_rows[xi]                          # schedule only: is this row a ranging slot
++                now = act[:, [(re * per_epoch + c) % select for c in range(per_epoch)]] if rngep else act[:, :0]; re += rngep
++                if rngep:
++                    f = np.exp(-0.6 / 30); num *= f; den *= f
+             for j in range(K):
+-                zm = xz[xi, j]
++                zm = xz[xi, j]; who = True
++                if select:
++                    who = (now == j).any(1)
++                    if not who.any(): continue
++                    den[who, j] += 1; num[who, j] += 0.5 < zm < 15
+                 if not (0.5 < zm < 15):
+                     continue
+                 ax, ay = anchors[j]; bj = bidx[j]
+                 hv, hx, hy = hr_anchor(St[:, 0], St[:, 1], ax, ay); hv = hv + St[:, bj]
+                 Hr = np.zeros((S, NS)); Hr[:, 0], Hr[:, 1], Hr[:, bj] = hx, hy, 1.0
+-                update(Hr, zm - hv, vt_at(St[:, 0], St[:, 1], ax, ay, rrr), 'r')
++                update(Hr, zm - hv, vt_at(St[:, 0], St[:, 1], ax, ay, rrr), 'r', who)
+             if use_s and np.isfinite(xs[xi]):
+                 hv, hx, hp = model.hs(St[:, 0], St[:, 2])
+                 Hr = np.zeros((S, NS)); Hr[:, 0], Hr[:, 2] = hx, hp
+                 update(Hr, xs[xi] - hv, kappa_s * vt_at(St[:, 0], St[:, 1], AX1, AY1, rss), 's')
+             t = xt[xi]; xi += 1
+             e = np.stack([St[:, 0] - tx(t), St[:, 1] - ty(t), wrap(St[:, 2] - tp(t))], 1)
+-            tt.append(t); eh.append(e[:, 2]); exy.append(np.hypot(e[:, 0], e[:, 1]))
++            tt.append(t); eh.append(e[:, 2]); exy.append(np.hypot(e[:, 0], e[:, 1])); Sh.append(St[:, :3].copy()); sg.append(P[:, 2, 2].copy())
+     eh = np.rad2deg(np.array(eh)); exy = np.array(exy)
+-    return dict(t=np.array(tt), eh=eh, exy=exy,
++    return dict(t=np.array(tt), eh=eh, exy=exy, St=np.array(Sh), sig=np.rad2deg(np.sqrt(np.array(sg))), sel=np.array(sel), n_acc=nacc, n_try=ntry,
+                 head_rmse=np.sqrt((eh ** 2).mean(0)), xy_rmse=np.sqrt((exy ** 2).mean(0)),
+                 head_p95=np.percentile(np.abs(eh), 95, axis=0), xy_p95=np.percentile(exy, 95, axis=0),
+                 accept_r=nacc['r'] / max(ntry['r'], 1), accept_s=nacc['s'] / max(ntry['s'], 1),
+diff -r -u --strip-trailing-cr -x __pycache__ out/07/lf_7a82dd8d/research/awpl_dlp_vs_anchors_20261221/code/run_compare.py wt_07/research/awpl_dlp_vs_anchors_20261221/code/run_compare.py
+--- out/07/lf_7a82dd8d/research/awpl_dlp_vs_anchors_20261221/code/run_compare.py	2026-12-21 22:18:24.000000000 +0900
++++ wt_07/research/awpl_dlp_vs_anchors_20261221/code/run_compare.py	2026-12-24 18:19:52.209127100 +0900
+@@ -26,9 +26,18 @@
+ 10..29 (initial xy sigma 0.1 m, heading sigma 3 deg), same box start, same evaluation epochs for every run.
+ 
+ Usage: python -B code/run_compare.py [--workers 4]
++
++Section 07 revalidation options (defaults reproduce the original run):
++  --suite original | cross | degrade | tune | tuned | designs     which job list to run
++  --design ID STATIONS COEFFICIENTS (repeatable)        calibration design; the hashes go into the result key
++  --out DIR    --choice JSON (suite tuned)
++The synthetic noise truth is always the original C6 model; a design only changes the filter constants.
++Schedule budget2 = two ranging transactions per ranging epoch, round-robin (same slot count as s_all).
++Degradations (all magnitudes below are ASSUMPTIONS, none is measured) act on E0; see degrade().
+ """
+ from pathlib import Path
+ import sys, json, hashlib, argparse, itertools, time
++from functools import lru_cache
+ from multiprocessing import Pool
+ import numpy as np
+ import pandas as pd
+@@ -45,7 +54,10 @@
+ LAYOUTS = {'line': [A1, (0.811, 0.0), (5.811, 0.0), (8.311, 0.0)],          # corridor centre line, 2.5 m spacing
+            'stagger': [A1, (1.311, 0.9), (5.311, -0.9), (1.311, -0.9)]}   # near the walls (corridor y ~ +/-1.0 m)
+ NLOS = dict(frac=0.2, dwell_s=10.0, bias=(0.3, 1.0))
+-OUT = HERE / 'results'
++BASE = ('C6_S22', str(HERE / 'c6_snapshot/calibration/stations_22.csv'), str(HERE / 'c6_snapshot/coefficients.json'))
++COMMON_M = 0.2; LINK_SD_M = 0.2; P_DROP = 0.5; COUPLING = {'block_c0': 0.0, 'block_c50': 0.5, 'block_c100': 1.0}
++SPAN_M = 3.3                                                       # last V_r bin edge = measured horizontal range span
++S07 = HERE.parents[2] / 'out/07/inputs'                            # C4 site and RT line of sight (64173c59, prep_c4.py)
+ 
+ 
+ def random_layouts():
+@@ -62,6 +74,18 @@
+ 
+ 
+ LAYOUTS.update(random_layouts())
++ORIGINAL_LAYOUTS = list(LAYOUTS)
++if (S07 / 'sites_drive_frame.csv').exists():
++    _s = pd.read_csv(S07 / 'sites_drive_frame.csv', index_col=0)
++    LAYOUTS.update({k: [A1] + [tuple(_s.loc[a]) for a in v] for k, v in
++                    {'c4in': ('C4', 'C6', 'C7'), 'c4out': ('C3', 'C6', 'C7')}.items()})
++
++
++@lru_cache(None)
++def design(d):
++    st, co = (Path(q).read_bytes().replace(b'\r\n', b'\n') for q in d[1:])   # hashes on LF bytes
++    return (km.StationModel(pd.read_csv(d[1], float_precision='round_trip')), json.loads(co),
++            hashlib.sha256(co).hexdigest()[:16], hashlib.sha256(st).hexdigest()[:16])
+ 
+ 
+ def load(drive):
+@@ -99,57 +123,123 @@
+     return b
+ 
+ 
+-def shift_for(drive, layout, j, n):
++def shift_for(drive, layout, j, n, noise=None):
+     if j == 0: return 0
++    if noise is not None: layout = f'rnd{noise}'                   # crossed design: shift set chosen by noise index
+     if layout in ('line', 'stagger'): return j * n // 4
+     rng = np.random.default_rng([DRIVES[drive], 7, int(layout[3:]), j])
+     return int(rng.integers(n // 6, 5 * n // 6))
+ 
+ 
+-def ranges(D, drive, env, layout, real, K, sched):
++def blockage(D, drive, real, j):
++    """Shared blockage state of link j at the ranging epochs: (range bias, range dropped, uniform draw for the coupling)."""
++    g = np.random.default_rng([DRIVES[drive], 5, real, j]); n = len(D['rng_ep'])
++    b = nlos(n, D['dt_rng'], g); return b, (b > 0) & (g.random(n) < P_DROP), g.random(n)
++
++
++def degrade(z, D, drive, layout, real, j, deg):
++    """common, common_neg: +0.2, -0.2 m on every link (measured A1 residual means are -0.23, -0.08 m, so the sign matters). link: independent N(0, 0.2 m) constant per link. block_c*: 20 % blocked time
++    (+0.3..1.0 m, half of those ranges lost); coupling c adds c * 0.2 m tag-common bias and, in s_series, s loss and noise.
++    noextrap: added-anchor ranges beyond the measured span are not used. c4_*: C4 epochs without a direct path (RT)."""
++    if deg in ('common', 'common_neg'): return z + (COMMON_M if deg == 'common' else -COMMON_M)
++    if deg == 'link': return z + LINK_SD_M * np.random.default_rng([DRIVES[drive], 4, real, j]).standard_normal()
++    if deg in COUPLING:
++        b, drop, _ = blockage(D, drive, real, j); return np.where(drop, np.nan, z + b + COUPLING[deg] * COMMON_M)
++    ax, ay = LAYOUTS[layout][j]
++    if deg == 'noextrap':
++        return np.where((j > 0) & (np.hypot(D['xr'][D['rng_ep']] - ax, D['yr'][D['rng_ep']] - ay) > SPAN_M), np.nan, z)
++    assert deg in ('c4_excess', 'c4_lost') and layout == 'c4in', deg
++    if j != 1: return z
++    q = pd.read_csv(S07 / 'c4_los.csv'); q = q[q.drive == drive]
++    i = np.abs(q.t.to_numpy()[None] - D['X'][D['rng_ep'], 0][:, None]).argmin(1); los = q.direct.to_numpy()[i] == 1
++    return z + q.excess_m.to_numpy()[i] if deg == 'c4_excess' else np.where(los, z, np.nan)
++
++
++def ranges(D, drive, env, layout, real, K, sched, x={}):
+     """(n_rows, K) range matrix for anchors 0..K-1 of the layout. real = noise realisation index (E1/E2)."""
+     n = len(D['rng_ep']); Z = np.full((len(D['X']), K), np.nan)
+     for j in range(K):
+         ax, ay = LAYOUTS[layout][j]
+         h = km.hr_anchor(D['xr'][D['rng_ep']], D['yr'][D['rng_ep']], ax, ay)[0]
+-        r = np.roll(D['res'], -shift_for(drive, layout, j, n))
++        r = np.roll(D['res'], -shift_for(drive, layout, j, n, real if x.get('cross') else None))
+         if env == 'E0':
+-            rok = np.roll(D['ok'], -shift_for(drive, layout, j, n))
++            rok = np.roll(D['ok'], -shift_for(drive, layout, j, n, real if x.get('cross') else None))
+             z = D['X'][D['rng_ep'], 2] if j == 0 else np.where(rok, h + r, np.nan)  # real dropouts stay dropouts
+         elif env == 'E1':
+             d = np.hypot(D['xr'][D['rng_ep']] - ax, D['yr'][D['rng_ep']] - ay)
+             sig = np.sqrt(np.interp(d, km.GRID, km.COV['V_r_m2']))
+             z = h + sig * ar1(n, D['res_lag1'], np.random.default_rng([DRIVES[drive], 1, real, j]))
+         else:  # E2
+-            rok = np.roll(D['ok'], -shift_for(drive, layout, j, n))
++            rok = np.roll(D['ok'], -shift_for(drive, layout, j, n, real if x.get('cross') else None))
+             r2 = D['res_mean'] + 2 * (r - D['res_mean'])
+             z = np.where(rok, h + r2 + nlos(n, D['dt_rng'], np.random.default_rng([DRIVES[drive], 2, real, j])), np.nan)
+-        act = np.ones(n, bool) if sched == 'rate' else (np.arange(n) % K == j)
++        if x.get('deg'): z = degrade(z, D, drive, layout, real, j, x['deg'])
++        e = np.arange(n)
++        act = np.ones(n, bool) if sched == 'rate' or x.get('select') else (
++            (2 * e % K == j) | ((2 * e + 1) % K == j) if sched == 'budget2' else e % K == j)
+         Z[D['rng_ep'][act], j] = z[act]
+     return Z
+ 
+ 
+-def s_series(D, drive, env, real, mode):
++def s_series(D, drive, env, real, mode, deg=None):
+     s = D['X'][:, 1].copy()
+     if env == 'E2':
+         s = s + np.sqrt(3) * D['s_std'] * ar1(len(s), D['s_lag1'], np.random.default_rng([DRIVES[drive], 3, real]))
++    c = COUPLING.get(deg, 0)
++    if c:                                                           # s refers to A1, so it shares the A1 blockage state
++        b, drop, u = blockage(D, drive, real, 0)
++        i = np.clip(np.searchsorted(D['rng_ep'], np.arange(len(s)), 'right') - 1, 0, None)
++        e = ar1(len(s), D['s_lag1'], np.random.default_rng([DRIVES[drive], 6, real]))
++        s = np.where((drop & (u < c))[i], np.nan, s + c * np.sqrt(3) * D['s_std'] * e * (b > 0)[i])
+     if mode == 's_rng':
+         m = np.zeros(len(s), bool); m[D['rng_ep']] = True; s[~m] = np.nan
+     return s
+ 
+ 
++def replay(D, o):
++    """Per-seed service metrics (guide section 02) on a 1 s grid with the most recent output; output age limit 1 s."""
++    tr = lambda t: [np.interp(t, D['Tr'][:, 0], D['Tr'][:, k])[:, None] for k in (1, 2, 3)]
++    ahead = lambda x, y, p: (x + 2 * np.cos(p), y + 2 * np.sin(p))
++    t, St = o['t'], o['St']; x, y, p = tr(t); a, b = ahead(x, y, p); c, d = ahead(St[..., 0], St[..., 1], St[..., 2])
++    T = np.arange(D['t0'], D['t1'] + 1e-9, 1.0); i = np.searchsorted(t, T, 'right') - 1
++    x, y, p = tr(T); G = St[np.maximum(i, 0)]
++    bad = ((np.hypot(G[..., 0] - x, G[..., 1] - y) > 0.30) | (np.abs(np.rad2deg(km.wrap(G[..., 2] - p))) > 5)
++           | (i < 0)[:, None] | (T - t[np.maximum(i, 0)] > 1)[:, None])
++    run = best = np.zeros(bad.shape[1])
++    for v in bad: run = (run + 1) * v; best = np.maximum(best, run)
++    return dict(head_rmse=o['head_rmse'], head_p95=o['head_p95'], xy_rmse=o['xy_rmse'], xy_p95=o['xy_p95'],
++                work_p95=np.percentile(np.hypot(c - a, d - b), 95, axis=0), fail_rate=bad.mean(0), outage_s=best,
++                over_2sigma=(np.abs(o['eh']) > 2 * o['sig']).mean(0))
++
++
+ def job(spec):
+-    drive, env, layout, real, K, sched, smode = spec
+-    D = DATA[drive]
+-    Z = ranges(D, drive, env, layout, real, K, sched) if K else None
+-    s = s_series(D, drive, env, real, smode) if smode else D['X'][:, 1]
++    drive, env, layout, real, K, sched, smode, x = spec
++    D = DATA[drive]; sel = x.get('select', 0); per_ep = {'budget': 1, 'budget2': 2}.get(sched, K)
++    km.use(design(BASE)[1])                                         # noise truth: always the original model
++    Z = ranges(D, drive, env, layout, real, K, sched, x) if K else None
++    s = s_series(D, drive, env, real, smode, x.get('deg')) if smode else D['X'][:, 1]
++    model, cfg, coef_sha, st_sha = design(x.get('design', BASE)); km.use(cfg)
++    slot_rows = np.zeros(len(s), bool); slot_rows[D['rng_ep']] = True
++    kw = {k: x[k] for k in ('kr', 'ks', 'rb0') if k in x}
+     o = km.run(D['U'], D['Tr'], D['t0'], D['t1'], D['X'][:, 0], s, Z,
+-               LAYOUTS[layout][:max(K, 1)], MODEL, use_s=bool(smode))
++               LAYOUTS[layout][:max(K, 1)], model, use_s=bool(smode), select=sel, per_epoch=per_ep, slot_rows=slot_rows, **kw)
+     n_r_slots = int(np.isfinite(Z).sum()) if K else 0
+     n_s_only = int(np.isfinite(s).sum() - len(D['rng_ep'])) if smode == 's_all' else 0
++    S = len(km.SEEDS); n_ep = len(D['rng_ep']); far = np.zeros(1)
++    if K:
++        far = np.concatenate([np.hypot(D['xr'] - a, D['yr'] - b)[np.isfinite(Z[:, j])] for j, (a, b) in enumerate(LAYOUTS[layout][:K])])
++        got = ((Z > 0.5) & (Z < 15)).any(1) | (np.isfinite(s) if smode else False); tg = np.r_[D['t0'], D['X'][got, 0], D['t1']]
++    log = dict(slots_reserved=0 if not K else n_ep * (per_ep if K > 1 else 1) + (len(s) - n_ep if smode == 's_all' else 0),
++               range_received=o['n_try']['r'] / S, s_received=o['n_try']['s'] / S,
++               range_accepted=o['n_acc']['r'] / S, s_accepted=o['n_acc']['s'] / S,
++               link_interval_s=np.nan if not K else D['dt_rng'] * (sel or K) / min(per_ep, sel or K),
++               longest_reception_gap_s=float(np.diff(tg).max()) if K and not sel else np.nan,
++               switches=float((np.sort(o['sel'][1:], 2) != np.sort(o['sel'][:-1], 2)).any(2).sum() / S) if sel else 0,
++               frac_beyond_3p3m=float((far > SPAN_M).mean()), max_horizontal_m=float(far.max()))
+     return dict(spec=spec, head=o['head_rmse'], xy=o['xy_rmse'], hp95=o['head_p95'], xyp95=o['xy_p95'],
+                 acc_r=o['accept_r'], acc_s=o['accept_s'], slots=(n_r_slots + n_s_only) / D['dur'],
+-                eh_hash=hashlib.sha256(o['eh'].tobytes()).hexdigest()[:16], n_ep=len(o['t']), t_ep=o['t'])
++                eh_hash=hashlib.sha256(o['eh'].tobytes()).hexdigest()[:16], n_ep=len(o['t']), t_ep=hashlib.sha256(o['t'].tobytes()).hexdigest(),
++                sha=(coef_sha, st_sha), log=log, replay=replay(D, o))
+ 
+ 
+ def specs():
+@@ -162,21 +252,89 @@
+                 out.append((drive, env, 'line', r, 1, 'rate', None))              # DR+1R (A1 only)
+                 out.append((drive, env, 'line', r, 1, 'rate', 's_all'))           # DR+1R+DLP as measured
+                 out.append((drive, env, 'line', r, 1, 'rate', 's_rng'))           # DR+1R+DLP on range slots
+-            for lay in LAYOUTS:
++            for lay in ORIGINAL_LAYOUTS:
+                 r = int(lay[3:]) if lay.startswith('rnd') else 0
+                 for K, sched in itertools.product((2, 3, 4), ('rate', 'budget')):
+                     out.append((drive, env, lay, r, K, sched, None))
++    return [q + ({},) for q in out]
++
++
++def single(drive, env, reals, x={}):
++    return [(drive, env, 'line', r, 1, 'rate', m, x) for r in reals for m in (None, 's_all', 's_rng')]
++
++
++def cross_specs():
++    """Layout x noise set, no added degradation. K = 2 at budget2 is the rate schedule, so it is not repeated."""
++    out = []
++    for d in DRIVES:
++        out.append((d, 'E0', 'line', 0, 0, 'rate', None, {}))
++        for env in ('E0', 'E1', 'E2'):
++            out += single(d, env, [0] if env == 'E0' else range(N_RND))
++            out += [(d, env, lay, r, K, q, None, dict(cross=1)) for lay in ORIGINAL_LAYOUTS for r in range(N_RND)
++                    for K, q in [(2, 'budget'), (2, 'rate')] + [(K, q) for K in (3, 4) for q in ('budget', 'budget2', 'rate')]]
+     return out
+ 
+ 
+-MODEL = km.StationModel(pd.read_csv(HERE / 'c6_snapshot/calibration/stations_22.csv', float_precision='round_trip'))
++def degrade_specs():
++    """One transaction per ranging epoch. Degradation grid on the random layouts, C4 in / out, and anchor selection (k of 4)."""
++    out = []; RND = [f'rnd{i}' for i in range(N_RND)]; NS = range(N_RND)
++    for d in DRIVES:
++        out += single(d, 'E0', [0])
++        for g in ('common', 'common_neg', 'link', *COUPLING, 'noextrap'):
++            if g != 'noextrap': out += single(d, 'E0', [0] if g.startswith('common') else NS, dict(deg=g))
++            out += [(d, 'E0', lay, r, K, 'budget', None, dict(cross=1, deg=g)) for lay in RND for r in NS for K in (2, 4)]
++        out += [(d, 'E0', lay, r, K, 'budget', None, dict(cross=1, **({'deg': g} if g else {}))) for K in (2, 3, 4) for r in NS
++                for lay, g in (('c4in', None), ('c4out', None), ('c4in', 'c4_excess'), ('c4in', 'c4_lost'))]
++        out += [(d, 'E0', lay, r, 4, 'budget', None, dict(cross=1, select=k, **({'deg': g} if g else {}))) for lay in RND
++                for r in NS for g in (None, 'block_c0') for k in (1, 2)]
++    return out
++
++
++def tune_specs():
++    """Ten filter settings per method (same development budget): variance scale x initial bias sigma. Diagonal noise only."""
++    out = []
++    for d in DRIVES:
++        for v, rb in itertools.product((0.25, 0.5, 1, 2, 4), (0.1, 0.3)):
++            out.append((d, 'E0', 'line', 0, 1, 'rate', 's_rng', dict(ks=v, rb0=rb)))
++            out += [(d, 'E0', f'rnd{r}', r, K, 'budget', None, dict(cross=1, kr=v, rb0=rb)) for r in range(N_RND) for K in (2, 3, 4)]
++    return out
++
++
++def tuned_specs(choice):
++    """choice[drive][method] = settings selected on the OTHER drive."""
++    out = []
++    for d in DRIVES:
++        out.append((d, 'E0', 'line', 0, 1, 'rate', 's_rng', choice[d]['H2']))
++        out += [(d, 'E0', f'rnd{i}', r, K, 'budget', None, dict(cross=1, **choice[d][f'R{K}'])) for i in range(N_RND)
++                for r in range(N_RND) for K in (2, 3, 4)]
++    return out
++
++
++def design_specs(designs):                                          # range arms on the diagonal (rnd_i, noise i) only
++    return [q for g in designs for d in DRIVES for q in single(d, 'E0', [0], dict(design=g)) +
++            [(d, 'E0', f'rnd{i}', r, K, 'budget', None, dict(cross=1, design=g)) for i in range(N_RND) for r in [i] for K in (2, 3, 4)]]
++
++
++def provenance(env, K, smode, deg):
++    """Of the RF observations used (odometry, gyro and reference are always measured)."""
++    if K == 0 or (env == 'E0' and K == 1 and not deg): return 'measured'
++    return 'mixed' if env == 'E0' or smode else 'synthetic'
++
++
++MODEL = design(BASE)[0]
+ DATA = {d: load(d) for d in DRIVES}
+ 
+ 
+ def main():
+-    ap = argparse.ArgumentParser(); ap.add_argument('--workers', type=int, default=4); a = ap.parse_args()
+-    OUT.mkdir(exist_ok=True)
+-    jobs = specs()
++    ap = argparse.ArgumentParser(); ap.add_argument('--workers', type=int, default=4)
++    ap.add_argument('--suite', choices=('original', 'cross', 'degrade', 'tune', 'tuned', 'designs'), default='original')
++    ap.add_argument('--design', nargs=3, action='append', default=[]); ap.add_argument('--choice')
++    ap.add_argument('--out', default=str(HERE / 'results')); a = ap.parse_args(); OUT = Path(a.out)
++    OUT.mkdir(exist_ok=True, parents=True)
++    jobs = {'original': specs, 'cross': cross_specs, 'degrade': degrade_specs, 'tune': tune_specs, 'designs': lambda: design_specs([tuple(d) for d in a.design]),
++            'tuned': lambda: tuned_specs(json.loads(Path(a.choice).read_text()))}[a.suite]()
++    if a.suite != 'designs' and a.design:                          # one design for the whole suite
++        jobs = [q[:7] + (dict(q[7], design=tuple(a.design[0])),) for q in jobs]
+     # longest first for load balancing
+     jobs.sort(key=lambda s: -(4 if s[0] == 'Loop' else 1) * (1 + s[4] * (s[5] == 'rate') + (s[6] is not None)))
+     t = time.time()
+@@ -184,28 +342,33 @@
+         res = []
+         for i, r in enumerate(p.imap_unordered(job, jobs)):
+             res.append(r)
+-            if i % 25 == 0: print(f'{i + 1}/{len(jobs)}  {time.time() - t:.0f}s', flush=True)
+-    rows, per = [], []
++            if i % (25 if a.suite == 'original' else 100) == 0: print(f'{i + 1}/{len(jobs)}  {time.time() - t:.0f}s', flush=True)
++    rows, per, rep = [], [], []
+     t_ref = {}
+     for r in res:
+-        drive, env, lay, real, K, sched, smode = r['spec']
++        drive, env, lay, real, K, sched, smode, x = r['spec']
+         t_ref.setdefault(drive, r['t_ep'])
+-        assert np.array_equal(t_ref[drive], r['t_ep']), 'evaluation epochs differ between runs'
+-        cfg = 'DR' if K == 0 else ('DR+1R+DLP' if smode else f'DR+{K}R')
++        assert t_ref[drive] == r['t_ep'], 'evaluation epochs differ between runs'
++        cfg = 'DR' if K == 0 else ('DR+1R+DLP' if smode else f"DR+{x['select']}of{K}R" if x.get('select') else f'DR+{K}R')
+         base = dict(drive=drive, env=env if K else 'none', config=cfg, n_anchors=K, layout=lay if K >= 2 else ('A1' if K else '-'),
+                     realisation=real, schedule=sched if K >= 2 else '-', s_mode=smode or '-')
++        key = dict(design=x.get('design', BASE)[0], coef_sha16=r['sha'][0], stations_sha16=r['sha'][1], degradation=x.get('deg', 'none'),
++                   noise_set='original' if not x.get('cross') and K >= 2 else real if K else '-',
++                   kr=x.get('kr', 1), ks=x.get('ks', 1), rb0=x.get('rb0', 0.1), provenance=provenance(env, K, smode, x.get('deg')))
+         rows.append(dict(base, head_rmse_med=np.median(r['head']), head_rmse_q25=np.percentile(r['head'], 25),
+                          head_rmse_q75=np.percentile(r['head'], 75), xy_rmse_med=np.median(r['xy']),
+                          xy_rmse_q25=np.percentile(r['xy'], 25), xy_rmse_q75=np.percentile(r['xy'], 75),
+                          head_p95_med=np.median(r['hp95']), xy_p95_med=np.median(r['xyp95']),
+                          mirror_seeds=int((r['head'] > 30).sum()), accept_r=r['acc_r'], accept_s=r['acc_s'],
+-                         slots_per_s=r['slots'], n_epochs=r['n_ep'], eh_sha16=r['eh_hash']))
++                         slots_per_s=r['slots'], n_epochs=r['n_ep'], eh_sha16=r['eh_hash'],
++                         **key, **{k + '_med': np.median(v) for k, v in r['replay'].items() if k not in ('head_rmse', 'xy_rmse', 'head_p95', 'xy_p95')}, **r['log']))
+         for sd, h, x in zip(km.SEEDS, r['head'], r['xy']):
+             per.append(dict(base, seed=sd, head_rmse=h, xy_rmse=x))
++        rep += [dict(base, **key, seed=sd, **{k: v[i] for k, v in r['replay'].items()}) for i, sd in enumerate(km.SEEDS)]
+     R = pd.DataFrame(rows).sort_values(['drive', 'env', 'n_anchors', 'config', 'layout', 'schedule', 'realisation', 's_mode'])
+-    # reproduction of C6 Table I (E0: A1 = real range, s = real)
+-    for drive in DRIVES:
+-        e0 = R[(R.drive == drive)]
++    # reproduction of C6 Table I (E0: A1 = real range, s = real); original design and settings only
++    for drive in DRIVES if a.suite in ('original', 'cross') and not a.design else ():
++        e0 = R[(R.drive == drive) & (R.degradation == 'none')]
+         got = {'H0': e0[e0.config == 'DR'].head_rmse_med.iloc[0],
+                'H1': e0[(e0.config == 'DR+1R') & (e0.env == 'E0')].head_rmse_med.iloc[0],
+                'H2': e0[(e0.config == 'DR+1R+DLP') & (e0.env == 'E0') & (e0.s_mode == 's_all')].head_rmse_med.iloc[0]}
+@@ -213,6 +376,7 @@
+             assert round(v, 2) == TABLE_I[(drive, arm)], (drive, arm, v)
+     R.to_csv(OUT / 'runs.csv', index=False, float_format='%.6g')
+     pd.DataFrame(per).to_csv(OUT / 'runs_per_seed.csv', index=False, float_format='%.6g')
++    pd.DataFrame(rep).to_csv(OUT / 'replay_per_seed.csv', index=False, float_format='%.6g')
+     lay = pd.DataFrame([dict(layout=k, anchor=j + 1, x_m=p[0], y_m=p[1]) for k, v in LAYOUTS.items() for j, p in enumerate(v)])
+     lay.to_csv(OUT / 'layouts.csv', index=False, float_format='%.4f')
+     noise = pd.DataFrame([dict(drive=d, range_res_mean_m=D['res_mean'], range_res_std_m=D['res_std'],
+@@ -221,7 +385,7 @@
+                                duration_s=D['dur']) for d, D in DATA.items()])
+     noise.to_csv(OUT / 'noise_stats.csv', index=False, float_format='%.6g')
+     inp = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((HERE / 'c6_snapshot').rglob('*')) if p.is_file()}
+-    json.dump(dict(inputs_sha256=inp, n_runs=len(R), table_I_reproduced=True, nlos=NLOS,
++    json.dump(dict(inputs_sha256=inp, n_runs=len(R), table_I_reproduced=a.suite in ('original', 'cross') and not a.design, argv=sys.argv[1:], nlos=NLOS,
+                    ceiling=dict(x=CEIL_X, y=CEIL_Y, min_sep_m=MIN_SEP, n_random=N_RND),
+                    numpy=np.__version__, pandas=pd.__version__, runtime_s=round(time.time() - t, 1)),
+               open(OUT / 'receipt.json', 'w'), indent=1)

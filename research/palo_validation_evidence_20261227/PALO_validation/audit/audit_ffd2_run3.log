@@ -1,0 +1,32 @@
+['e_A', 'e_B', 'e_D', 'e_F', 'e_X'] ['s_A', 's_B', 's_D', 's_F', 's_X']
+           e_A     e_B     e_D     e_F     e_X
+route                                         
+B       0.2053  0.3085  0.2643  0.2713  0.2804
+Loop    0.2325  0.2842  0.2493  0.2953  0.2857
+Zigzag  0.3123  0.3165  0.2871  0.3417  0.3809
+port-swap (s_meas + s_pred) RMSE
+          s_A    s_B    s_D    s_F    s_X
+route                                    
+B       1.669  1.484  1.625  1.643  1.656
+Loop    1.666  1.524  1.646  1.637  1.661
+Zigzag  0.780  0.731  0.746  0.725  0.756
+s_meas mean {'B': 0.447, 'Loop': 0.46, 'Zigzag': 0.195} {'s_A': np.float64(0.432), 's_B': np.float64(0.437), 's_D': np.float64(0.36), 's_F': np.float64(0.376), 's_X': np.float64(0.43)}
+cond   A  A_mc  B  B_mc  C  C_mc  D  D_mc  E  E_mc  F  F_mc  G  G_mc  X  X_mc
+G5_H1  1     1  1     1  1     1  1     1  1     1  1     1  1     1  1     1
+G5_H2  0     0  0     0  0     0  0     0  0     0  0     0  0     0  0     0
+contrast   held  gap_from  gap_to  tol
+     F-D   Loop      4.18    7.93 0.80
+     F-D Zigzag      4.22    6.08 0.50
+     F-D      B      5.66    8.99 0.57
+     F-A   Loop      1.80    7.93 0.80
+     F-A Zigzag      4.58    6.08 0.50
+     F-A      B      3.50    8.99 0.57
+     G-F   Loop      7.93    7.21 0.80
+     G-F Zigzag      6.08    5.99 0.50
+     G-F      B      8.99    8.65 0.57
+     X-A   Loop      1.80    6.10 0.80
+     X-A Zigzag      4.58    6.82 0.50
+     X-A      B      3.50    7.23 0.57
+     F-X   Loop      6.10    7.93 0.80
+     F-X Zigzag      6.82    6.08 0.50
+     F-X      B      7.23    8.99 0.57

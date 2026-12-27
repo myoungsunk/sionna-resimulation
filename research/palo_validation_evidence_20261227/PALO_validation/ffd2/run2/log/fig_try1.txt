@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "D:\SLAM_bot\PALO_validation\ffd2\run2\scripts\fig.py", line 4, in <module>
+    RUN = Path(__file__).resolve().parents[1]; ROUTES = ['Loop', 'Zigzag', 'B']; T = pd.read_csv(RUN/'out/resid_slots.csv.gz'); X = pd.read_csv(RUN/'out/resid_dx025.csv')
+                                                                                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\io\parsers\readers.py", line 1026, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\io\parsers\readers.py", line 620, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\io\parsers\readers.py", line 1620, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\io\parsers\readers.py", line 1880, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\site-packages\pandas\io\common.py", line 765, in get_handle
+    handle = gzip.GzipFile(  # type: ignore[assignment]
+        filename=handle,
+        mode=ioargs.mode,
+        **compression_args,
+    )
+  File "C:\Users\Myoungsun Kim\AppData\Local\Programs\Python\Python313\Lib\gzip.py", line 205, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\SLAM_bot\\PALO_validation\\ffd2\\run2\\out\\resid_slots.csv.gz'

@@ -1,0 +1,268 @@
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/runners/r30_truth.sh work/round9/runners/r30_truth.sh
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/runners/r30_truth.sh	2026-12-24 17:43:03.304505700 +0900
++++ work/round9/runners/r30_truth.sh	2026-12-24 17:52:36.311768000 +0900
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ r=$1
+-cd /home/user/work/stage/code
+-export BC2_ROOT=/home/user/work/r30_root WORK=/home/user/work/r30_work PYTHONPATH=/home/user/work/stage/code
+-python3 short_routes/mkscans.py $r > /home/user/work/r30_work/log_$r.txt 2>&1 && python3 mapicp.py $r >> /home/user/work/r30_work/log_$r.txt 2>&1
+-echo "exit $?" >> /home/user/work/r30_work/log_$r.txt
++cd D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/code
++export BC2_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work PYTHONPATH=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/code
++python3 short_routes/mkscans.py $r > D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/log_$r.txt 2>&1 && python3 mapicp.py $r >> D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/log_$r.txt 2>&1
++echo "exit $?" >> D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/log_$r.txt
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run9.sh work/round9/runners/run9.sh
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run9.sh	2026-12-24 17:43:03.304505700 +0900
++++ work/round9/runners/run9.sh	2026-12-24 17:52:36.318795200 +0900
+@@ -1,3 +1,3 @@
+ #!/bin/bash
+-export EQ5_DATA=/home/user/work/stage/eq5 WORK=/home/user/work/bc2_work BC2_ROOT=/home/user/work/stage/inputs
+-python3 /home/user/work/r30w/r9/run9.py $1 > /home/user/work/r30_work/r9_$1.txt 2>&1
++export EQ5_DATA=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/eq5 WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work BC2_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs
++python3 D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/run9.py $1 > D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/r9_$1.txt 2>&1
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run_v4_r30.sh work/round9/runners/run_v4_r30.sh
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run_v4_r30.sh	2026-12-24 17:43:03.305504700 +0900
++++ work/round9/runners/run_v4_r30.sh	2026-12-24 17:52:36.327427000 +0900
+@@ -1,3 +1,3 @@
+ #!/bin/bash
+-export BC2_ROOT=/home/user/work/stage/inputs BC2_WORK=/home/user/work/bc2_work R30_ROOT=/home/user/work/r30_root R30_WORK=/home/user/work/r30_work EQ5_DATA=/home/user/work/stage/eq5 WORK=/home/user/work/bc2_work
+-python3 /home/user/work/r30w/run_v4_r30.py /home/user/work/code_r30 $1 > /home/user/work/r30_work/v4_$1.txt 2>&1; echo "exit $?" >> /home/user/work/r30_work/v4_$1.txt
++export BC2_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs BC2_WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work R30_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root R30_WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work EQ5_DATA=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/eq5 WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work
++python3 D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/run_v4_r30.py D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30 $1 > D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/v4_$1.txt 2>&1; echo "exit $?" >> D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/v4_$1.txt
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run_var_r30.sh work/round9/runners/run_var_r30.sh
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/runners/run_var_r30.sh	2026-12-24 17:43:03.305504700 +0900
++++ work/round9/runners/run_var_r30.sh	2026-12-24 17:52:36.335910400 +0900
+@@ -1,4 +1,4 @@
+ #!/bin/bash
+-cd /home/user/work
+-export BC2_ROOT=/home/user/work/stage/inputs BC2_WORK=/home/user/work/bc2_work R30_ROOT=/home/user/work/r30_root R30_WORK=/home/user/work/r30_work EQ5_DATA=/home/user/work/stage/eq5 WORK=/home/user/work/bc2_work
+-python3 r30w/run_var_r30.py /home/user/work/code_r30 $1 > r30_work/var_$1.txt 2>&1
++cd D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work
++export BC2_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs BC2_WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work R30_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root R30_WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work EQ5_DATA=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/eq5 WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work
++python3 r30w/run_var_r30.py D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30 $1 > r30_work/var_$1.txt 2>&1
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/runners/runskf.sh work/round9/runners/runskf.sh
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/runners/runskf.sh	2026-12-24 17:43:03.306506300 +0900
++++ work/round9/runners/runskf.sh	2026-12-24 17:52:36.342427300 +0900
+@@ -1,3 +1,3 @@
+ #!/bin/bash
+-export EQ5_DATA=/home/user/work/stage/eq5 WORK=/home/user/work/bc2_work BC2_ROOT=/home/user/work/stage/inputs
+-python3 /home/user/work/r30w/r9/run_skf.py $1 > /home/user/work/r30_work/skf_$1.txt 2>&1
++export EQ5_DATA=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/eq5 WORK=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work BC2_ROOT=D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs
++python3 D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/run_skf.py $1 > D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/skf_$1.txt 2>&1
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/decomp.py work/round9/scripts/r9/decomp.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/decomp.py	2026-12-24 17:43:03.322983200 +0900
++++ work/round9/scripts/r9/decomp.py	2026-12-24 17:52:36.127937500 +0900
+@@ -1,6 +1,6 @@
+-import os,sys; CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++import os,sys; CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(src)
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ # packet noise per pose
+ w=T[np.isfinite(T.s)].groupby(['new_name','rf_dir']).agg(v=('s','var'),n=('s','size'),dx=('dx','first')).reset_index(); w['z']=zidx(w.dx)
+ for kind in ['M4','M5']:
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/design.py work/round9/scripts/r9/design.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/design.py	2026-12-24 17:43:03.323619800 +0900
++++ work/round9/scripts/r9/design.py	2026-12-24 17:52:36.145104100 +0900
+@@ -1,7 +1,7 @@
+ import os,sys
+-CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(compile(src,'run_v4.py','exec'))
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ P22=positions(True); dxs=[ST.set_index('station').loc[m,'dx'].mean() for m in P22]
+ print('P22 dx',np.round(dxs,2))
+ def pick(vals): return [P22[int(np.argmin(np.abs(np.array(dxs)-v)))] for v in vals]
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/gate9.py work/round9/scripts/r9/gate9.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/gate9.py	2026-12-24 17:43:03.323619800 +0900
++++ work/round9/scripts/r9/gate9.py	2026-12-24 17:52:36.154736900 +0900
+@@ -1,6 +1,6 @@
+-import os,sys; CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++import os,sys; CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(src)
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ import load
+ D=subsets()
+ for k,v in D.items(): print(k,len(v),[round(ST.set_index('station').loc[m,'dx'].mean(),2) for m in v])
+@@ -23,7 +23,7 @@
+ print('kappa_sweep: pairs',len(A),'rho %.4f kappa %.3f'%(rho_sw,(1+rho_sw)/(1-rho_sw)))
+ # kappa heldout drives
+ P=[]; 
+-load.ROOT='/home/user/work/sr_root'; os.environ['WORK']='/home/user/work/sr_work'
++load.ROOT='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/sr_root'; os.environ['WORK']='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/sr_work'
+ for run in ['A1_R19B','A2_R19B','A2_R20','S1_R18','S2_R18']:
+     Tr,_=truth(run); X=txn(run); a,b=m5_resid(Tr,X,xmax=6.0); r=np.corrcoef(a,b)[0,1]; P.append(np.c_[a,b])
+     print(run,'pairs',len(a),'rho %.4f kappa %.3f'%(r,(1+r)/(1-r)),'truth x %.2f..%.2f'%(Tr.x.min(),Tr.x.max()))
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/gate_skf.py work/round9/scripts/r9/gate_skf.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/gate_skf.py	2026-12-24 17:43:03.324150900 +0900
++++ work/round9/scripts/r9/gate_skf.py	2026-12-24 17:52:36.171519200 +0900
+@@ -1,6 +1,6 @@
+-import os,sys; CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++import os,sys; CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(src)
+-exec(open('/home/user/work/r30w/r9/skf.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/skf.py').read())
+ import load
+ run='C2'; U=inputs(run); Tr,_=truth(run); X=txn(run); X=X[X.ok==True].copy(); X.loc[X.pair_leg!='A','range_direct_m']=np.nan
+ t0=max(X.t.min(),Tr.t.min())-0.5; t1=min(X.t.max(),Tr.t.max()); M=Model4(ST,'M4','elev')
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/lx.py work/round9/scripts/r9/lx.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/lx.py	2026-12-24 17:43:03.324150900 +0900
++++ work/round9/scripts/r9/lx.py	2026-12-24 17:52:36.181168200 +0900
+@@ -1,6 +1,6 @@
+-import os,sys; CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++import os,sys; CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(src)
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ grid=np.arange(0,360,10)
+ for kind in ['M4','M5']:
+     E={}
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/run9.py work/round9/scripts/r9/run9.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/run9.py	2026-12-24 17:43:03.324671200 +0900
++++ work/round9/scripts/r9/run9.py	2026-12-24 17:52:36.191726900 +0900
+@@ -1,7 +1,7 @@
+ import os,sys
+-CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(compile(src,'run_v4.py','exec'))
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ import load
+ KSRC={'sweep':7.803,'heldout':12.119}   # from gate9.py (pre-registered rules)
+ def own_kappa(Tr,X):
+@@ -13,7 +13,7 @@
+     STs=make_ST(m); z4,rr=loso_sub(STs,'M4'); z5,_=loso_sub(STs,'M5'); SUB[k]=(STs,{'M4':z4,'M5':z5},rr)
+     print(k,len(STs),'Rss M4',np.sqrt(z4).round(3),'M5',np.sqrt(z5).round(3),'Rrr',np.sqrt(rr).round(3),'b',Model4(STs,'M4','elev').c.round(3),flush=True)
+ run=sys.argv[1]; r13=run in('B','C2')
+-load.ROOT='/home/user/work/stage/inputs' if r13 else '/home/user/work/r30_root'; os.environ['WORK']='/home/user/work/bc2_work' if r13 else '/home/user/work/r30_work'
++load.ROOT='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root'; os.environ['WORK']='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work'
+ U=inputs(run); Tr,delta=truth(run); X=txn(run); X=X[X.ok==True].copy(); kap_own=own_kappa(Tr,X)
+ X.loc[X.pair_leg!='A','range_direct_m']=np.nan
+ t0=max(X.t.min(),Tr.t.min())-0.5; t1=min(X.t.max(),Tr.t.max())
+@@ -26,4 +26,4 @@
+         rows.append(dict(run=run,subset=sk,n_st=len(STs),arm=arm,model=mk if arm=='H2' else '-',kappa_src=kk or '-',kappa_s=ka,
+             head_rmse_deg=per.head_rmse.median(),head_p95_deg=per.head_p95.median(),xy_rmse_cm=100*per.xy_rmse.median(),mirror_seeds=int(per.mirror.sum()),nees3=per.nees3.median()))
+         q=rows[-1]; print(run,sk,arm,q['model'],q['kappa_src'],'%.3f deg %.2f cm mirror %d'%(q['head_rmse_deg'],q['xy_rmse_cm'],q['mirror_seeds']),flush=True)
+-    pd.DataFrame(rows).round(4).to_csv(f'/home/user/work/r30_work/out/ekf_r9_{run}.csv',index=False)
++    pd.DataFrame(rows).round(4).to_csv(f'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/out/ekf_r9_{run}.csv',index=False)
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/run_skf.py work/round9/scripts/r9/run_skf.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/run_skf.py	2026-12-24 17:43:03.388308200 +0900
++++ work/round9/scripts/r9/run_skf.py	2026-12-24 17:52:36.204363900 +0900
+@@ -1,7 +1,7 @@
+ import os,sys
+-CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(compile(src,'run_v4.py','exec'))
+-exec(open('/home/user/work/r30w/r9/skf.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/skf.py').read())
+ import load
+ # --- pre-registered sweep-only parameters (round 10 notes) ---
+ w=T[np.isfinite(T.s)].groupby(['new_name','rf_dir']).s.var().rename('v').reset_index()
+@@ -17,7 +17,7 @@
+     print(kind,{k:(np.round(v,4) if isinstance(v,np.ndarray) else round(v,4)) for k,v in PAR[kind].items()},'check B vs ZS-SIG_SP^2',np.round(ZS[kind]-SIG_SP**2,4),flush=True)
+ KSW=7.803
+ run=sys.argv[1]; r13=run in('B','C2')
+-load.ROOT='/home/user/work/stage/inputs' if r13 else '/home/user/work/r30_root'; os.environ['WORK']='/home/user/work/bc2_work' if r13 else '/home/user/work/r30_work'
++load.ROOT='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root'; os.environ['WORK']='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work'
+ U=inputs(run); Tr,delta=truth(run); X=txn(run); X=X[X.ok==True].copy()
+ Xs=X[np.isfinite(X.s)].sort_values('t'); xx,pp=(np.interp(Xs.t,Tr.t,v) for v in (Tr.x,Tr.yaw)); e=Xs.s.values-Model(ST,'M5').hs(xx,pp)[0]
+ rho=np.corrcoef(e[:-1],e[1:])[0,1]; kap_own=(1+rho)/(1-rho)
+@@ -38,4 +38,4 @@
+         rows.append(dict(run=run,model=mk,arm=name,kappa_own=kap_own,head_rmse_deg=per.head_rmse.median(),head_p95_deg=per.head_p95.median(),
+             xy_rmse_cm=100*per.xy_rmse.median(),nees3=per.nees3.median(),mirror_seeds=int(per.mirror.sum()),nis_s=nis))
+         q=rows[-1]; print(run,mk,name,'%.3f deg %.2f cm nees3 %.2f nis_s %.2f mirror %d'%(q['head_rmse_deg'],q['xy_rmse_cm'],q['nees3'],q['nis_s'],q['mirror_seeds']),flush=True)
+-    pd.DataFrame(rows).round(4).to_csv(f'/home/user/work/r30_work/out/ekf_skf_{run}.csv',index=False)
++    pd.DataFrame(rows).round(4).to_csv(f'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work/out/ekf_skf_{run}.csv',index=False)
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/skf_stats.py work/round9/scripts/r9/skf_stats.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/skf_stats.py	2026-12-24 17:43:03.389354800 +0900
++++ work/round9/scripts/r9/skf_stats.py	2026-12-24 17:52:36.245007000 +0900
+@@ -1,6 +1,6 @@
+-import os,sys; CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++import os,sys; CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(src)
+-exec(open('/home/user/work/r30w/r9/sub.py').read())
++exec(open('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/r9/sub.py').read())
+ for kind in ['M4','M5']:
+     rows=[]
+     for i,r in ST.iterrows():
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/zfrac.py work/round9/scripts/r9/zfrac.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/r9/zfrac.py	2026-12-24 17:43:03.389863300 +0900
++++ work/round9/scripts/r9/zfrac.py	2026-12-24 17:52:36.270320600 +0900
+@@ -1,9 +1,9 @@
+ import os,sys
+-CODE='/home/user/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
++CODE='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30'; sys.path.insert(0,CODE); os.chdir(CODE)
+ src=open('run_v4.py').read().split('rows=[]\nfor run')[0]; __file__=os.path.join(CODE,'run_v4.py'); exec(compile(src,'run_v4.py','exec'))
+ import load
+ for run in ['B','C2','b_loop3_rf','b_seam055_rf','c2a_rf','c2s_rf','c2t_rf','c2orig_rf']:
+-    r13=run in('B','C2'); load.ROOT='/home/user/work/stage/inputs' if r13 else '/home/user/work/r30_root'; os.environ['WORK']='/home/user/work/bc2_work' if r13 else '/home/user/work/r30_work'
++    r13=run in('B','C2'); load.ROOT='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/inputs' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root'; os.environ['WORK']='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/bc2_work' if r13 else 'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_work'
+     Tr,_=truth(run); X=txn(run); X=X[X.ok==True]; X=X[(X.t>=Tr.t.min())&(X.t<=Tr.t.max())]
+     dx=np.interp(X.t,Tr.t,Tr.x)-AXd; dy=np.interp(X.t,Tr.t,Tr.y)-AYd; z=zidx(dx)
+     yaw=np.rad2deg(np.interp(X.t,Tr.t,Tr.yaw))%180
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/run_var_r30.py work/round9/scripts/run_var_r30.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/run_var_r30.py	2026-12-24 17:43:03.390895500 +0900
++++ work/round9/scripts/run_var_r30.py	2026-12-24 17:52:36.287623100 +0900
+@@ -12,7 +12,7 @@
+     xx,pp=(np.interp(X.t,Tr.t,v) for v in (Tr.x,Tr.yaw)); e=X.s.values-Model(ST,'M5').hs(xx,pp)[0]
+     rho=np.corrcoef(e[:-1],e[1:])[0,1]; return rho,(1+rho)/(1-rho)
+ R2={}
+-for f in ('/home/user/work/r30w/route_start_times_fd350ad.csv',os.path.join(CODE,'short_routes/route_start_times.csv')):
++for f in ('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/round9/scripts/route_start_times_fd350ad.csv',os.path.join(CODE,'short_routes/route_start_times.csv')):
+     for _,r in pd.read_csv(f).iterrows(): R2.setdefault(r.run,r.r2_mono)
+ VARS={'kap1':['H2'],'dyf1':['H2'],'r2':['H0','H1','H2'],'legAB':['H1','H2'],'strong':['H1','H2']}
+ rows=[]; RUNS=sys.argv[2].split(','); VSEL=sys.argv[3].split(',') if len(sys.argv)>3 else list(VARS)
+diff -ru dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/starts_r30.py work/round9/scripts/starts_r30.py
+--- dl/round9/research/awpl_r30_m4_sweep_20261214/scripts/starts_r30.py	2026-12-24 17:43:03.391412600 +0900
++++ work/round9/scripts/starts_r30.py	2026-12-24 17:52:36.304644400 +0900
+@@ -1,8 +1,8 @@
+ """route_start_times rows for the R30 runs, with the fd350ad r2derive functions (events.jsonl ROUTE_PHASE).
+ k = R2 step end (R2 = start of step k+1). Precedent k from RERUN_PLAN 2.2 where the route matches; new C2 variants: body start."""
+ import os,sys,json,numpy as np,pandas as pd
+-sys.path.insert(0,'/home/user/work/code_r30/rs'); from r2derive import clockfit,utc,step_start_events
+-root='/home/user/work/r30_root'
++sys.path.insert(0,'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30/rs'); from r2derive import clockfit,utc,step_start_events
++root='D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/r30_root'
+ # run: (plan_name, R2 step end k, R1/alt step end or None, route_complete (README), note)
+ RUNS={'b_seam055_rf':('R30 b_seam055',5,None,True,'precedent B_SEAM055_R20 k=5'),
+       'b_loop3_rf':('R30 b_loop3',5,4,False,'precedent R13 b_loop3 k=5, R1 k=4'),
+@@ -17,4 +17,4 @@
+     rows.append(dict(run=run,plan_name=pn,date='2026-12-13',p01_utc=f(P01,W),r2_utc=f(R2,W),r1_utc=(f(R1,W) if k1 else ''),r2_step_end=k,
+         r2_plan_utc='',r2_minus_plan_s=np.nan,source='events.jsonl ROUTE_PHASE',p01_mono=round(P01,3),r2_mono=round(R2,3),
+         r1_mono=(round(R1,3) if k1 else np.nan),entry_s=round(R2-P01,1),route_complete=rc,diagnostic=False,note=note))
+-D=pd.DataFrame(rows); D.to_csv('/home/user/work/code_r30/short_routes/route_start_times.csv',index=False); print(D.drop(columns='note').to_string())
++D=pd.DataFrame(rows); D.to_csv('D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/code_r30/short_routes/route_start_times.csv',index=False); print(D.drop(columns='note').to_string())
+diff -ru dl/code/research/awpl_meas_ekf_bc2_20261211/short_routes/route_start_times.csv work/code_r30/short_routes/route_start_times.csv
+--- dl/code/research/awpl_meas_ekf_bc2_20261211/short_routes/route_start_times.csv	2026-12-24 17:43:00.145092900 +0900
++++ work/code_r30/short_routes/route_start_times.csv	2026-12-24 17:50:28.231661600 +0900
+@@ -1,10 +1,7 @@
+-run,plan_name,date,p01_utc,r2_utc,r1_utc,r2_step_end,r2_plan_utc,r2_minus_plan_s,source,p01_mono,r2_mono,r1_mono,entry_s,route_complete,diagnostic
+-B,R13 b_loop3,2026-12-10,17:18:26.01,17:20:28.39,17:20:01.75,5,17:20:28.36,-0.03,/cmd_vel step proxy,23798.461,23920.842,23894.207,122.4,,False
+-C2,R13 c2_zigzag3,2026-12-10,17:54:13.28,17:54:23.41,,1,,,/cmd_vel step proxy,25945.733,25955.867,,10.1,,False
+-S1_R18,R18 s1_bs1,2026-12-11,02:10:32.34,02:13:09.88,,6,02:13:09.84,-0.04,events.jsonl ROUTE_PHASE,6080.133,6237.668,,157.5,True,False
+-S2_R18,R18 s2_dm1,2026-12-11,02:31:56.92,02:33:15.34,,2,02:33:15.29,-0.05,events.jsonl ROUTE_PHASE,7364.707,7443.13,,78.4,False,True
+-A1_R19B,R19B a1_stream,2026-12-11,03:27:21.61,03:28:27.03,,3,03:28:26.99,-0.04,events.jsonl ROUTE_PHASE,10689.398,10754.815,,65.4,True,False
+-A2_R19B,R19B a2_stream,2026-12-11,03:51:27.64,03:52:29.65,,3,03:52:29.62,-0.04,events.jsonl ROUTE_PHASE,12135.43,12197.441,,62.0,False,True
+-A2_R20,R20 a2_stream,2026-12-11,04:17:09.92,04:18:14.03,04:17:49.82,3,04:18:14.01,-0.02,events.jsonl ROUTE_PHASE,13677.715,13741.818,13717.608,64.1,False,False
+-C2S_R20,R20 c2s,2026-12-11,04:50:19.56,04:50:28.81,,1,,,events.jsonl ROUTE_PHASE,15667.347,15676.602,,9.3,False,False
+-B_SEAM055_R20,R20 b_seam055,2026-12-11,08:23:28.14,08:25:35.53,,5,08:25:35.49,-0.05,events.jsonl ROUTE_PHASE,28455.928,28583.324,,127.4,,False
++run,plan_name,date,p01_utc,r2_utc,r1_utc,r2_step_end,r2_plan_utc,r2_minus_plan_s,source,p01_mono,r2_mono,r1_mono,entry_s,route_complete,diagnostic,note
++b_seam055_rf,R30 b_seam055,2026-12-13,15:03:29.85,15:05:38.14,,5,,,events.jsonl ROUTE_PHASE,14659.601,14787.897,,128.3,True,False,precedent B_SEAM055_R20 k=5
++b_loop3_rf,R30 b_loop3,2026-12-13,16:07:12.61,16:09:08.75,16:08:46.87,5,,,events.jsonl ROUTE_PHASE,18482.37,18598.508,18576.629,116.1,False,False,"precedent R13 b_loop3 k=5, R1 k=4"
++c2s_rf,R30 c2s,2026-12-13,17:31:31.66,17:31:39.08,,1,,,events.jsonl ROUTE_PHASE,23541.413,23548.832,,7.4,True,False,precedent C2S_R20 k=1 (first rotation end)
++c2orig_rf,R30 c2_zigzag (orig),2026-12-13,17:53:06.14,17:53:16.78,,1,,,events.jsonl ROUTE_PHASE,24835.9,24846.536,,10.6,False,False,precedent R13 c2_zigzag3 k=1
++c2a_rf,R30 c2a,2026-12-13,17:08:59.25,17:09:59.75,17:09:13.87,3,,,events.jsonl ROUTE_PHASE,22189.007,22249.503,22203.624,60.5,True,False,new route: R2 = zigzag body start (k=3); alt = first rotation end (k=1) in r1 slot
++c2t_rf,R30 c2t,2026-12-13,16:48:23.48,16:49:25.95,16:48:47.20,4,,,events.jsonl ROUTE_PHASE,20953.24,21015.701,20976.954,62.5,False,False,new route: R2 = zigzag body start (k=4); alt = first rotation end (k=2) in r1 slot
+diff -ru dl/code/research/awpl_meas_ekf_bc2_20261211/short_routes/mkscans.py work/stage/code/short_routes/mkscans.py
+--- dl/code/research/awpl_meas_ekf_bc2_20261211/short_routes/mkscans.py	2026-12-24 17:43:00.143512900 +0900
++++ work/stage/code/short_routes/mkscans.py	2026-12-24 17:52:36.349944900 +0900
+@@ -1,5 +1,5 @@
+ import sys,pickle,os
+-sys.path.insert(0,'/home/claude/meas'); from load import scans,lidar,wmm
++sys.path.insert(0,'D:/SLAM_bot/research/palo_revalidation_20261224/out/B/work/stage/code'); from load import scans,lidar,wmm
+ for r in sys.argv[1:]:
+     S=scans(r); pickle.dump(S,open(f'{os.environ["WORK"]}/scans_{r}.pkl','wb'))
+     L=lidar(r); print(r,'scans',len(S),'lidar rows',len(L),'ok',int(L.ok.sum()),'x range %.2f..%.2f y %.2f..%.2f'%(L.fx.min(),L.fx.max(),L.fy.min(),L.fy.max()),'wmm',wmm(r),flush=True)

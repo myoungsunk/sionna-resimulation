@@ -1,0 +1,62 @@
+bound: 105 cases, max |kit-independent| = 1.776e-15
+0.05^(1/58),(1/59) 0.9496606616695799 0.950492390111773
+K 1 min visits/stratum 59
+K 2 min visits/stratum 72
+K 6 min visits/stratum 94
+K 40 min visits/stratum 131
+K 200 min visits/stratum 162
+kit at exactly n=59, k=n certified: True  n=58: False
+exact single-item coverage, minimum over p grid incl. discontinuities 0.950000000917109
+MC single n=59 p=0.95 coverage 0.9516 +- 0.0009
+MC single n=59 p=0.9491 coverage 0.9550 +- 0.0009
+MC single n=120 p=0.97 coverage 0.9737 +- 0.0007
+MC single n=120 p=0.95 coverage 0.9841 +- 0.0005
+MC single n=300 p=0.95 coverage 0.9652 +- 0.0008
+MC family K=6 n=94: P(any false cert) independent 0.0473, fully dependent strata 0.0079 (<=0.05)
+MC family K=6 n=150: P(any false cert) independent 0.0237, fully dependent strata 0.0040 (<=0.05)
+MC family K=40 n=131: P(any false cert) independent 0.0475, fully dependent strata 0.0012 (<=0.05)
+MC through evaluate(): false family certification rate 0.022 (1500 trials)
+fuzz 120 random trials, disagreements with independent evaluator: 0
+--- potential silent passes
+                                                          case                                   expect                                                                      got
+0                                                        clean                                      1,1                                                     coverage=1.000,1.000
+1                                         NaN metric one visit  strata a/0 L1 fails or tolerates 1 fail                                                     coverage=0.750,1.000
+2                                              all metrics NaN                                        0                                                     coverage=0.000,0.000
+3                                                   inf metric                                        0                                                     coverage=0.000,0.000
+4                                              negative metric                                        0                                                     coverage=0.000,0.000
+5                                                  text metric                                        0                                                     coverage=0.000,0.000
+6                                        duplicate outcome key                                    error                             ValueError: Empty, duplicate or missing keys
+7                                         duplicate roster key                                    error                             ValueError: Empty, duplicate or missing keys
+8                                                      NaN key                                    error                             ValueError: Empty, duplicate or missing keys
+9                                              unpaired roster                                    error                                       ValueError: Outcomes not in roster
+10                                       outcome not in roster                                    error                                       ValueError: Outcomes not in roster
+11                                               short samples                                        0                                                     coverage=0.000,0.000
+12                                               extra samples                                        0                                                     coverage=0.000,0.000
+13                                                 no outcomes                                        0                                                     coverage=0.000,0.000
+14                                            unvisited cell b                                     0.25                                                     coverage=0.250,0.250
+15                                      unvisited heading a/90                                     0.75                                                     coverage=0.750,0.750
+16                                                   n=30 only                                        0                                                     coverage=0.000,0.000
+17                                                         k=0                                        0                                                     coverage=0.000,0.000
+18                                         all_valid=True bool                                        1                                                     coverage=1.000,1.000
+19                                           all_valid='1' str                                    0/err                                                     coverage=0.000,0.000
+20                                               threshold NaN                                    0/err                                                     coverage=0.000,0.000
+21                                                   alpha NaN                                    error                                                ValueError: Invalid rates
+22                                                p_required=1                                        0                                                     coverage=0.000,0.000
+23                                       area mismatch in cell                                    error                                                 ValueError: Invalid area
+24                                                    area NaN                                    error                                                 ValueError: Invalid area
+25                                                  k_active>N                                    error  TypeError: ufunc 'isfinite' not supported for the input types, and the 
+26                     SILENT? max_position_m=Infinity in json                                    error                                                     coverage=1.000,1.000
+27                SILENT? task limit key misspelled (max_task)                            error or fail                                                     coverage=1.000,1.000
+28                          SILENT? same visit relabelled 1/01                                    error                                                     coverage=1.000,1.000
+29                                              failing cell b                                   L1 .25                                                     coverage=0.250,1.000
+30  SILENT? failing cell b deleted from domain+roster+outcomes                             undetectable                                                     coverage=1.000,1.000
+31              SILENT? expected_samples cut to 1 and actual 1                             undetectable                                                     coverage=1.000,1.000
+32                               K=6, n=94 all pass (needs 94)                                      1,1                                                     coverage=1.000,1.000
+33                                                   K=6, n=80                                      0,0                                                     coverage=0.000,0.000
+34       SILENT? same n=80 but drop layout L2 afterwards (K=3)                             undetectable                                                           coverage=1.000
+35                  layouts.csv carries extra column worst_lcb                                      1,1                                                                coverage=
+
+real	0m43.453s
+user	0m0.000s
+sys	0m0.077s
+exit=0
