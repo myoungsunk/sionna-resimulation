@@ -110,4 +110,4 @@ Heading RMSE (deg) / position RMSE (cm). 3개 열은 12개 조합의 median.
 
 6개 주행 입력은 `inputs_r30/`(commit 1690fb5 rosbag과 fd350ad의 map ICP, PRIMARY s는 a2e46e62)이고 `build_r30.py`로 만들었습니다. 같은 절차로 만든 Loop는 논문 입력과 U, s, 거리가 같고 기준 자세 차이는 5e-6 m 이하입니다. B는 4d93b472의 B.npz입니다. 실행: `other_drives.py`, `routes.py`, `palo_diff.py`, `plot_drives.py`.
 
-`sim_grid_los.csv.gz`는 commit a0274f1의 LoS-FFD 격자입니다. GitHub에는 올리지 않았습니다.
+`sim_grid_los.csv.gz`는 commit a0274f1의 LoS-FFD 격자입니다. 이 폴더는 2026-12-27에 GitHub 브랜치 `claude/project-thread-3l9a15`에 올렸습니다.
