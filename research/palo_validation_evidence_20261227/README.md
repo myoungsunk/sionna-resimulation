@@ -122,3 +122,12 @@ sha256sum -c SHA256SUMS
 - 주행 소프트웨어 수정 작업: `R49H_LINE_END_TAPER_WORK_20261222`, `R49I_GC_BEFORE_ARM_WORK_20261224`, `R49J_FREE_REAIM_WORK_20261224`, `FREE_ROUTE_R49J_20261225`, `FREE_ROUTE_RF_20261224`, `FREE_ROUTE_V4_PREP_20261224`, `FREE_ROUTE_V4_R49I_20261224`, `DRAW_ROUTE_20261224`, `DRAW_ROUTE_STUCK_20261224`, `DRAW_ROUTE_PIECE07_20261225`.
 - 다른 주행 원자료: `R49G_FIELD_20261222`(2.8 GB), `R49H_FIELD_20261222`(0.5 GB). 요청 범위(검증·감사 폴더)에 없어 열어 보지 않았다.
 - 이번 주 클라우드 분석은 `claude/project-thread-*` 브랜치에 이미 있다고 하여 다시 올리지 않았다.
+
+## 추가: 12월 22일 주행 원자료 R49G·R49H (Drive)
+
+원래 PC 경로는 `D:\SLAM_bot\artifacts\F6_LEFT_SWEEP_SHADOW_20261127\run3_fafb_20261128\fusion_fafb13_20261206\R49G_FIELD_20261222`와 `...\R49H_FIELD_20261222`이다. Drive 폴더 `PALO_VALIDATION_20261227_EVIDENCE`에 24개(약 1.05 GB)를 더 올렸다. 파일별 위치와 해시는 `manifest/MANIFEST_field_20261222_R49G_R49H.csv`에 있다.
+
+- `tars\*.tar.gz` 22개는 12월 24일 기록과 같은 방식으로, IP 주소가 든 파일을 빼고 다시 묶어 `<폴더>__<이름>.noip.tar.gz`로 올렸다. 남긴 파일은 원본 tar.gz 안의 내용과 sha256이 같다. 남긴 파일의 해시는 `week_20261221_27/fusion_fafb13_20261206/<폴더>/<이름>.members.sha256`, 뺀 파일은 같은 곳의 `<이름>.omitted.csv`에 있다. 뺀 파일은 모두 330개이고, `moves_*`와 `p01align_fail`에는 뺄 것이 없었다.
+- 그 밖의 파일 129개는 `<폴더>__files.tar` 두 개에 있다. 9개는 기존 브랜치에 이미 있어 다시 올리지 않았다.
+- 올리지 않은 것: `F6_R49G_PC_SOURCE.zip`, `F6_R49H_PC_SOURCE.zip`, 두 폴더의 `bloop\b_loop3_s006.json`·`s010`·`s020`(모두 IP 주소가 들어 있음), 그리고 `x\`(tar.gz를 PC에서 풀어 둔 사본). 목록은 `manifest/NOT_UPLOADED_SECURITY.csv`에 더했다.
+- 비밀번호, 토큰, 키 형식은 나오지 않았다.
