@@ -10,6 +10,7 @@ def line(name, sp, row, sk):
     e = sk-pred(sp)[row]; o = []
     for k in (1, 5, 10, 20): m = (row[k:] == row[:-k]) & np.isfinite(e[k:]*e[:-k]); o.append(np.corrcoef(e[k:][m], e[:-k][m])[0, 1])
     print(name, 'sweep corr at 1/5/10/20 packets', np.round(o, 2), '| r1^k', np.round([o[0]**k for k in (1, 5, 10, 20)], 2))
-line('measured', PO.s_PRIMARY.values, PK.pose_row.values, PK.s.values)
-for i in (0, 1): line(f'synthetic {i}', *synth(C, 'gen', i))
-for r in SPL: q = gen.slots(r); a = gen.acf(q.s.values-M_C6.hs(q.x.values, q.yaw.values), 25); print('measured drive', r, np.round(a[[1, 5, 10, 20]], 2))
+if __name__ == '__main__':
+  line('measured', PO.s_PRIMARY.values, PK.pose_row.values, PK.s.values)
+  for i in (0, 1): line(f'synthetic {i}', *synth(C, 'gen', i))
+  for r in SPL: q = gen.slots(r); a = gen.acf(q.s.values-M_C6.hs(q.x.values, q.yaw.values), 25); print('measured drive', r, np.round(a[[1, 5, 10, 20]], 2))
