@@ -1,0 +1,8 @@
+# B5 second set, levels fixed before results (2026-12-28 18:2x KST)
+Why: the literature check (rt_retrace_b5_literature_20261228/results/b5_literature.csv) confirms the noise levels (AoA 2.45 deg sd, range 3 cm sd) but not the two bias levels: 5.21 deg is an uncorrected error that already contains noise, and may be the LARGEST error (then rms .77 deg at 3 m, at most 1.55 deg); 5.91 cm is a mean range bias, not an rms that varies with angle. So no verdict "s wins over AoA or two tags" may rest on E2.
+ALREADY SEEN: first set (E0, E1, E2), and the earlier post hoc sweep in mean-absolute degrees for AoA (1-5.21).
+Set: same drives, 10 draws x 20 seeds, kappa 1, 10, 40 with the best one for the baseline, same verdict rule against measured s (2.903 deg).
+ AoA, tag side and anchor side: noise 2.45 deg + smooth angle-dependent bias with rms 0, .77, 1.0, 1.55, 2.0, 3.0, 4.0, 5.0, 6.05 deg.
+ Two tags, .16 and .30 m: noise 3 cm each + (a) smooth angle-dependent error of the range DIFFERENCE with rms 0, 1, 2, 4, 8.4 cm (8.4 = first set); (b) constant offset of the difference of 1, 2, 4 cm, sign random per draw (a common offset of both tags cancels).
+Reported: heading and position gain per level, verdict per level, and the CROSSING = level where the 8-drive mean heading gain changes sign (linear interpolation), with the verdict-change levels beside it. Which literature level applies is said in words, not chosen.
+Literature reference points: .77 / 1.55 deg if 5.21 / 8.46 is the largest error; total error 2.7-5.9 deg rms after a 4th-order polynomial calibration (DCOSS 2020), i.e. bias about 1.1-5.4 deg beside 2.45 deg noise.

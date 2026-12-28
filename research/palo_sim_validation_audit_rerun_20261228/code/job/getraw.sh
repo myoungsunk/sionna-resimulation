@@ -1,0 +1,4 @@
+cd /home/user/w/R; O=/home/user/w/raw
+for f in $(git ls-tree -r --name-only origin/data/r30-rf-raw-20261213 | grep -E "^[a-z0-9_]+_rf/collection/capture/.*tag_raw.rfb5$"); do d=${f%%_rf/*}; mkdir -p $O/$d; n=$(echo $f | grep -q piece && echo $f | sed -E 's#.*route_001\.(piece_[0-9]+)/.*#\1#' || echo piece_0001); git show origin/data/r30-rf-raw-20261213:$f | git lfs smudge > $O/$d/$n.rfb5; done
+for f in $(git ls-tree -r --name-only origin/data/b-c2-r13-20261211 | grep -E "(C2/collection|RECOVERY_B_R13_20261211/capture).*tag_raw.rfb5$"); do d=$(echo $f | grep -q /C2/ && echo Zigzag || echo B); mkdir -p $O/$d; n=$(echo $f | grep -q piece && echo piece_0002 || echo piece_0001); git show origin/data/b-c2-r13-20261211:$f | git lfs smudge > $O/$d/$n.rfb5; done
+mv $O/b_loop3 $O/Loop; echo RAWDONE; ls -la $O/*
