@@ -1,0 +1,3 @@
+from generalize import *
+p = fit1(('S', np.ones(n, bool))); c = (p[:20]+1j*p[20:]).reshape(2, 2, 5); d_ = np.einsum('abm,mn->abn', c, SW_.Ht); print('tag field change relative to the FFD, rms over out-zone poses:', np.round(np.sqrt((abs(d_)**2).mean((1, 2))/(abs(SW_.R)**2).mean((1, 2))), 2))
+s0 = SW_.pred('0', None); sS = SW_.pred('S', p); k = np.load('/home/user/w/cause/k.npz'); r = lambda e: np.sqrt(np.mean(e**2)).round(3); print('s change by the correction', r(sS-s0), '| s difference between the two FFD files (old, new)', r((k['newphys']-k['oldphys'])[sel]), '| new FFD four cells', axis(k['newphys'][sel]), 'old', axis(k['oldphys'][sel]), 'measured', axis(y))
