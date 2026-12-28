@@ -57,6 +57,6 @@ def job(j):
     e = s-M.hs(x, yaw); dh = (Mm.hs(x, yaw+.01)-Mm.hs(x, yaw-.01))/.02
     return L, dict(**key, dur=t[-1], rho=q.rho.mean(), e_rms=rms(e), noise=rms(s-m), form=rms(m-hm), coef=rms(M.hs(x, yaw)-hm), bias=float(np.nanmean(s-m)), V=np.interp(q.rho, kern2.GRID, V).mean(), mse=float(np.nanmean(e2)), kappa=K, lowsens=float((abs(dh) < .5).mean()))
 if __name__ == '__main__':
-    st = int(sys.argv[1]) if len(sys.argv) > 1 else 2; sweeps(); J = [(b, f, r) for b in range(6) for f in mr.FAMS for r in range(0, 20, st)]
+    st = int(sys.argv[1]) if len(sys.argv) > 1 else 2; sweeps(); J = [(b, f, r) for b in range(6) for f in mr.FAMS for r in range(int(sys.argv[2]) if len(sys.argv) > 2 else 0, 20, st)]
     with ProcessPoolExecutor(4) as ex_: R = list(ex_.map(job, J, chunksize=4))
-    pd.DataFrame([v for r in R for v in r[0]]).to_csv(O/'arms48.csv.gz', index=False, float_format='%.6g', compression=dict(method='gzip', mtime=0)); pd.DataFrame([r[1] for r in R]).to_csv(O/'inputs48.csv', index=False, float_format='%.5g')
+    pd.DataFrame([v for r in R for v in r[0]]).to_csv(O/f'arms48_{J[0][2]}.csv.gz', index=False, float_format='%.6g', compression=dict(method='gzip', mtime=0)); pd.DataFrame([r[1] for r in R]).to_csv(O/f'inputs48_{J[0][2]}.csv', index=False, float_format='%.5g')
