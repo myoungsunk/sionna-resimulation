@@ -1,0 +1,14 @@
+"""Verdicts of the rules file and per-pose tables. judge.py outdir"""
+import sys, numpy as np, pandas as pd; O = sys.argv[1]; V = '/home/user/w/v/'; S = pd.read_csv(V+'sample.csv'); z = S.zone.to_numpy(); L = lambda t: np.load(V+f's_{t}.npy'); rm = lambda x: float(np.sqrt(np.mean(np.square(x)))); b = L('base'); T = S.copy()
+def line(n, d, lim=''): print(f'{n:44s} rms %.5f zones %s p99 %.4f max %.4f' % (rm(d), [round(rm(d[z == q]), 4) for q in range(3)], np.quantile(abs(d), .99), abs(d).max()), lim)
+e = b[:, 2]-S.s_stored.to_numpy(); line('T1 re-traced minus stored (33)', e, 'PASS' if abs(e).max() <= 1e-3 else 'FAIL (limit .001), poses over it: %d' % (abs(e) > 1e-3).sum())
+ok = lambda d: 'NEGLIGIBLE' if rm(d) <= .02 and all(rm(d[z == q]) <= .02 for q in range(3)) and np.quantile(abs(d), .99) <= .07 else 'NOT NEGLIGIBLE'
+d = b[:, 0]-b[:, 2]; line('T2 257 minus 33 frequencies', d, ok(d)); m = (S.s_measured-S.s_stored).to_numpy(); line('   measured minus RT s', m, 'share of its square: %.4f' % (rm(d)**2/rm(m)**2))
+for t in [f'seed{i}' for i in range(1, 6)]+['rays1e4', 'rays3e5', 'rays1e6']: q = L(t)[:, 2]-b[:, 2]; line(('T3 ' if t[0] == 's' else 'T4 ')+t, q, 'converged' if rm(q) <= .005 else 'NOT converged'); T['s33_'+t] = L(t)[:, 2]
+line('   3e5 minus 1e6 rays', L('rays3e5')[:, 2]-L('rays1e6')[:, 2]); n = L('nodes17'); q = n[:, 0]-n[:, 2]; line('T5 17 traced frequencies minus one (257)', q, ok(q)); T['s33'], T['s257'], T['s257_17nodes'] = b[:, 2], b[:, 0], n[:, 0]; T.round(5).to_csv(O+'/sample_s.csv', index=False)
+A = []
+for n in ('sweep', 'Loop', 'B', 'b_seam055', 'c2a', 'c2s', 'Zigzag', 'c2orig', 'c2t'): w = np.load(f'/home/user/w/rt/s2/{n}.npz'); p, q = np.load(V+f'full_{n}.npy'), np.load(V+f'full3e5_{n}.npy'); A.append(pd.DataFrame(dict(set=n, i=range(len(p)), x=w['x'], y=w['y'], yaw_deg=w['yaw'], s_stored=w['s'], s33_1e5=p[:, 2], s257_1e5=p[:, 0], s33_3e5=q[:, 2], s257_3e5=q[:, 0])))
+A = pd.concat(A); A.round(5).to_csv(O+'/all_poses_s.csv.gz', index=False); z = np.digitize(abs(A.x-5.3564), [.8, 2.]); print('ALL', len(A), 'POSES (information)')
+for t, x in (('re-traced minus stored', A.s33_1e5-A.s_stored), ('257 minus 33', A.s257_1e5-A.s33_1e5), ('3e5 minus 1e5 rays (33)', A.s33_3e5-A.s33_1e5)): line(t, x.to_numpy(), 'share over .02: %.4f' % (abs(x) > .02).mean())
+c = pd.concat([pd.read_csv(V+f'conseq_{k}.csv') for k in ('stored', 'full', 'full3e5')]); c.round(4).to_csv(O+'/filter_consequence.csv', index=False); h = c.groupby(['drive', 'variant'])['head'].median().unstack(); print(h.round(2).to_string()); print(h.mean().round(3).to_string())
+for v in ('full_257', 'full3e5_33', 'full3e5_257'): x = h[v]-h['full_33']; print(v, 'minus full_33: mean %+.3f, largest %+.2f (%s) ->' % (x.mean(), x[x.abs().idxmax()], x.abs().idxmax()), 'NO CONSEQUENCE' if abs(x.mean()) < .1 and x.abs().max() < .5 else 'CONSEQUENCE')
