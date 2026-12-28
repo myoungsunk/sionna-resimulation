@@ -1,5 +1,5 @@
 """RT virtual drives: old and corrected kappa. Criteria are in kfix.py."""
-from kfix import *
+import kfix; from kfix import *
 R20 = range(20, 40)
 def drv(D, X, W_, U, t, tag, H):
     M, V, K, F, _ = W_; kn = kappa(F, U, t); a, i = D.run(X, 'fixed', M, V, K, full=True); b, j = D.run(X, 'fixed', M, V, kn, full=True); return dict(**tag, H1=np.median(H), old=np.median(a), new=np.median(b), G_old=np.median(H-a), G_new=np.median(H-b), gain=np.median(a-b), k_old=K, k_new=kn, nees_old=np.median(i['nees']), nees_new=np.median(j['nees']))
@@ -15,7 +15,7 @@ def job(j):
 def pre(a): return a, world(*a)
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex_:
-        for k, v in ex_.map(pre, [(w, r) for w in ('T', 'Tfresh', 'P') for r in R20]): _K[k] = v
+        for k, v in ex_.map(pre, [(w, r) for w in ('T', 'Tfresh', 'P') for r in R20]): kfix._K[k] = v
     J = [('48', b, f, r) for b in range(6) for f in mr.FAMS for r in R20]+[('long', r, i) for i in R20 for r in SPL]
     with ProcessPoolExecutor(4) as ex_: A = pd.DataFrame([v for x in ex_.map(job, J, chunksize=4) for v in x])
     A.to_csv(O/'rt.csv.gz', index=False, float_format='%.6g', compression=dict(method='gzip', mtime=0)); pd.set_option('display.width', 220)
