@@ -1,0 +1,510 @@
+{
+  "question": "AWPL-RXLEVEL-RECAL-20261213",
+  "role": "IMPLEMENTER",
+  "scope": "S0–S3 PC-only offline comparison, station archive rounding and drive mW port averages; original outputs preserved",
+  "policy": {
+    "id": "RESEARCH-GOVERNANCE-v1",
+    "source": "local fallback",
+    "common_sha256": "a5cca7d8a8d5f20f4a89ea9b6509da0b8d7506626aac4a47fa1d27891ff5ebdb",
+    "implementer_sha256": "2380fb1fe7302870a6c2d825cc2e65a73e91138677e095b4e51db43ab9ea90da"
+  },
+  "source_revisions": {
+    "filter": "fd350ad2dde07a2c541e37e3760d304cc6f206f7",
+    "drive_data": "b2438d92d12e396defb014817c4ec099623e49ab",
+    "station_eq5": "a5b3b7e0b6019b55e1adac20ce34f37bb57f2470",
+    "nine_station_reference": "564419c24a88aadd2a40de24e7e7a1a7f506ce46"
+  },
+  "source_paths": {
+    "nine_station_branch": "analysis/awpl-rxlevel-recal-20261213",
+    "nine_station_folder": "research/awpl_rxlevel_recal_20261213/reference",
+    "baseline_stage": "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_s0_01a26e9e",
+    "individual_station_raw": "out/s0_station_check.csv columns raw_file,raw_sha256",
+    "drive_raw": "out/s0_drive_check.csv columns raw_paths,raw_sha256"
+  },
+  "reference_blobs": {
+    "extract_station_records.py": "a4aad7dd9fe3acff90075d5067472601df1009f6",
+    "nine_station_eval.py": "b80f8ae84d5fc300c1bf310514d02c7f03ce960f",
+    "nine_station_results.csv": "f48b8e6a7057b518a52f94fc74514a7c5c989294",
+    "nine_station_summary.csv": "49e1c99f48e6de9466079c2b807922ff5f606ec8",
+    "README.md": "f7660990f71f80a441969ab5c0e4c9685a1a994c",
+    "rx_indexed_correction.json": "f7a41c815385f7f058f4dca598f053ba511ba1e7"
+  },
+  "frozen_input_hashes": {
+    "handover": {
+      "path": "%USERPROFILE%/Downloads/HANDOVER_RX_LEVEL_RECAL_FILTER_RERUN_20261213.md",
+      "sha256": "263dad76e08d9c7d6e0d07f2646f638420dee19b30835c1895bf6f219ad1915f"
+    },
+    "station_zip": {
+      "path": "%USERPROFILE%/Downloads/AWPL_Station_Sweep_Measurement_RT_FFD_20261209.zip",
+      "sha256": "7375d5b49806fa58b23ff8515f1bedf70081d8bb586f48235d23fc020a479005",
+      "points_git_blob": "9ec31c8f211960c9b68df158c23dfbbf8ee0af70"
+    },
+    "station_capture_lookup": {
+      "path": "../awpl_rxlevel_recal_20261213/out/s0_station_check.csv",
+      "sha256": "3570abf068acca5191215f7f1f834b348b9988f1be0d0685946f573a251fbfa6"
+    },
+    "reused_caches": {
+      "mapicp_B_pkl": "89569b18e5f2d17c2889d371ad367297e8b89db16446fee41c0d5830ddebd06b",
+      "mapicp_C2_pkl": "5e51ace875f4bd66853ff4dea120f64688dfb74007d55389b0b7d082062edcd6",
+      "sweep_txn_pkl": "4be4053f6df1ba290371cdfa211a16657641eb2c579454d9f38f0c31a91461a0"
+    }
+  },
+  "protocol": {
+    "station_corrected_fp_round_digits": 4,
+    "drive_output_s_round_digits": 5,
+    "proposal_power_input": "rx_dbm_uncorrected",
+    "poses_min_transactions": 15,
+    "s0_abs_delta_s_strict_upper": 1e-06,
+    "s0_abs_delta_ekf_upper_deg": 0.05,
+    "station_loso_min_improvement": 0.1,
+    "ekf_tie_width_deg": 0.5,
+    "arms": [
+      "H0",
+      "H1",
+      "H2",
+      "H2s"
+    ],
+    "models": [
+      "M4",
+      "M5"
+    ],
+    "firmware_runs": [
+      "B",
+      "C2"
+    ],
+    "variant": "A",
+    "zupt": true,
+    "nis": 10.83,
+    "kappa_s": 7.309,
+    "dyf": [
+      1,
+      1.68,
+      1.27
+    ],
+    "seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "r2_t0_mono": {
+      "B": 23920.842,
+      "C2": 25955.867
+    },
+    "box_offsets_seconds": {
+      "B": 49.8,
+      "C2": 41.7
+    },
+    "b_lap_offset_seconds": 544.2,
+    "s0_original_v5_config": {
+      "kappa_s": 7.308782960557249,
+      "dyf": [
+        1,
+        1.6843920545309476,
+        1.2676779141613563
+      ]
+    },
+    "openblas_num_threads_filter": 1,
+    "station_historical_reference": {
+      "raw_fp_rx_round_digits": 2,
+      "pose_selection": "exclude _R2",
+      "yaw": "linear between P001 and P036",
+      "scope": "historical numeric replay only"
+    },
+    "station_model_candidate_support": "common station poses from archived EQ5 keys and measured yaw; CURRENT uses published coefficients and LOSO",
+    "drive_comparison_support": "exclude polarization only if either candidate lacks a required raw measurement; preserve every transaction time/range",
+    "R_ss": "kappa_s × f(|dy|) × (zone LOSO RMS² + sigma_p²) in variant A",
+    "far_update_rule": "same as canonical H2; retain s_far_off=false"
+  },
+  "commands": {
+    "s0_station": [
+      "python",
+      "-B",
+      "-u",
+      "-X",
+      "utf8",
+      "station_recal.py",
+      "s0"
+    ],
+    "s0_drive": [
+      "python",
+      "-B",
+      "-X",
+      "utf8",
+      "drive_recal.py",
+      "s0"
+    ],
+    "s0_filter": [
+      "python",
+      "-B",
+      "-u",
+      "-X",
+      "utf8",
+      "check_filter.py",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_s0_01a26e9e",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_mw_01a26e9e\\baseline_work"
+    ],
+    "s1_reference": [
+      "python",
+      "-B",
+      "-u",
+      "-X",
+      "utf8",
+      "check_nine_reference.py",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_mw_01a26e9e\\reference_564419c",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_mw_01a26e9e\\nine_replay"
+    ],
+    "s1_station": [
+      "python",
+      "-B",
+      "-u",
+      "-X",
+      "utf8",
+      "station_recal.py",
+      "s1",
+      "--baseline-stage",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_s0_01a26e9e"
+    ],
+    "s2_projection": [
+      "python",
+      "-B",
+      "-X",
+      "utf8",
+      "drive_recal.py",
+      "s2"
+    ],
+    "s2_residuals": [
+      "python",
+      "-B",
+      "-X",
+      "utf8",
+      "run_recal_ekf.py",
+      "S2",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_s0_01a26e9e"
+    ],
+    "s3_filter": [
+      "python",
+      "-B",
+      "-u",
+      "-X",
+      "utf8",
+      "run_recal_ekf.py",
+      "S3",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\awpl_rxlevel_s0_01a26e9e"
+    ]
+  },
+  "managed_receipts": {
+    "s0_filter": {
+      "resource_id": "6c32c039-b3e0-4948-9860-05fd47d715d5",
+      "state": "exited",
+      "exit_code": 0,
+      "termination": "natural",
+      "started": "2026-12-13T18:19:24.469663+09:00",
+      "ended": "2026-12-13T18:19:41.103373+09:00",
+      "owners": 0,
+      "actual_process": "absent",
+      "actual_supervisor": "absent",
+      "job": "absent"
+    },
+    "s1_reference": {
+      "resource_id": "ca548de2-376b-4ed8-a002-40a95cfba194",
+      "state": "exited",
+      "exit_code": 0,
+      "termination": "natural",
+      "started": "2026-12-13T18:23:01.562705+09:00",
+      "ended": "2026-12-13T18:23:06.424653+09:00",
+      "owners": 0,
+      "actual_process": "absent",
+      "actual_supervisor": "absent",
+      "job": "absent"
+    },
+    "s1_station": {
+      "run_id": "80c1a741-3121-4e78-a670-f5aee40f3e09",
+      "resource_id": "c1e5be9a-e3b7-4afc-b5dc-07e1d1a6b38b",
+      "ended": "2026-12-13T18:26:45+09:00",
+      "exit_code": 0,
+      "termination": "natural",
+      "owners": 0,
+      "actual_process": "absent",
+      "actual_supervisor": "absent",
+      "job": "absent"
+    },
+    "s3_filter": {
+      "run_id": "a1903254-1ca9-4c7f-85ac-b77d4860eecc",
+      "resource_id": "b71bd9ee-056b-4f54-bba1-7b1fcebc8954",
+      "state": "exited",
+      "exit_code": 0,
+      "termination": "natural",
+      "started": "2026-12-13T18:28:30.045193+09:00",
+      "ended": "2026-12-13T18:32:11.652435+09:00",
+      "owners": 0,
+      "actual_process": "absent",
+      "actual_supervisor": "absent",
+      "job": "absent"
+    }
+  },
+  "verified_counts": {
+    "station_baseline": {
+      "poses": 899,
+      "stations": 26,
+      "max_abs_delta": 4.440892098500626e-16
+    },
+    "drive_baseline": {
+      "B": 2716,
+      "C2": 1411,
+      "max_abs_delta": 0
+    },
+    "reference": {
+      "rows": 126,
+      "md5": "f1d0a295a744caae89bf5bf23e205ff2"
+    },
+    "station": {
+      "transactions": 26179,
+      "missing_raw_power_transactions": 37,
+      "far_poses_excluded": 4,
+      "paired_poses": 895,
+      "model_rows": 78,
+      "zone_rows": 18
+    },
+    "drive": {
+      "B_valid": 2695,
+      "C2_valid": 1407,
+      "B_missing_rx_txns": [
+        281,
+        282,
+        1701,
+        1842,
+        2194
+      ],
+      "residual_rows": 48
+    },
+    "filter_baseline": {
+      "conditions": 6,
+      "max_abs_delta_deg": 4.135554509687722e-05
+    },
+    "ekf": {
+      "rows": 144,
+      "seeds_per_condition": 20,
+      "evaluation_groups": 6,
+      "unique_initialization_groups": 4,
+      "H0_H1_traces": "identical across all calibrations and M4/M5"
+    }
+  },
+  "permissions": {
+    "hardware": "no hardware action",
+    "runtime": "Windows offline; no external publication"
+  },
+  "review": "execution and local verification complete; research adoption decision applies to the recorded B/C2 run segments",
+  "recorded_at_kst": "2026-12-13T18:35:45.116285+09:00",
+  "upstream_code_git_blobs": {
+    "code/run_rs.py": "a168427d517a42cc2a10e481b5f4c38b12eb725e",
+    "code/rs/common_rs.py": "a98b7bbe57907b78209a382904e5668717003a29",
+    "code/short_routes/route_start_times.csv": "a8653f8c17671804cd179d2ff5c1edf653c59611",
+    "code/v5common.py": "ec2fae41c05eb6333b27b4f9547648afbf045669",
+    "code/run_v4.py": "496a651c526fa9f25ebc706083ce62e4a4ca156d",
+    "code/run_v3.py": "40843b21556bcd13bdc51e90d34e027bd466d8f2",
+    "code/ekf_v2.py": "33a31037e9115aea9c8d9091c2475bc62866359b",
+    "code/ekf_meas.py": "0d79cddab3f078d7d7f0ec121ef8d710a3abf3da",
+    "code/model.py": "0ccfecd99879ad2d97374909f4e1c2f0db6800b6",
+    "code/sweep.py": "cefa9cf05e6fd6a135c8096d83b9520bdeb5a3df",
+    "code/load.py": "447cedf51fc41ce49bd138e24f0bd19ef4d30cea",
+    "code/truth.py": "c68367a880f5d0bd1c4894def95d35a4b81860e8",
+    "code/still.py": "7858f31103a797cf84cf91ae8794effc255c198e",
+    "code/mapicp.py": "0865249012adde28ce91794470d91ba31bbd94eb",
+    "code/out/ekf_rs_summary.csv": "2bcdf6bcb9c6756bf51738178677ffc479c524ad",
+    "eq5/station_fits.csv": "a69ab76728d99dd847151b1aa5d0bb860cd0638b",
+    "inputs/ekf_export/bagread.py": "6d1e754f261c197274bb5db4c797ff9fb802ccad"
+  },
+  "upstream_data_pins": {
+    "ekf_export/rf_txn_B.csv": "6f0b90314e18dd0f3e3868e5047280d5a5f69f89",
+    "ekf_export/rf_txn_C2.csv": "61ea732b87f8a02e4b26baa9fafacb9c241ef286",
+    "station_sweep/DATA_FUSION_20261206/rf_probes_r5.csv": "04afdf92fcc248d24ebf3301402fd3381c3fc7d50e22b72d37d395a77fa398d7",
+    "station_sweep/DATA_FUSION_20261206/yaw_points.csv": "b5013dbc5dc8388f69e4fa53c609f24d546b1c3a19a23e0fd14bed86b65c3bdb",
+    "maps/REFERENCE_MAP_STATIC_20261203/reference_map_points.npz": "2a741c871d5ceb388857a286ad658943483bd7394fc933bc1f9e9a9b5d704215",
+    "B/collection/capture/lidar_estimate.jsonl": "a2b6b127d6f058f43bee4c44c3c2c767932d8bef028fc91db121391709b13187",
+    "B/collection/capture/rf_odom.jsonl": "8b95f9806b2ea21efa18687584939aae10b04b830df9ff63e3cb9c09917c708a",
+    "B/collection/capture/rf_stream/route_001/clock_fit.json": "48554d8c284f52a90279ced39f8558b06535a118",
+    "B/collection/rosbag/rosbag_0.db3": "5c217dffd7b66f913ea5accbf8b66b0aef9e8261d247b3e800c24783d7d3eeec",
+    "C2/collection/capture/lidar_estimate.jsonl": "74778f2455d7ff497b814d72ebf54d13bb729f213c850cc0c037010c3c845c1b",
+    "C2/collection/capture/rf_odom.jsonl": "361f450e793f760a332b0c6e33692226f567219f049dbacfbc69ed7b0b1097af",
+    "C2/collection/capture/rf_stream/route_001/clock_fit.json": "790f99fe2f2af0346f4796a4ba04318c003ee98e",
+    "C2/collection/rosbag/rosbag_0.db3": "70fe8e56e264b03d7266a8eadb8b79b130b8f38eb43e2d294293d24af2bf3784"
+  },
+  "verification": [
+    "Syntax parsed for all six Python files",
+    "S0 station and drive absolute error gates and published filter tolerance passed",
+    "S1 historical CSV byte-identical; full archive support and keys rechecked",
+    "S2 48 finite grouped RMS/correlation rows with the same RF observation masks across calibrations",
+    "S3 144 unique metric rows; both primary verdicts rechecked from RMSE; B lap boundary/statistics, H0/H1 equality and worker termination verified"
+  ],
+  "final_adoption": "reject for both PRIMARY and SENS on the locked R2 H2 M5 rule",
+  "r2_h2_m5_comparison": [
+    {
+      "run": "B",
+      "calibration": "CURRENT",
+      "head_rmse_deg": "3.6671486829753306",
+      "head_p95_deg": "8.070247840543356",
+      "xy_rmse_cm": "14.594781882966739",
+      "nees3": "21.807625157439823",
+      "mirror_seeds": "0"
+    },
+    {
+      "run": "B",
+      "calibration": "PRIMARY",
+      "head_rmse_deg": "5.851413251730188",
+      "head_p95_deg": "10.599814057472209",
+      "xy_rmse_cm": "18.86046746700724",
+      "nees3": "28.050077373642882",
+      "mirror_seeds": "0"
+    },
+    {
+      "run": "B",
+      "calibration": "SENS",
+      "head_rmse_deg": "5.869762750738919",
+      "head_p95_deg": "10.607818752565718",
+      "xy_rmse_cm": "18.906563307803406",
+      "nees3": "28.36635934151421",
+      "mirror_seeds": "0"
+    },
+    {
+      "run": "C2",
+      "calibration": "CURRENT",
+      "head_rmse_deg": "3.451526703853242",
+      "head_p95_deg": "5.759998989985842",
+      "xy_rmse_cm": "16.07502337327088",
+      "nees3": "14.935026375999751",
+      "mirror_seeds": "0"
+    },
+    {
+      "run": "C2",
+      "calibration": "PRIMARY",
+      "head_rmse_deg": "2.157214286312713",
+      "head_p95_deg": "3.6226554052263573",
+      "xy_rmse_cm": "14.576840271113866",
+      "nees3": "12.036315117660646",
+      "mirror_seeds": "0"
+    },
+    {
+      "run": "C2",
+      "calibration": "SENS",
+      "head_rmse_deg": "2.312306117311108",
+      "head_p95_deg": "3.671957196905149",
+      "xy_rmse_cm": "14.789931724769867",
+      "nees3": "12.443636515578799",
+      "mirror_seeds": "0"
+    }
+  ],
+  "file_receipts": {
+    "README.md": {
+      "sha256": "e151ea7002e069bf67a5cf9ddc374f11a56dfa424353ef09fd3f092b81e0088d",
+      "bytes": 6610,
+      "mtime_kst": "2026-12-13T18:35:45.013101+09:00"
+    },
+    "check_filter.py": {
+      "sha256": "a6508b6e712e49ffa50242daec1428e4fcdc63a4af0585c9f81f18b44a9777aa",
+      "bytes": 3940,
+      "mtime_kst": "2026-12-13T18:19:01.729990+09:00"
+    },
+    "check_nine_reference.py": {
+      "sha256": "7f71717983870e0d8137f85af2b79c7633342336dec34a956f81178b2a63e527",
+      "bytes": 3540,
+      "mtime_kst": "2026-12-13T18:22:39.846047+09:00"
+    },
+    "drive_recal.py": {
+      "sha256": "37d87aa0f5d0c268b6af6a8c57f2bb6b82f12e8f7adc9bfda54dd926142f5c6f",
+      "bytes": 6978,
+      "mtime_kst": "2026-12-13T18:19:01.409083+09:00"
+    },
+    "recal.py": {
+      "sha256": "148c2c590bf16009a9e3018fce36094a14f1a14c4244faff4f22568a0a6ffed4",
+      "bytes": 2261,
+      "mtime_kst": "2026-12-13T18:17:25.475741+09:00"
+    },
+    "run_recal_ekf.py": {
+      "sha256": "19d687ba85ad4d597e422c04539a0f24e8d73d9f54bccef251106ff6857e07db",
+      "bytes": 15573,
+      "mtime_kst": "2026-12-13T18:20:33.785749+09:00"
+    },
+    "station_recal.py": {
+      "sha256": "493095ea86cf1fdd8499e81e895ff0567453c112dd779bb33b626f0d9d76e080",
+      "bytes": 12233,
+      "mtime_kst": "2026-12-13T18:25:17.226371+09:00"
+    },
+    "out/drive_residuals_recal.csv": {
+      "sha256": "1fc9276fda898ef1ee77391611b20aa64a4e8282332f1c3feb66f01811505b21",
+      "bytes": 4067,
+      "mtime_kst": "2026-12-13T18:28:16.867331+09:00"
+    },
+    "out/ekf_recal_summary.csv": {
+      "sha256": "c32a9935f5464ba7be4cc2ed4453f16c2aad8cf82b08dfe2d31c16ea17649b10",
+      "bytes": 34847,
+      "mtime_kst": "2026-12-13T18:32:11.415811+09:00"
+    },
+    "out/nine_station_reference_replay.csv": {
+      "sha256": "e2df239ea5a34623d41b207c35797d9c22b9f1f43b5c66ec0346770727083053",
+      "bytes": 10381,
+      "mtime_kst": "2026-12-13T18:23:06.380846+09:00"
+    },
+    "out/rf_txn_B_recal.csv": {
+      "sha256": "dbf3d8d3f6397886d885b0e6061dc20f46ae6a30b9aced544009899e01ff0e5b",
+      "bytes": 891002,
+      "mtime_kst": "2026-12-13T18:23:58.120444+09:00"
+    },
+    "out/rf_txn_C2_recal.csv": {
+      "sha256": "46797f7b47e8fd0535af80a88213c6451be1b215f99ea0124871004c8ba98508",
+      "bytes": 463960,
+      "mtime_kst": "2026-12-13T18:23:58.132892+09:00"
+    },
+    "out/s0_drive_check.csv": {
+      "sha256": "ce660d3abf243c900e8644720842d7c51d603dc061b5a320a2fc011bdb883a50",
+      "bytes": 1198,
+      "mtime_kst": "2026-12-13T18:19:19.811471+09:00"
+    },
+    "out/s0_filter_check.csv": {
+      "sha256": "25fe52ef090da847d352924ab89a001fb35c6e33fc1ae7c2fcda02eb0f5ed44c",
+      "bytes": 645,
+      "mtime_kst": "2026-12-13T18:19:40.769162+09:00"
+    },
+    "out/s0_station_check.csv": {
+      "sha256": "a761cf4354b304976cc665f39505b8d393b1cbec17cd56f2a07027dd8163dfbb",
+      "bytes": 332697,
+      "mtime_kst": "2026-12-13T18:18:25.878367+09:00"
+    },
+    "out/station_model_recal.csv": {
+      "sha256": "02daa661614e6ffb3baa2ec58a29c2c5c42ce1c49462ac5195be908c230cc050",
+      "bytes": 14363,
+      "mtime_kst": "2026-12-13T18:26:45.394816+09:00"
+    },
+    "out/station_sweep_points_recal.csv": {
+      "sha256": "3e3589b733258b41d27b7b5c7a79012574e63fcb970a88720a8e6f542fb9bace",
+      "bytes": 547594,
+      "mtime_kst": "2026-12-13T18:26:40.455721+09:00"
+    },
+    "out/zone_table_recal.csv": {
+      "sha256": "a89e23b6eec7fbf972e7984d95d15f48b57f0503c663aae9c7790077b1bd9c4b",
+      "bytes": 3699,
+      "mtime_kst": "2026-12-13T18:26:45.397835+09:00"
+    },
+    "out/recal_judgement.txt": {
+      "sha256": "2f7a7cfc63317df0c1b71b949a38237754a37e5070883a463c24ddcb3cca9143",
+      "bytes": 625,
+      "mtime_kst": "2026-12-13T18:32:11.412300+09:00"
+    }
+  }
+}
