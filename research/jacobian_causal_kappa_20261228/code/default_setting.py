@@ -20,7 +20,9 @@ def _drive(n):
     U, X, T = get(n); o = kernj.run(U, X, T, [option(C22, r, s) for r, s in ((0, 0), (1, 0), (1, 1))]); return [(np.median(o['head'][i]), np.median(o['xy'][i])) for i in range(3)]
 if __name__ == '__main__':
     from common import *; import j1
-    assert abs(SW_S-KAPPA_S) < 1e-9 and abs(SW_R-KAPPA_R) < 1e-9
+    # The constants come out of least_squares fits, so their last digits depend on the CPU kernels and library versions: up to 1.4e-9 relative over seven
+    # environments. The smallest real change tried (one lag less in the sum) moves them by 7.7e-4. The limit 1e-6 sits between (results/kappa_selfcheck_tolerance.txt).
+    assert max(abs(SW_S/KAPPA_S-1), abs(SW_R/KAPPA_R-1)) < 1e-6, 'kappa of the station sweep differs from the stored constants: %r %r' % (SW_S, SW_R)
     x = np.linspace(-3.6, 3.4, 5001); x = x[np.abs(x[:, None]-KNOT).min(1) > 1e-4]; f = lambda d: np.stack([np.interp(d, KNOT, v) for v in C22['prof'][:3]]); e = np.abs(segment_slope(C22['prof'], x)-(f(x+1e-6)-f(x-1e-6))/2e-6).max(); assert e < 1e-6
     with Pool(4) as p: r = np.array(p.map(_drive, O, chunksize=1))
     q = pd.read_csv(RES/'posthoc_exact_kappa.csv'); q = q[q.kap == 'sweep']; A = ['DR', 'DR+range', 'DR+range+s']; t = pd.DataFrame({(a, v): r[:, i, j] for i, a in enumerate(A) for j, v in enumerate(('heading deg', 'position cm'))}, index=O)
