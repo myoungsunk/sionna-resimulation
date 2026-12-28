@@ -1,0 +1,80 @@
+table repeats old b1_rank.csv rows 176 176 max abs diff 0.0e+00
+table repeats old b1full_W.csv rows 6108 6108 max abs diff 8.5e-07
+table repeats old b1ref.csv rows 333 333 max abs diff 4.4e-09
+
+(i) windows of the 5-state matrix, DR+range+s: rows with another rank: 0 of 88
+                 rank  rank_e   smin  smin_e  ratio_min  ratio_med  ratio_max
+model    window                                                              
+RT       10       5.0     5.0  0.006   0.008      1.192      1.455      1.728
+         30       5.0     5.0  0.041   0.071      1.488      1.561      2.095
+         90       5.0     5.0  0.242   0.343      1.015      1.189      1.620
+         all      5.0     5.0  2.841   2.861      0.999      1.002      1.008
+measured 10       5.0     5.0  0.004   0.007      1.249      1.387      1.924
+         30       5.0     5.0  0.033   0.054      1.106      1.308      1.974
+         90       5.0     5.0  0.258   0.381      1.005      1.054      1.985
+         all      5.0     5.0  1.372   1.438      1.006      1.037      1.051
+
+(ii) rows of the table, W3, 10 s windows; windows of rank <= 1 left out of the angles
+-- table
+ideal row 1 range only: max ratio 3.6e-32, angle to xi max 0.000 deg over 558 windows (rank<=1 left out 969) MATCH True
+ideal row 2 range+s general: whole-drive ratio 0.0100..0.0168, 10 s windows >=1e-6: 535 of 550
+ideal row 3 Loop straight: median smin 0.0105 (n 27) vs turning 4.37e-05 (n 28), angle to xi median 36.6, MATCH False
+ideal row 4 standstill: 895 poses, rank<=1 36; angle to phi median 0.00, 90 % 0.0, <=10 deg 100.0 %; stops 74 (rank<=1 0) <=10 deg 100 %, max ratio 1.4e-34
+real row 1 range only: max ratio 4.0e-32, angle to xi max 0.000 deg over 558 windows (rank<=1 left out 969) MATCH True
+real row 2 range+s general: whole-drive ratio 0.0129..0.0175, 10 s windows >=1e-6: 542 of 550
+real row 3 Loop straight: median smin 0.0701 (n 21) vs turning 0.015 (n 28), angle to xi median 43.7, MATCH False
+real row 4 standstill: 895 poses, rank<=1 36; angle to phi median 0.09, 90 % 0.5, <=10 deg 99.5 %; stops 74 (rank<=1 0) <=10 deg 70 %, max ratio 2.7e-34
+-- exact
+ideal row 1 range only: max ratio 3.6e-32, angle to xi max 0.000 deg over 558 windows (rank<=1 left out 969) MATCH True
+ideal row 2 range+s general: whole-drive ratio 0.0100..0.0168, 10 s windows >=1e-6: 535 of 550
+ideal row 3 Loop straight: median smin 0.0105 (n 27) vs turning 4.37e-05 (n 28), angle to xi median 36.6, MATCH False
+ideal row 4 standstill: 895 poses, rank<=1 36; angle to phi median 0.00, 90 % 0.0, <=10 deg 100.0 %; stops 74 (rank<=1 0) <=10 deg 100 %, max ratio 1.4e-34
+real row 1 range only: max ratio 4.0e-32, angle to xi max 0.000 deg over 558 windows (rank<=1 left out 969) MATCH True
+real row 2 range+s general: whole-drive ratio 0.0134..0.0176, 10 s windows >=1e-6: 543 of 550
+real row 3 Loop straight: median smin 0.227 (n 21) vs turning 0.0318 (n 28), angle to xi median 30.5, MATCH False
+real row 4 standstill: 895 poses, rank<=1 36; angle to phi median 0.14, 90 % 0.9, <=10 deg 99.1 %; stops 74 (rank<=1 0) <=10 deg 61 %, max ratio 3.1e-34
+
+(iii) rejection tests
+-- table
+    drive  rejected  t_rej  path_rej  back
+     Loop       1.0 159.90      2.92   0.0
+        B       1.0 138.75      2.26   0.0
+b_seam055       1.0 146.25      2.65   0.0
+      c2a       1.0 319.50      5.67   0.0
+      c2s       1.0  36.00      0.84   0.0
+   Zigzag       1.0 101.70      1.99   0.0
+   c2orig       1.0  96.75      1.80   0.0
+      c2t       0.0    NaN       NaN   0.0
+ideal T_pi max |LL| 1.2e-11
+data    ideal       measured           real      
+seg  straight  turn straight  turn straight  turn
+sum       0.0  14.0      0.0  14.0      0.0  17.0
+size     49.0  46.0     49.0  46.0     49.0  46.0
+-- exact
+    drive  rejected  t_rej  path_rej  back
+     Loop      1.00 169.50      3.21   0.0
+        B      1.00 152.55      2.67   0.0
+b_seam055      1.00 145.20      2.62   0.0
+      c2a      1.00 209.70      3.47   0.0
+      c2s      1.00  36.00      0.84   0.0
+   Zigzag      1.00 100.80      1.97   0.0
+   c2orig      1.00  96.00      1.77   0.0
+      c2t      0.05 366.91      5.94   0.0
+ideal T_pi max |LL| 1.2e-11
+data    ideal       measured           real      
+seg  straight  turn straight  turn straight  turn
+sum       0.0  14.0      0.0  14.0      0.0  17.0
+size     49.0  46.0     49.0  46.0     49.0  46.0
+
+(v) heading sd [deg] and position sd [cm] at the end, information of the whole drive + filter prior
+           range_only  s_table  s_exact  start_range  start_table  start_exact  pos_table  pos_exact
+drive                                                                                               
+Loop            37.34     3.84     3.59         1.99         1.62         1.60      15.30      14.52
+Zigzag           9.44     2.68     2.66         2.49         2.08         2.07      14.62      14.37
+B               20.65     5.06     4.52         2.11         1.85         1.83      18.97      17.30
+b_seam055       13.98     5.33     5.25         2.05         1.87         1.87      18.58      18.41
+c2a             14.84     2.33     2.37         2.35         1.82         1.82      15.93      15.99
+c2s             16.28     2.79     2.79         2.14         1.69         1.68      18.49      18.39
+c2orig          10.74     2.88     2.86         2.47         2.01         1.99      13.10      12.91
+c2t              8.75     2.30     2.28         2.57         2.17         2.16      13.09      12.76
+mean            16.50     3.40     3.29         2.27         1.89         1.88      16.01      15.58
