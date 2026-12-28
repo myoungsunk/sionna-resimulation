@@ -1,0 +1,72 @@
+policy  kap    V1    V2   V3    M3  V4_old   V4a   V4b    M1  M2_old  M4_old   M2r   M4r   M4i    n_old                n_new  better_old  better_new                 fails_new    X1
+  diag  all False False True False   False False   NaN False   False   False False False   NaN 3/8, 5/8             2/6, 3/6       False       False   V1 V2 V4a M1 M2r M3 M4r   NaN
+  diag kept False  True True False   False False   NaN False   False   False False False   NaN 3/8, 4/8             2/6, 3/6       False       False      V1 V4a M1 M2r M3 M4r   NaN
+  turn  all False False True False   False False   NaN False   False   False False False   NaN 3/8, 3/8             2/6, 2/6       False       False   V1 V2 V4a M1 M2r M3 M4r   NaN
+  turn kept False False True False   False False   NaN False   False   False False False   NaN 3/8, 4/8             2/6, 3/6       False       False   V1 V2 V4a M1 M2r M3 M4r   NaN
+  both  all False  True True  True   False False False False   False   False False False False 4/8, 4/8 3/6, 3/6, inside 4/6       False       False V1 V4a V4b M1 M2r M4r M4i   NaN
+  both kept False  True True  True   False False False False   False    True False False False 5/8, 6/8 4/6, 4/6, inside 4/6       False       False V1 V4a V4b M1 M2r M4r M4i   NaN
+  axis  all False  True True False   False False   NaN False   False   False False False   NaN 4/8, 5/8             4/6, 4/6       False       False   V1 V4a M1 M2r M3 M4r X1 False
+  axis kept False  True True False   False False   NaN False   False    True False  True   NaN 3/8, 6/8             3/6, 5/6       False       False       V1 V4a M1 M2r M3 X1 False
+  flat  all False  True True False   False False   NaN False   False    True False  True   NaN 0/8, 8/8             0/6, 6/6       False       False          V1 V4a M1 M2r M3  True
+  flat kept False  True True False   False False   NaN False   False   False False False   NaN 0/8, 5/8             0/6, 4/6       False       False   V1 V4a M1 M2r M3 M4r X1 False
+        test policy  kap world  gain_20draws  gain_same5draws  shift_old  shift_old_blocks  shift_8families  shift_8families_blocks  families_acting  inside_turning  inside_blocks  zigzag_turn_minus_both  zigzag_blocks
+48 RT routes   diag  all     T        -0.050            0.057      0.065               4.0            0.057                     4.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   diag  all     P         0.038            0.068      0.050               4.0            0.044                     4.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   diag kept     T        -0.033            0.060      0.114               5.0            0.100                     5.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   diag kept     P         0.052            0.034      0.072               4.0            0.063                     4.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   turn  all     T        -0.056           -0.060     -0.056               1.0           -0.028                     1.0              4.0             NaN            NaN                     NaN            NaN
+48 RT routes   turn  all     P        -0.070           -0.046     -0.056               1.0           -0.028                     1.0              4.0             NaN            NaN                     NaN            NaN
+48 RT routes   turn kept     T        -0.073           -0.092     -0.110               1.0           -0.055                     1.0              4.0             NaN            NaN                     NaN            NaN
+48 RT routes   turn kept     P        -0.070           -0.037     -0.038               2.0           -0.019                     2.0              4.0             NaN            NaN                     NaN            NaN
+48 RT routes   both  all     T        -0.017           -0.014     -0.031               1.0           -0.016                     1.0              4.0          -0.026            1.0                   0.018            3.0
+48 RT routes   both  all     P         0.013            0.025      0.031               4.0            0.016                     4.0              4.0           0.052            4.0                   0.078            5.0
+48 RT routes   both kept     T        -0.017           -0.016     -0.032               1.0           -0.016                     1.0              4.0          -0.022            2.0                   0.112            6.0
+48 RT routes   both kept     P         0.007            0.020      0.041               4.0            0.020                     4.0              4.0           0.046            4.0                   0.039            5.0
+48 RT routes   axis  all     T         0.013            0.015      0.001               3.0            0.001                     3.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   axis  all     P        -0.005           -0.016     -0.021               2.0           -0.019                     2.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   axis kept     T        -0.001           -0.013     -0.008               2.0           -0.007                     2.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   axis kept     P        -0.021           -0.045     -0.013               2.0           -0.011                     2.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   flat  all     T         0.006            0.009      0.003               2.0            0.002                     2.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   flat  all     P         0.001            0.000      0.004               3.0            0.003                     3.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   flat kept     T        -0.010           -0.021     -0.006               2.0           -0.005                     2.0              7.0             NaN            NaN                     NaN            NaN
+48 RT routes   flat kept     P        -0.010           -0.013      0.004               3.0            0.004                     3.0              7.0             NaN            NaN                     NaN            NaN
+measured gain against all s
+world           B  Loop  Zigzag  b_seam055   c2a  c2orig   c2s   c2t
+policy kap                                                          
+axis   all  -1.30 -0.37   -0.02       0.03  0.01   -0.00  0.00  0.09
+       kept -1.37 -2.55   -0.02      -0.13  0.01   -0.00  0.00  0.09
+both   all   0.22  1.05   -0.01      -0.42  0.02    0.07 -0.17 -0.01
+       kept  0.21  1.05   -0.01      -0.42  0.02    0.07 -0.17  0.02
+diag   all   0.28  1.10   -0.71      -0.38 -0.09   -0.15  0.31 -1.07
+       kept  0.27  1.12   -0.58      -0.38 -0.10   -0.04  0.31 -0.89
+flat   all  -0.06 -0.53   -0.01      -0.20 -0.00   -0.01 -0.00 -0.02
+       kept -0.16 -0.90   -0.01      -0.12 -0.01   -0.00 -0.01 -0.02
+turn   all   0.35  1.18   -0.28      -3.17  0.13   -0.12 -0.61 -0.43
+       kept  0.33  1.17   -0.28      -3.13  0.13   -0.12 -0.61 -0.38
+measured against the shifted control
+world           B  Loop  Zigzag  b_seam055   c2a  c2orig   c2s   c2t
+policy kap                                                          
+axis   all   0.07  3.16   -0.00       1.46 -0.06    0.06 -0.02  0.13
+       kept -0.15 -1.22    0.00       1.19  0.03    0.02  0.01  0.12
+both   all   0.25  1.06   -0.00      -0.40  0.02    0.08 -0.17 -0.03
+       kept  0.25  1.10    0.02      -0.38  0.03    0.06 -0.15  0.01
+diag   all   0.31  1.11    0.18      -0.39 -0.12    0.25  0.36 -0.54
+       kept  0.32  1.17   -0.19      -0.40 -0.04    0.36  0.41 -0.61
+flat   all   0.50  0.50    0.01       0.52  0.01    0.02  0.10  0.01
+       kept  0.76  0.48   -0.00       0.93  0.01    0.05 -0.01 -0.00
+turn   all   0.65  0.93   -0.15      -3.18  0.03   -0.09 -0.47 -0.14
+       kept  0.52  0.85   -0.15      -3.29  0.50    0.15 -0.55 -0.25
+measured against the control shifted inside turns
+world           B  Loop  Zigzag  b_seam055   c2a  c2orig   c2s   c2t
+policy kap                                                          
+both   all   0.17  0.88    0.01      -0.25  0.01    0.07 -0.12  0.08
+       kept  0.13  1.23    0.02      -0.31  0.00    0.09 -0.13  0.02
+range kappa with the times of all finite ranges / of 0.5-15 m only
+  Loop       removed 0 of 2351  kappa 26.987 -> 26.987
+  B          removed 1 of 1263  kappa 26.361 -> 26.345
+  Zigzag     removed 3 of 604  kappa 26.093 -> 26.036
+  b_seam055  removed 0 of 936  kappa 27.182 -> 27.182
+  c2a        removed 0 of 1126  kappa 25.714 -> 25.714
+  c2s        removed 3 of 1071  kappa 26.573 -> 26.524
+  c2t        removed 0 of 627  kappa 23.578 -> 23.578
+  c2orig     removed 0 of 793  kappa 24.007 -> 24.007
