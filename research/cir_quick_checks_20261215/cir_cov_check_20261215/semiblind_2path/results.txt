@@ -1,0 +1,21 @@
+Semi-blind common complex template + geometry-fixed 2-path fit on R5 station sweep (2026-12-15)
+Data: 895 poses, 42,954 tag probes (<=24 per pose per port), complex CIR / rxpacc, window fp-5..fp+6 taps.
+Geometry: anchor 1.8 m, tag 0.232 m, floor-reflection Delta = d_R - d_L. Template support -3..10 taps, 1/16-tap grid,
+alternating VarPro (tau grid, alpha LS) and template LS with 2nd-difference smoothing; station 2-fold (out-of-fold eval).
+Fit error (median over probes):          chi2/dof   NMSE
+  absorber template, 1 path               132.6     0.187
+  absorber template, 2 path (geo Delta)    55.4     0.059
+  semi-blind (1-path learned), 1 path      55.3     0.078
+  semi-blind (2-path learned), 2 path      27.3     0.033
+  semi-blind, 2 path free Delta            17.9     0.021
+  per-pose own template, 1 path (floor)    12.3     0.018
+chi2 grows with SNR (25-30 dB: 27, 30-35 dB: 46) -> signal-proportional error; chi2=1 is not reachable, NMSE floor ~0.018.
+Physical check of 2nd component:
+  free Delta vs geometry corr -0.09, median diff 0.14 ns, MAD 0.46 ns
+  |rho| median near 0.55/0.47, mid 1.24/1.52, far 1.23/1.09 (A/B)
+  carrier phase arg(rho) vs -2*pi*fc*Delta_geo: station-level coherence 0.05-0.22 (best over h_t scan 0.16-0.31), null 95% 0.34
+  -> 2nd component does not follow floor-reflection delay or phase.
+rho_A vs rho_B: split-half corr log|rhoA/rhoB| 0.77, phase mean cos diff 0.93; within-station R2 on yaw harmonics 0.36.
+s residual (pose level, LOSO station, RMS near/mid/far):
+  none .186 .204 .294 | s only .200 .187 .264 | s+shape .181 .169 .234
+  s+2path feats .203 .183 .262 | s+shape+2path .182 .170 .235

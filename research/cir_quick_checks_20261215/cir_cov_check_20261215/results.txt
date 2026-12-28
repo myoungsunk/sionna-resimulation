@@ -1,0 +1,81 @@
+gate s_mine vs s_PRIMARY: corr nan max|d| 0.0788 med|d| 0.0008
+      e_loso   e_in
+zone               
+far    0.294  0.276
+mid    0.204  0.183
+near   0.186  0.122
+
+|e_loso| vs features (port mean _m, port diff _d)
+     feat  rho_all    far    mid   near
+late2fp_m    0.252  0.267  0.082  0.137
+ fpfrac_m   -0.251 -0.260 -0.076 -0.135
+    mex_m    0.248  0.202 -0.001 -0.068
+    snr_m   -0.208 -0.113  0.144  0.204
+  pk2fp_m    0.184  0.228  0.110  0.133
+   drms_m    0.177 -0.027 -0.075 -0.152
+   rise_m    0.170  0.212 -0.033  0.107
+   kurt_d    0.103  0.133 -0.039  0.163
+    snr_d    0.096  0.180  0.128 -0.116
+near2fp_m    0.086  0.180  0.085  0.177
+   kurt_m   -0.081 -0.134  0.006 -0.155
+   rise_d   -0.049 -0.178  0.104  0.078
+
+signed e_loso vs port-diff features
+     feat  rho_all    far    mid   near
+    mex_d   -0.464 -0.537 -0.425 -0.262
+late2fp_d   -0.417 -0.545 -0.343 -0.080
+ fpfrac_d    0.404  0.527  0.342  0.079
+  pk2fp_d   -0.390 -0.468 -0.345 -0.191
+near2fp_d   -0.300 -0.360 -0.292 -0.049
+    snr_d    0.299  0.277  0.396  0.140
+   drms_d   -0.292 -0.227 -0.432 -0.310
+   rise_d   -0.245 -0.334 -0.182 -0.024
+
+|e_in| vs features
+     feat  rho_all    far    mid   near
+    snr_m   -0.305 -0.115  0.201 -0.017
+    mex_m    0.283  0.198 -0.154  0.064
+late2fp_m    0.250  0.256  0.001  0.213
+ fpfrac_m   -0.249 -0.243  0.006 -0.213
+   drms_m    0.243 -0.035 -0.185 -0.053
+   rise_m    0.160  0.226 -0.090  0.121
+   kurt_d    0.141  0.124  0.067  0.250
+  fp2rx_m    0.140 -0.265 -0.130 -0.134
+  pk2fp_m    0.127  0.200  0.019  0.082
+  pk2fp_d   -0.089 -0.138 -0.034 -0.167
+n poses 895 stations 26
+spearman signed e_loso:
+  Ltail_d      all 0.017 far -0.004 mid 0.014 near 0.051
+  Lnear_d      all 0.152 far 0.101 mid 0.279 near 0.141
+  Lfp_d        all 0.453 far 0.530 mid 0.463 near 0.149
+  fp_rc_d      all 0.412 far 0.505 mid 0.462 near 0.181
+  drms_late_d  all -0.166 far -0.120 mid -0.258 near -0.264
+  rise_d       all -0.245 far -0.334 mid -0.182 near -0.024
+  kurt_d       all -0.001 far 0.082 mid -0.115 near -0.122
+corr Lfp_d (CIR fp window) vs fp_rc_d (chip fp): 0.947
+bias features (LOSO-station)  near   mid   far   all
+                        none 0.186 0.204 0.294 0.244
+          s itself (control) 0.200 0.187 0.264 0.227
+              tail diff only 0.188 0.205 0.295 0.245
+               leak-free set 0.185 0.198 0.283 0.236
+               leak-free + s 0.198 0.178 0.251 0.217
+     all incl near/fp window 0.185 0.180 0.240 0.210
+held-out Gaussian NLL zone-only -0.017 vs zone+CIR-feature variance 0.795
+spearman |e| vs predicted sigma: zone 0.181, feature 0.246
+fs/zs quantiles [0.25 0.4  0.51 0.64 0.93]
+ML variance model held-out NLL -0.027 (zone-only -0.017); spearman |e| 0.233
+near NLL zone -0.213 feat -0.197
+mid NLL zone -0.162 feat -0.159
+far NLL zone 0.196 feat 0.163
+sh0_d   spearman e 0.062 | partial on s 0.317
+sh2_d   spearman e 0.233 | partial on s 0.211
+sh3_d   spearman e -0.054 | partial on s -0.097
+sh4_d   spearman e -0.178 | partial on s -0.205
+s only                 near 0.200 mid 0.187 far 0.264
+s + shape diff         near 0.181 mid 0.164 far 0.233
+s + shape A,B          near 0.179 mid 0.163 far 0.234
+s + shape + leakfree   near 0.175 mid 0.164 far 0.225
+within-pose / between-pose std of sh0_d: 0.125 / 0.110
+none               near 0.196 mid 0.218 far 0.331  lag1 rho 0.793 kappa 8.65
+per-txn features   near 0.197 mid 0.187 far 0.272  lag1 rho 0.743 kappa 6.77
+pose-avg features  near 0.191 mid 0.184 far 0.282  lag1 rho 0.724 kappa 6.25
