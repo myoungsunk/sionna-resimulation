@@ -1,0 +1,3 @@
+"""timing only: 895 sweep poses with the anchor at 2.23 m; no s value is printed"""
+import sys,time; sys.argv=['x']; sys.path.insert(0,'/mnt/project-files/psi0_cause_20261228/code'); from rt_s_confirmed import *
+x,y,yaw,_=poses('sweep'); sc=scene(); sc.transmitters['tx'].position=mi.Point3f(5.3564,0.,2.23); sol=rt.PathSolver(); u=np.unique(np.round(np.c_[x,y,np.full(len(x),.232)],6),axis=0); t=time.time(); r=trace(sc,sol,u); d=[q[0].min()*299792458 for q in r]; print(len(u),'positions',round(time.time()-t,1),'s; direct path error max',np.abs(np.array(d)-np.hypot(np.hypot(u[:,0]-5.3564,u[:,1]),1.998)).max())
