@@ -5,9 +5,11 @@ Scoring as in the policy plan of 24 Dec (policy_replay.py): grid = start + 1, 2,
 points outside the reference or in a reference gap > .5 s left out and COUNTED; a state older than 1 s counts as stale and is left out and COUNTED.
 Value of a drive = median over the 20 starts of the PAIRED difference (positive: the second arm is better).
 usage: score1s.py check            the eight drives measured before the rules, and the checks
-       score1s.py one <drive.npz>  one later drive with U, X, Tr in the C6 frame. The caller decides from the logs alone, before looking, whether the drive counts."""
+       score1s.py one <drive.npz> <run folder or log.json>   one later drive with U, X, Tr in the C6 frame. eligibility.py is run first, on the whole time axis and
+                                   the logs; unless it answers 통과 nothing is scored. The counts below see only the 1 s grid points and do NOT replace it."""
 import sys, hashlib; sys.path.insert(0, '/mnt/project-files/jacobian_causal_kappa_20261228/code')
 from common import *
+import eligibility
 KH = 'd326373b948bfc48ca26b4211d647bc06361a0bfa7e113fed490bb6137ab1b28'; OUT = Path(__file__).resolve().parents[1]/'results'
 def kernel():
     p = Path(kernj.__file__); s = p.read_text(); assert hashlib.sha256(p.read_bytes()).hexdigest() == KH, 'kernj.py changed'
@@ -31,6 +33,8 @@ if __name__ == '__main__':
     pd.set_option('display.width', 230, 'display.max_columns', 40)
     if sys.argv[1] == 'one':
         with np.load(sys.argv[2], allow_pickle=False) as f: U, X, T = f['U'], f['X'].copy(), f['Tr']
+        e = eligibility.check(U, X, T, eligibility.log_from(sys.argv[3]) if len(sys.argv) > 3 else {}); print(eligibility.text(e))
+        if e['verdict'] != eligibility.PASS: sys.exit('채점하지 않음')
         t0, t1 = max(X[0, 0], T[0, 0])-.5, min(X[-1, 0], T[-1, 0]); U, X = (v[(v[:, 0] >= t0) & (v[:, 0] <= t1)] for v in (U, X)); b = ~((X[:, 2] > .5) & (X[:, 2] < 15)); X[b, 2] = np.nan; print(pd.Series(score(U, X, T)[0]).to_string())
     else:
         with Pool(4) as p: D = pd.DataFrame(p.map(one, O, chunksize=1)).set_index('drive'); K = p.map(kit, ['Loop', 'B', 'Zigzag'], chunksize=1)
