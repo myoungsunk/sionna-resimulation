@@ -1,0 +1,86 @@
+"""Regenerate paper-ready vector and raster plots from the CSV tables."""
+from pathlib import Path
+import matplotlib as mpl
+mpl.use('Agg')
+import numpy as np,pandas as pd
+from matplotlib import pyplot as plt
+from matplotlib.ticker import ScalarFormatter
+root=Path(__file__).resolve().parent
+figdir=root/'figs';figdir.mkdir(exist_ok=True)
+def r(k):return pd.read_csv(root/'tables'/(k+'.csv'))
+mpl.rcParams.update({'font.family':'DejaVu Sans','mathtext.fontset':'dejavusans','font.size':8.3,'axes.labelsize':8.5,'xtick.labelsize':7.8,'ytick.labelsize':7.8,'legend.fontsize':7.3,'pdf.fonttype':42,'axes.spines.top':False,'axes.spines.right':False,'axes.linewidth':.6,'axes.edgecolor':'#557080','text.color':'#18364B','axes.labelcolor':'#18364B','xtick.color':'#334E5F','ytick.color':'#334E5F','lines.linewidth':1.55,'lines.markersize':4.2})
+G='#007565';B='#205F96';R='#BE5318';N='#203E59';M='#677E8A';Q='#D5E0E7'
+def done(f,n):
+ f.savefig(figdir/(n+'.pdf'),metadata={'CreationDate':None,'ModDate':None})
+ f.savefig(figdir/(n+'.png'),dpi=360)
+ plt.close(f)
+def pair():
+ f,(a,b)=plt.subplots(1,2,figsize=(7.05,2.34));f.subplots_adjust(bottom=.221,top=.941,left=.085,right=.986,wspace=.34)
+ for ax in (a,b):ax.set_axisbelow(True);ax.grid(axis='y',lw=.5,c=Q)
+ return f,a,b
+f,a,b=pair()
+w=r('s3_info_summary')
+for q,c,s in [('C',M,'^'),('D',R,'s'),('E',G,'o')]:
+ z=w[w.model==q];a.semilogy(np.arange(4),z.Jeff,'-'+s,c=c,label=q)
+a.set(xticks=range(4),xticklabels=[5,10,30,60],xlabel='Window length (s)',ylabel=r'Median $J_{\alpha|\xi}$ (rad$^{-2}$)',ylim=(.00028,300),yticks=[.001,.01,.1,1,10,100])
+a.legend(loc='upper left',frameon=False,ncol=3,handlelength=1.3,columnspacing=1,borderaxespad=.1)
+u=r('s4_summary').query("seconds==30 and weight=='corr' and deg<180")
+for q,c,s in [('C',M,'^'),('D',R,'s'),('E',G,'o')]:
+ z=u[u.model==q];b.plot(z.deg,z.hit*100,'-'+s,c=c,label=q)
+b.plot(z.deg,z.gaussian_p*100,'--',c=G,lw=1.1,label='E, Gaussian')
+b.set(xticks=[3,5,10,15,20],xlabel='Joint rotation magnitude (deg)',ylabel='Reference preferred (%)',ylim=(42,99),yticks=[50,60,70,80,90])
+b.legend(frameon=False,loc='upper left',ncol=2,borderaxespad=.05,handlelength=1.4,columnspacing=1)
+done(f,'information')
+f,a,b=pair()
+z=r('s2_grid').pivot(index='yaw_deg',columns='u_m',values='J')
+p=a.pcolormesh(z.columns,z.index,z.to_numpy(),shading='nearest',cmap='viridis',rasterized=True)
+a.set(xlim=(-3.31,3.31),xticks=[-3,-1.5,0,1.5,3],ylim=(0,180),yticks=[0,45,90,135,180],xlabel='Longitudinal offset (m)',ylabel='Heading (deg)')
+cbar=f.colorbar(p,ax=a,pad=.035,aspect=18)
+cbar.ax.tick_params(labelsize=7.3)
+a.text(.04,.93,r'$J_{\psi|u}$',color='white',transform=a.transAxes,va='top',bbox=dict(facecolor=N,edgecolor='none',pad=1.9,alpha=.85))
+z=r('s2_heldout').query('1<=id<=20')
+v=z.groupby(pd.cut(z.relative_slope,[-.00001,.25,.5,.75,1.00001]),observed=True).hit10.agg(['mean','size'])
+b.plot(range(4),v['mean']*100,'o-',c=G)
+for j,k in enumerate(v['mean']*100):b.text(j,k+1.55,f'{k:.1f}%',ha='center',fontsize=7.6)
+b.axhline(50,ls='--',lw=.9,c=M)
+b.set(xlim=(-.46,3.46),ylim=(48,75),xticks=range(4),xticklabels=['0–.25','.25–.5','.5–.75','.75–1'],ylabel='Reference preferred (%)',xlabel=r'Relative slope $|h_\psi|/(2\eta)$')
+done(f,'static')
+f,a,b=pair()
+k=r('s2_grid')
+t=k[k.yaw_deg<.1]
+p=r('s6_factors').groupby(['drive','model']).median().head_deg.unstack()
+z=pd.read_csv(root/'replay/results/observation_models.csv').query("arm=='E'").sort_values('longitudinal_m')
+a.plot(z.longitudinal_m,np.rad2deg(.5*np.arctan2(z.b,z.a)),'o-',c=G,ms=3.8)
+a.axhline(np.rad2deg(.5*np.arctan2(z.b.mean(),z.a.mean())),c=R,ls='--',lw=1.3,label='Shared D')
+a.legend(frameon=False,loc='lower left')
+a.set(xlabel='Calibration position (m)',ylabel=r'Peak direction $\chi$ (deg)',xticks=[-3,-2,-1,0,1,2,3],ylim=(-28,20))
+for i,(j,row) in enumerate(p.iterrows()):
+ b.plot([0,1,2],row[['m000','m001','m111']].values,c='#9BB8C3',marker='o',lw=.8,ms=2.9,alpha=.92)
+means=p[['m000','m001','m111']].mean()
+b.plot(range(3),means,c=G,marker='o',lw=2.1,ms=5)
+for i,y in enumerate(means):b.text(i,y-.56,f'{y:.2f}°',ha='center',color=G,weight='bold',fontsize=8,bbox=dict(facecolor='white',alpha=.82,edgecolor='none',pad=.6))
+b.set(xticks=range(3),xticklabels=['Shared D',r'Local $\chi$','Full E'],ylabel='Heading RMSE (deg)',ylim=(1.5,7.4),xlim=(-.32,2.32),xlabel='Response parameters at the knots')
+done(f,'mechanism')
+f,a,b=pair()
+s=r('s5_lags').query("model=='E'").groupby('lag').mean(numeric_only=True)
+a.semilogx(s.elapsed_s,s.observed,'o-',color=G,label='Residuals')
+a.semilogx(s.elapsed_s,s.modeled,'s--',color=R,label='Covariance model')
+a.set(xlabel='Approximate lag (s)',ylabel='Correlation',xticks=[.3,1,3,10,30],xticklabels=['0.3','1','3','10','30'],ylim=(-.05,.94))
+a.legend(frameon=False,loc='upper right')
+h=r('s6_quintiles').query("model=='E'").groupby('quintile').mean(numeric_only=True)
+b.bar(h.index-.18,h.pred_deg2,width=.35,color=B,label='Predicted')
+b.bar(h.index+.18,h.realized_deg2,width=.35,color=G,label='Observed')
+b.set(xlabel='Quintile of predicted reduction',ylabel=r'Mean reduction (deg$^2$)',xticks=np.arange(1,6),ylim=(0,.08))
+b.legend(frameon=False)
+done(f,'covariance')
+f,a,b=pair()
+q=r('s7_phase').groupby('mount_deg').mean(numeric_only=True)
+for k,c,l in [('Jideal',M,'Ideal'),('Jmeas',G,'Measured model'),('Jffd',R,'FFD LoS')]:a.plot(q.index,q[k],c=c,label=l)
+a.set(ylabel=r'Mean $J_{\psi|u}$ (rad$^{-2}$)',xlabel='Assumed rotation (deg)',xticks=[0,45,90,135,180],ylim=(16,47))
+a.legend(loc='lower center',frameon=False,ncol=2,columnspacing=.9,handlelength=1.5,borderaxespad=.2)
+for m,c,l in [('s7_mount',G,'Residual reuse'),('s7_synth',R,'Synthetic noise')]:
+ h=r('s7_summary').query('type==@m').copy();h['x']=h.setting.astype(float);h=h.sort_values('x')
+ b.plot(h.x,h.head_deg,'o-',c=c,label=l)
+b.set(ylabel='Heading RMSE (deg)',xlabel='Assumed rotation (deg)',xticks=[0,45,90,135,157.5],xticklabels=['0','45','90','135','157.5'],ylim=(2,4.38))
+b.legend(loc='upper center',frameon=False,ncol=2,columnspacing=.8,handlelength=1.4,borderaxespad=.15)
+done(f,'mount')

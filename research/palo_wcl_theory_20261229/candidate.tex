@@ -1,0 +1,82 @@
+% Optional insert for IEEEtran. Requires amsmath and graphicx.
+% Use alongside the existing methods, calibration, and evaluation protocol.
+\subsection{Sensitivity to a common rotation}
+Let $(u,v)$ be the tag position relative to the anchor and $\psi$
+its heading. The normalized first-path power contrast at each
+calibration position is modeled as
+\begin{equation}
+ h=c_0+\eta\cos 2(\psi-\chi),\quad
+ \eta=\sqrt{a^2+b^2},\quad
+ \chi=\tfrac12\operatorname{atan2}(b,a).
+\end{equation}
+Here $\chi$ is the direction of maximum contrast modulo $\pi$.
+A change in $\chi$ shifts the angular response in the opposite
+direction to an equal change in heading, since $h_\chi=-h_\psi$.
+Thus a position-independent peak direction can cause a spatial
+change in the measured contrast to be interpreted as a heading change.
+
+Rotating the trajectory about the anchor and adding the same angle
+$\alpha$ to the heading preserves radial range and relative motion.
+The first-order contrast change along this transformation is
+\begin{equation}
+ g=\left.\frac{d h}{d\alpha}\right|_{\alpha=0}
+   =-v h_u+u h_v+h_\psi .
+\end{equation}
+If this rotation spans the null space of the linearized range and
+relative-motion model, appending contrast measurements removes that
+null direction exactly when at least one $g$ is nonzero. This follows
+by intersecting the original null space with the kernels of the
+appended rows. In our longitudinal calibration, $h_v=0$. A
+position-only response can therefore constrain the common rotation
+through $-v h_u$ even when $h_\psi=0$. At fixed position,
+$h(\psi+\pi)=h(\psi)$, so the constraint is local.
+
+\subsection{Contribution of the peak direction}
+We varied the offset, amplitude, and peak direction independently
+at 22 calibration positions while keeping the filter settings fixed.
+For each of eight corridor recordings, we took the median heading
+RMSE over 20 matched initializations and then averaged the eight
+medians. A shared angular response yielded $4.82^\circ$. Varying
+only the peak direction at the calibration positions reduced this
+value to $3.14^\circ$, with lower errors on all eight recordings.
+Direct interpolation of the unwrapped peak direction with constant
+amplitude throughout the corridor yielded $3.142^\circ$.
+The full response yielded $2.94^\circ$.
+In a separate leave-one-location-out evaluation on 835 poses at
+20 interior positions, the shared and full models gave contrast
+RMSEs of 0.307 and 0.247, respectively.
+
+% Optional if a double-column plot fits. Retain only one copy of the results.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/mechanism.pdf}
+\caption{Peak direction at the calibration positions (left) and
+heading RMSE across the eight recordings (right). Thin lines trace
+individual recordings. The thick line shows the mean of recording
+medians. Local $\chi$ varies only the peak direction at the knots.
+The coefficients $a,b$ are interpolated between knots.}
+\label{fig:peak-direction}
+\end{figure*}
+
+% Optional compact results table if the paper has no equivalent table.
+\begin{table}[t]
+\centering
+\caption{Matched replay on eight corridor recordings}
+\label{tab:palo-matched}
+\footnotesize
+\begin{tabular}{lrr}
+\hline
+Measurements or contrast model & Heading ($^\circ$) & Position (cm)\\
+\hline
+A. Dead reckoning & 9.96 & 35.47\\
+B. A plus range & 8.02 & 27.57\\
+C. B plus position-only contrast & 9.03 & 32.63\\
+D. B plus shared angular response & 4.82 & 15.77\\
+B plus local peak direction & 3.14 & 14.26\\
+E. B plus full local response & 2.94 & 13.03\\
+\hline
+\end{tabular}
+\end{table}
+% Optional sentence for transparency about secondary models.
+% A post hoc variant with shared offset and local amplitude and
+% direction yielded 2.76 degrees and awaits independent validation.
