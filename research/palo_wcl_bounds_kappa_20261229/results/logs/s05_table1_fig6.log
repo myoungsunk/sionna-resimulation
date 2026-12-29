@@ -1,0 +1,22 @@
+kappa along the odometry path (100 lags s, 50 lags range): kappa_s {'Loop': np.float64(38.25), 'Zigzag': np.float64(38.82)} kappa_r {'Loop': np.float64(26.99), 'Zigzag': np.float64(26.09)}
+ route                    case arm         method  kappa_s  kappa_r  heading_deg  head_q25  head_q75  position_cm   nees3  mirror_seeds  updates_s  updates_r
+  Loop                   draft  H0             DR    8.760    7.160       12.671    10.743    14.659       39.286   2.681             0          0          0
+  Loop                   draft  H1     DR + range    8.760    7.160       40.350    31.394    50.943      102.597 594.743            18          0       2351
+  Loop                   draft  H2 DR + range + s    8.760    7.160        5.361     5.003     5.588       18.018   8.248             0       4723       2351
+  Loop        new kappa_s only  H2 DR + range + s   38.253    7.160        2.744     2.522     3.068       11.282   4.642             0       4723       2351
+  Loop new kappa_s and kappa_r  H0             DR   38.253   26.987       12.671    10.743    14.659       39.286   2.681             0          0          0
+  Loop new kappa_s and kappa_r  H1     DR + range   38.253   26.987       22.757    18.468    30.920       60.388  37.335            15          0       2351
+  Loop new kappa_s and kappa_r  H2 DR + range + s   38.253   26.987        3.817     3.232     4.441       14.320   2.678             0       4723       2351
+Zigzag                   draft  H0             DR    8.760    7.160        6.506     4.486     8.730       23.708   3.034             0          0          0
+Zigzag                   draft  H1     DR + range    8.760    7.160        5.333     4.612     7.336       22.047   3.403             0          0        601
+Zigzag                   draft  H2 DR + range + s    8.760    7.160        2.032     1.946     2.185       10.950   3.596             0       1215        601
+Zigzag        new kappa_s only  H2 DR + range + s   38.817    7.160        2.263     2.057     2.567       11.405   2.501             0       1215        601
+Zigzag new kappa_s and kappa_r  H0             DR   38.817   26.093        6.506     4.486     8.730       23.708   3.034             0          0          0
+Zigzag new kappa_s and kappa_r  H1     DR + range   38.817   26.093        5.637     5.023     6.361       21.097   2.823             0          0        601
+Zigzag new kappa_s and kappa_r  H2 DR + range + s   38.817   26.093        2.187     1.955     2.426       12.346   2.341             0       1215        601
+Loop, draft: vs DR heading 57.7% position 54.1% ; vs DR+range heading 86.7% position 82.4% ; seeds below both baselines in heading and position 20/20
+Loop, new kappa_s and kappa_r: vs DR heading 69.9% position 63.6% ; vs DR+range heading 83.2% position 76.3% ; seeds below both baselines in heading and position 20/20
+Fig. 6 Loop seed 19: RMS heading error (DR, DR+range, Proposed) new 12.05 30.90 3.67 ; draft 12.05 51.02 5.31
+Zigzag, draft: vs DR heading 68.8% position 53.8% ; vs DR+range heading 61.9% position 50.3% ; seeds below both baselines in heading and position 20/20
+Zigzag, new kappa_s and kappa_r: vs DR heading 66.4% position 47.9% ; vs DR+range heading 61.2% position 41.5% ; seeds below both baselines in heading and position 20/20
+Fig. 6 Zigzag seed 18: RMS heading error (DR, DR+range, Proposed) new 7.92 7.81 2.22 ; draft 7.92 7.99 2.02

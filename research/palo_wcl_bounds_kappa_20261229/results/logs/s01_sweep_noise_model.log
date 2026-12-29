@@ -1,0 +1,69 @@
+sweep_txn rows 27988 | combos 981 | with pose row 899 | used (n>=15) 898 | stations 26
+repeat sd of s: median 0.0700, q10-q90 0.0200-0.1854
+lag-1 correlation of repeats within a combo: median -0.058, q10 -0.280, q90 0.166
+odd-even transaction mean difference: median abs 0.0164
+combo mean s vs s_PRIMARY of the pose table: median abs diff 3.65e-07 ; vs s_CURRENT 0.0523
+
+noise model  var(s) = (3/8) eps^2 (1-s^2)^2 + 1.5 (1+s^2) sigma0^2 / S^2   (one port read twice, the other once), fitted to log variance
+  eps only           log-var RMSE 1.100  R2 0.650   eps=0.2172 (0.94 dB per reading)
+  sigma0 only        log-var RMSE 4.191  R2 -4.086   sigma0=-91.8 dBm
+  eps+sigma0 (A2)    log-var RMSE 1.070  R2 0.669   eps=0.2016 (0.88 dB per reading); sigma0=-105.0 dBm
+  eps+sigma0+const   log-var RMSE 1.062  R2 0.674   eps=0.1975 (0.86 dB per reading); sigma0=-104.9 dBm; const sd=0.0033
+  const only         log-var RMSE 1.858  R2 0.000   const sd=0.0636
+measured/predicted sd: median 0.90 q10 0.56 q90 2.37
+
+per-station fit s0 + eta cos 2(psi - psi0)
+              station     dx     s0   eta    psi0  fit_rmse  n
+     R5/campaign/P001 -3.314 -0.105 0.587 -24.979     0.285 35
+     R5/campaign/P002 -3.004 -0.146 0.607 -14.784     0.268 35
+     R5/campaign/P003 -2.704 -0.105 0.578 -20.121     0.230 27
+     R5/campaign/P004 -2.411 -0.126 0.768 -20.616     0.209 36
+     R5/campaign/P005 -2.107 -0.124 0.797 -11.793     0.231 35
+     R5/campaign/P006 -1.817 -0.035 0.920 -10.906     0.219 36
+     R5/campaign/P007 -1.507  0.005 0.983  -3.431     0.147 36
+     R5/campaign/P008 -1.204 -0.026 0.864   2.156     0.233 36
+     R5/campaign/P009 -0.898 -0.011 0.953   1.373     0.139 36
+     R5/campaign/P010 -0.604 -0.094 0.767   7.919     0.157 36
+     R5/campaign/P011 -0.288  0.017 0.848  -3.171     0.109 36
+R5/campaign_p012/P001  0.000 -0.017 0.927   4.074     0.085 36
+R5/campaign_p012/P002  0.281  0.047 0.919   4.607     0.110 35
+R5/campaign_p013/P001  0.314  0.019 0.852   7.465     0.096 36
+R5/campaign_p013/P002  0.618 -0.056 0.859   6.895     0.157 36
+R5/campaign_p013/P003  0.925  0.020 0.988   2.644     0.129 36
+R5/campaign_p013/P004  1.227  0.015 0.968   4.944     0.167 36
+R5/campaign_p013/P005  1.522 -0.021 0.994   5.431     0.207 36
+R5/campaign_p013/P006  1.808 -0.061 0.910   7.971     0.197 36
+R5/campaign_p019/P001  2.097 -0.196 0.700  14.385     0.310 34
+R5/campaign_p013/P007  2.115 -0.198 0.659  16.508     0.289 36
+R5/campaign_p013/P008  2.420 -0.146 0.694   3.483     0.262 34
+R5/campaign_p019/P002  2.445 -0.039 0.714   2.676     0.281 32
+R5/campaign_p013/P009  2.724 -0.044 0.684  -1.124     0.312 33
+R5/campaign_p019/P003  2.751 -0.040 0.693   4.338     0.302 32
+R5/campaign_p019/P004  3.053 -0.069 0.495   3.947     0.313 26
+
+by |dx|
+                  n    S_dbm  sd_s_emp  sd_s_pred     eta  fit_rmse  share_noise_floor_term
+dbin                                                                                       
+(-0.001, 0.45]  143 -64.4586    0.0570     0.0771  0.8522    0.1004                  0.0000
+(0.45, 1.05]    144 -67.0027    0.0543     0.0751  0.9058    0.1459                  0.0000
+(1.05, 1.65]    144 -73.8240    0.0458     0.0613  0.9758    0.1914                  0.0005
+(1.65, 2.25]    177 -84.9918    0.0834     0.0804  0.7972    0.2522                  0.0294
+(2.25, 3.5]     290 -89.1433    0.1085     0.1071  0.6842    0.2750                  0.1473
+per-transaction noise bound (deg), median, |sin 2D| >= 0.7
+                  n  from_measured_sd  from_model_sd
+dbin                                                
+(-0.001, 0.45]   71              2.62           4.05
+(0.45, 1.05]     72              2.67           3.73
+(1.05, 1.65]     76              2.18           3.34
+(1.65, 2.25]     97              4.23           4.01
+(2.25, 3.5]     157              5.60           5.53
+per-transaction noise bound (deg), median, 0.3 <= |sin 2D| < 0.7
+                 n  from_measured_sd  from_model_sd
+dbin                                               
+(-0.001, 0.45]  45              2.38           3.38
+(0.45, 1.05]    48              2.29           2.87
+(1.05, 1.65]    40              2.08           2.64
+(1.65, 2.25]    41              3.77           3.87
+(2.25, 3.5]     79              9.11           7.51
+nadir station: combos 36, S -63.5 dBm, repeat sd 0.0562, bound (|sin 2D|>=0.7) 2.34 deg
+model residual RMS overall 0.2188 ; median repeat sd 0.0700 ; standard error of a combo mean 0.0129

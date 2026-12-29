@@ -1,0 +1,53 @@
+best orientation, ideal ports, matched LP baseline: ratio baseline/dual-LP = sqrt(2)/((2 pi L/lambda) sin theta)
+  L = 0.5 lambda: sin(theta*) = 0.450, theta* = 26.8 deg, d* = 0.79 m (H = 1.568 m)
+  L = 1.0 lambda: sin(theta*) = 0.225, theta* = 13.0 deg, d* = 0.36 m (H = 1.568 m)
+  K  d_m  dual_MC  dual_formula  base_MC  base_formula  ratio_MC
+ 10  0.2     8.81          9.06    38.59         32.23      4.38
+ 10  0.4     8.81          9.06    17.68         16.50      2.01
+ 10  0.8     8.81          9.06     9.23          8.97      1.05
+ 10  1.2     8.81          9.06     6.87          6.71      0.78
+ 10  2.0     8.81          9.06     5.28          5.18      0.60
+ 10  3.0     8.81          9.06     4.67          4.60      0.53
+ 30  0.2     5.20          5.23    20.20         18.61      3.88
+ 30  0.4     5.20          5.23     9.71          9.53      1.87
+ 30  0.8     5.20          5.23     5.23          5.18      1.01
+ 30  1.2     5.20          5.23     3.91          3.87      0.75
+ 30  2.0     5.20          5.23     3.01          2.99      0.58
+ 30  3.0     5.20          5.23     2.67          2.66      0.51
+100  0.2     2.86          2.86    10.38         10.19      3.63
+100  0.4     2.86          2.86     5.24          5.22      1.83
+100  0.8     2.86          2.86     2.85          2.84      1.00
+100  1.2     2.86          2.86     2.13          2.12      0.74
+100  2.0     2.86          2.86     1.64          1.64      0.57
+100  3.0     2.86          2.86     1.46          1.46      0.51
+
+CHECK dual-LP with finite contrast: sqrt((1-s^2)/K)/(2 eta |sin 2D|)   [MC, formula] deg
+  K=30 eta=1.0 D=45 : 5.18  5.23
+  K=30 eta=0.9 D=45 : 5.79  5.81
+  K=30 eta=0.7 D=45 : 7.56  7.47
+  K=30 eta=0.9 D=25 : 6.30  6.19
+  K=30 eta=0.7 D=25 : 9.44  8.71
+  K=30 eta=0.7 D=65 : 9.47  8.71
+  K=100 eta=0.7 D=30 : 4.49  4.43
+CHECK baseline: 1/(sqrt(2 K g) pi sin(theta) |sin beta|), g = LoS power per antenna / S   [MC, formula] deg
+  K=30 d=1.0 beta=90 g=1.0 : 4.43  4.38
+  K=30 d=1.0 beta=90 g=0.5 : 6.27  6.19
+  K=30 d=1.0 beta=50 g=0.5 : 8.61  8.08
+  K=30 d=2.0 beta=50 g=0.5 : 5.68  5.52
+  K=100 d=0.5 beta=90 g=0.5 : 6.05  6.00
+  K=100 d=2.0 beta=30 g=0.5 : 4.93  4.63
+heading-averaged dual-LP: 1/(2 sqrt(K (1 - sqrt(1-eta^2)))) ; factor vs eta=1: eta 0.9 -> 1.331, eta 0.7 -> 1.870
+
+per zone with the effective K of this corridor (deg)
+     zone  d_m  K_dB  eta  DL_avg  BL_avg_circular  DL_avg_pos10cm  BL_avg_pos10cm
+   0-0.45  0.2  17.8  0.9     5.4             21.2             5.6            31.2
+0.45-1.65  1.0  12.9  1.0     7.6             10.8             7.8            12.2
+1.65-2.25  2.0  10.2  0.8    14.1             10.3            14.2            10.7
+ 2.25-3.4  2.8  10.2  0.7    17.1              9.2            17.1             9.4
+dual-LP better than the baseline out to d (m):
+  best heading, ideal ports vs matched LP              0.79
+  + measured eta                                       0.71
+  + circular baseline element                          1.16
+  heading-averaged, measured eta, circular baseline    1.40
+    + position error 5 cm                              1.43
+    + position error 10 cm                             1.49

@@ -1,0 +1,116 @@
+{
+  "analysis": "Heading bounds, correlation-based variance inflation and Table I replay for the dual-LP heading paper",
+  "parent": "95ec6c068ce7413b308c4f7825df64b1b9bafb68",
+  "timestamp_utc": "2026-12-29T06:02:39.369492+00:00",
+  "scope": "Retrospective analysis of one corridor data set and its calibrated model. No new measurement, no new ray tracing, no figures.",
+  "command": "python -X utf8 code/run_all.py",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1"
+  },
+  "configuration": {
+    "seeds": [
+      10,
+      29
+    ],
+    "correlation_s": {
+      "w": 0.8014,
+      "Lpsi_deg": 13.9762,
+      "Lx_m": 0.2276
+    },
+    "correlation_range": {
+      "w": 0.7157,
+      "Lpsi_deg": 12.6837,
+      "Lx_m": 0.4733
+    },
+    "kappa_rule": "sum over 100 lags (s) and 50 lags (range) along the odometry path; pairs within 30 s when updates are thinned",
+    "kappa": {
+      "Loop": {
+        "s": 38.25,
+        "r": 26.99
+      },
+      "Zigzag": {
+        "s": 38.82,
+        "r": 26.09
+      }
+    },
+    "draft_kappa": {
+      "s": 8.76,
+      "r": 7.16
+    },
+    "monte_carlo_seeds": {
+      "s07": 7,
+      "s08": 5
+    }
+  },
+  "steps": [
+    "s01_sweep_noise_model",
+    "s02_sweep_structure",
+    "s03_drive_correlation",
+    "s04_route_bounds",
+    "s05_table1_fig6",
+    "s06_update_interval",
+    "s06_update_interval --fixed",
+    "s07_theory_checks",
+    "s08_baseline_comparison",
+    "s09_theory_backups",
+    "s10_ambiguity_capture"
+  ],
+  "inputs": [
+    "calibration/stations_22.csv",
+    "code/ekf.py",
+    "code/ekf_off.py",
+    "coefficients.json",
+    "inputs/Loop.npz",
+    "inputs/Zigzag.npz",
+    "inputs/draft/Fig6_Loop.csv",
+    "inputs/draft/Fig6_Zigzag.csv",
+    "inputs/r30/B_box.npz",
+    "inputs/r30/b_loop3_rf.npz",
+    "inputs/r30/b_seam055_rf.npz",
+    "inputs/r30/c2a_rf.npz",
+    "inputs/r30/c2orig_rf.npz",
+    "inputs/r30/c2s_rf.npz",
+    "inputs/r30/c2t_rf.npz",
+    "inputs/sweep/station_sweep_points_recal.csv",
+    "inputs/sweep/sweep_txn.csv"
+  ],
+  "outputs": [
+    "results/logs/s01_sweep_noise_model.log",
+    "results/logs/s02_sweep_structure.log",
+    "results/logs/s03_drive_correlation.log",
+    "results/logs/s04_route_bounds.log",
+    "results/logs/s05_table1_fig6.log",
+    "results/logs/s06_update_interval.log",
+    "results/logs/s06_update_interval_fixed.log",
+    "results/logs/s07_theory_checks.log",
+    "results/logs/s08_baseline_comparison.log",
+    "results/logs/s09_theory_backups.log",
+    "results/logs/s10_ambiguity_capture.log",
+    "results/s01_station_fits.csv",
+    "results/s01_sweep_combos.csv",
+    "results/s02_effective_K.csv",
+    "results/s03_drive_correlation.csv",
+    "results/s04_route_bounds.csv",
+    "results/s05_Fig6_Loop.csv",
+    "results/s05_Fig6_Zigzag.csv",
+    "results/s05_table1.csv",
+    "results/s06_update_interval_fixed.csv",
+    "results/s06_update_interval_fixed_detail.csv",
+    "results/s06_update_interval_recomputed.csv",
+    "results/s06_update_interval_recomputed_detail.csv",
+    "results/s07_joint_fim.csv",
+    "results/s08_baseline_zones.csv",
+    "results/s09_eq5_check.csv",
+    "results/s10_candidates.csv",
+    "results/s10_initial_offset_capture.csv"
+  ],
+  "not_done": [
+    "figures",
+    "manuscript edits",
+    "separation of eps and noise floor from per-port readings (LFS file not retrieved)",
+    "RT runs of docs/RT_REQUEST_baseline_compare_20261229.md"
+  ]
+}

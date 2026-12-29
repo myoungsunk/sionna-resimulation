@@ -1,0 +1,32 @@
+SWEEP: residual correlation between stations, same nominal heading
+  0.3 m (adjacent)   pairs 31  mean r 0.320  (min -0.26 max 0.76)  z-pooled 0.356 +- 0.065
+  0.6 m              pairs 28  mean r 0.078  (min -0.43 max 0.69)  z-pooled 0.089 +- 0.055
+  0.9 m              pairs 25  mean r 0.082  (min -0.56 max 0.54)  z-pooled 0.088 +- 0.065
+  1.2 m              pairs 23  mean r 0.084  (min -0.30 max 0.62)  z-pooled 0.092 +- 0.058
+
+DRIVES: correlation of z = (s - h_s)/sqrt(V_s) vs travelled separation, heading change < 5 deg
+                   drive    n  path_m  v_cm_s  rms_z  r@0.01  r@0.02  r@0.05  r@0.10  r@0.17  r@0.30  r@0.60  r@0.90
+Loop (manuscript window) 4724   30.52    2.11   0.83    0.84    0.57    0.43    0.29    0.10   -0.05    0.00   -0.02
+                       B 2695   17.15    2.05   0.81    1.06    0.72    0.47    0.29    0.09    0.05   -0.01    0.01
+               b_seam055 1872   12.07    2.11   0.72    0.88    0.63    0.60    0.43    0.23    0.08    0.02    0.11
+                  c2orig 1600    8.37    1.71   1.07    0.87    0.59    0.23    0.32    0.12   -0.07    0.04   -0.09
+                     c2a 2245   13.06    1.88   1.16    0.93    0.93    0.59    0.50    0.33    0.15    0.07   -0.10
+                     c2s 2123   13.19    2.00   1.21    0.82    0.88    0.77    0.71    0.60    0.40    0.07    0.02
+                     c2t 1254    6.10    1.62   1.05    1.00    0.74    0.38    0.37    0.45    0.23   -0.67    0.23
+pooled: {'0.01': 0.931, '0.02': 0.76, '0.05': 0.521, '0.10': 0.434, '0.17': 0.282, '0.30': 0.122, '0.60': -0.005, '0.90': 0.011}
+
+30-cm anchored correlation length L = -0.3/ln(r30/w)
+  sweep r30, w=1                           r30 0.320  w 1.000  L 0.264 m
+  sweep r30, w=0.80                        r30 0.320  w 0.801  L 0.327 m
+  drives r30, w=1                          r30 0.122  w 1.000  L 0.143 m
+  drives r30, w=short-range drive value    r30 0.122  w 0.760  L 0.164 m
+  fixed 2026-12-28                         r30 0.214  w 0.801  L 0.228 m
+
+LOOP: N=4724 ; residual autocorrelation lag 1/10/49/100: 0.82 0.54 0.12 0.04 ; empirical kappa 1+2 sum rho: 100 lags 40.7, 300 lags 47.4
+                                 case  kappa_100lags  kappa_all_pairs  N_eff  offset_bound_deg
+                       sweep r30, w=1          53.20           168.27  80.07              2.64
+                    sweep r30, w=0.80          49.55           161.21  92.74              2.45
+                      drives r30, w=1          33.54           101.51  95.15              2.42
+drives r30, w=short-range drive value          28.64            86.73 114.76              2.20
+                     fixed 2026-12-28          38.56           119.65 100.13              2.36
+white-noise offset bound 0.344 deg ; share of updates with |dh/dpsi|<0.3: 0.37

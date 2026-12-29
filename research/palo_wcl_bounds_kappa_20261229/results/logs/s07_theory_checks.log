@@ -1,0 +1,34 @@
+E1) var(s): formula (A2 with one port read twice, the other once) vs Monte Carlo
+  s=0.0 eps=0.13 gamma=1e+09 : formula sd 0.0796  MC sd 0.0805
+  s=0.6 eps=0.13 gamma=1e+09 : formula sd 0.0509  MC sd 0.0520
+  s=0.9 eps=0.13 gamma=1e+09 : formula sd 0.0151  MC sd 0.0157
+  s=0.6 eps=0.20 gamma=30 : formula sd 0.0917  MC sd 0.0962
+  s=0.9 eps=0.13 gamma=20 : formula sd 0.0838  MC sd 0.0861
+  s=0.0 eps=0.05 gamma=10 : formula sd 0.1262  MC sd 0.1303
+E2) unresolved multipath of total power S/K, equal mean power on both ports: contrast factor K/(K+1), sd(s)=sqrt((1-s^2)/K), heading sd 1/(2 sqrt K) rad
+  K=  5 Delta=22.5: mean s/s0 0.821 (0.833)  sd(s) 0.2996 (0.3162)  heading RMSE 11.56 deg (12.81)
+  K=  5 Delta=10.0: mean s/s0 0.821 (0.833)  sd(s) 0.2119 (0.1530)  heading RMSE 12.24 deg (12.81)
+  K= 10 Delta=22.5: mean s/s0 0.905 (0.909)  sd(s) 0.2184 (0.2236)  heading RMSE 8.62 deg (9.06)
+  K= 10 Delta=10.0: mean s/s0 0.905 (0.909)  sd(s) 0.1341 (0.1082)  heading RMSE 8.37 deg (9.06)
+  K= 30 Delta=22.5: mean s/s0 0.967 (0.968)  sd(s) 0.1284 (0.1291)  heading RMSE 5.18 deg (5.23)
+  K= 30 Delta=10.0: mean s/s0 0.967 (0.968)  sd(s) 0.0684 (0.0624)  heading RMSE 4.94 deg (5.23)
+  K=100 Delta=22.5: mean s/s0 0.990 (0.990)  sd(s) 0.0703 (0.0707)  heading RMSE 2.85 deg (2.86)
+  K=100 Delta=10.0: mean s/s0 0.990 (0.990)  sd(s) 0.0351 (0.0342)  heading RMSE 2.82 deg (2.86)
+E3) exponentially correlated errors: generalised-least-squares sd vs 1/sqrt(h^T R^-1 h), N/kappa rule, path/(2L) rule
+  L=0.130 m: bound sd 0.1179, MC sd 0.1154 ; kappa 16.5, sqrt(kappa/sum h^2) 0.1197 ; N_eff 93.9, path/(2L) 73.2
+  L=0.228 m: bound sd 0.1511, MC sd 0.1513 ; kappa 28.5, sqrt(kappa/sum h^2) 0.1576 ; N_eff 57.2, path/(2L) 41.8
+
+JOINT) Fisher information for the start pose (x0, y0, psi0), relative motion known. rank 3 only with range and s together.
+ route       noise        arm  rank  head_joint_deg  head_conditional_deg  pos_joint_cm  condition
+  Loop       white range only     2             NaN                   NaN           NaN        NaN
+  Loop       white     s only     2             NaN                   NaN           NaN        NaN
+  Loop       white  range + s     3           0.339                 0.241         1.833     21.732
+  Loop fixed 12-28 range only     2             NaN                   NaN           NaN        NaN
+  Loop fixed 12-28     s only     2             NaN                   NaN           NaN        NaN
+  Loop fixed 12-28  range + s     3           2.079                 1.369        10.322     22.378
+Zigzag       white range only     2             NaN                   NaN           NaN        NaN
+Zigzag       white     s only     2             NaN                   NaN           NaN        NaN
+Zigzag       white  range + s     3           0.233                 0.207         3.511     88.846
+Zigzag fixed 12-28 range only     2             NaN                   NaN           NaN        NaN
+Zigzag fixed 12-28     s only     2             NaN                   NaN           NaN        NaN
+Zigzag fixed 12-28  range + s     3           1.443                 1.264        18.342     65.863
