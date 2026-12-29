@@ -1,0 +1,21 @@
+# F6 P1 • manuscript station sweeps (R5)
+
+Use the files **in this directory** for the comparison at the manuscript poses. The directory above preserves the earlier uniform-grid experiment and its failed gate. The two datasets differ in station positions, actual headings and row count.
+
+## Sampling and acceptance
+
+- The 21 nominal offsets (−3 to +3 m) contain 25 recorded sweeps and 864 rows. The repeated sweeps are kept. The source RF pose ID, attempt, measured map x/y and yaw are in reference_poses.csv. All configurations use the same row order. Join by pose_id. A source ID is not a zero-based array index.
+- dx in the source CSV uses the survey origin 5.3586 m. The channel and summary dx_m use the actual RT anchor x=5.3564 m. The anchor is at (5.3564,0,1.8) m and the tag at z=0.232 m. For example, the +1.8 m label uses (7.1663, −0.0065) m with physical dx=+1.8099 m. Use nominal_dx_m only to pool repeats.
+- A was freshly traced at 25 locations. 18 used the original adaptive solver. Seven used the original per-bin fallback when path sets varied. For all 25, the delay, angle, event, object, Jones matrices and frequency/visibility metadata match the archived rays exactly. The maximum absolute TX0 H_full and H_los differences were 1.431e−17 and 7.246e−16 or less.
+- Fig. 3 uses a per-sweep least-squares intercept and second harmonic. Average complex coefficients across repeat sweeps within each nominal label before taking the magnitude. P1_R5_check.csv compares all 63 fits against fig.csv. The largest absolute difference on Snowball was 1.23e−15 or less. Mean absolute first-path and total deviations from LoS were 0.01323852 and 0.09610598. First path was closer at 21/21 labels. LoS versus the published ideal projection had mean absolute difference 0.00444410. See gate_A.log. These are RT reproduction checks.
+
+## Channel conventions
+
+Each configuration has a CSV, a channel NPZ and a center-frequency path NPZ. The set label P1_R5 distinguishes manuscript sampling from the earlier ideal P1 grid. A uses the co-located +45° and −45° banks in that order. Anchor TX0 is the downward-facing +45° bank. The original antenna frame is frozen.
+
+- H_full and H_los are complex [864,257,2] in ascending frequency. CIR is [864,1028,2]. Both ports share the zero-based fp_index from the first sample reaching 30% of the stronger element's own peak. fp_amp is complex [864,2]. See gate.py for the exact Hann taper and 4× IFFT normalization. The inherited grid is 6.2504 to 6.7496 GHz (1.95 MHz spacing, 499.2 MHz span).
+- Powers are linear. P_los and P_mp_total are band means of squared magnitudes of H_los and H_full − H_los. P_mp_fp uses the complex residual at the same detected tap. fp_phase_rad is in radians. Each CSV contains 1,728 element rows.
+- Path amplitudes include propagation phase at 6.5 GHz. Paths can vary across frequency. For A, one row per geometric path carries both port amplitudes in amp_re and amp_im. The interaction column lists ordered interactions and scene object names. n_bounce counts specular reflections. pose_index is zero-based within the NPZ.
+- Run `python -B verify.py A` to check the reference curves, channels, delays, path sums, first taps and summary tables. Scene, solver settings, bank digests and external runtime versions are recorded in run_info.json and the parent directory. Source scripts require the frozen external F6 runtime. The published arrays can be checked offline with NumPy.
+
+
