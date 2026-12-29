@@ -34,7 +34,7 @@ for j in range(21):
             checks(z,());bc+=int(z['direct'])
         records.append(sha(fn)+'  '+fn)
 Path('wide_raw.sha256').write_text('\n'.join(records)+'\n')
-inputs=['grid.py','grid_pair.py','wide_apply.py','project.py','rebuild_513.py','build_ffd_bank_257.py','noflip.py','frozen.json','scene_f6/SCENE.json','M7_RT_CONFIG.json','WIDE_RT_CONFIG.json','run.sh','validate_wide.py','noflip/BANK_MANIFEST.json']+sorted(str(p) for p in Path('noflip').glob('*.npz'))
+inputs=['grid.py','grid_pair.py','grid_west.py','wide_apply.py','project.py','rebuild_513.py','build_ffd_bank_257.py','noflip.py','frozen.json','scene_f6/SCENE.json','M7_RT_CONFIG.json','WIDE_RT_CONFIG.json','run.sh','validate_wide.py','noflip/BANK_MANIFEST.json']+sorted(str(p) for p in Path('noflip').glob('*.npz'))
 info=dict(scope='F6 baseline comparison 8.2 P1 ideal 1 GHz',poses=756,frequencies_hz=[6e9,7e9,513],anchor_xyz_m=[5.3564,0.,1.8],tag_z_m=.232,station_count=21,orientation_count=36,baseline_m=.0231,unique_combined_endpoint_geometries=756,endpoint_projections=1512,fully_traced_A_count=ac,fully_traced_BC_projections=bc,center_A_vs_500MHz_reference_H_abs_max=max(center_diff),source_sha256={s:sha(s) for s in inputs},raw_hash_list_sha256=sha('wide_raw.sha256'),checks='finite H, exact frequency and grid, element direction, single LOS and length, coherent and direct center reconstruction',status='PASS')
 Path('wide_status.json').write_text(json.dumps(info,indent=2)+'\n')
 print(info)
