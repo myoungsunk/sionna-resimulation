@@ -30,4 +30,3 @@ for i in map(int,sys.argv[1:]):
     projp=np.array([[np.mean(abs((t*field(b,rot_z(psi),-d)).sum(-1))**2) for b in banks] for psi in yaw])
     np.savez_compressed('fit_%03d.npz'%i,h=h,l=l,idx=idx,yaw=yaw,tau=tau,event=event,ob=ob,v=v,err=errors,proj=projp,freq=f)
     print(i,len(idx),fit(h,l,yaw),errors,flush=True)
-

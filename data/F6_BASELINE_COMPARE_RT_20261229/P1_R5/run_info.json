@@ -36,7 +36,8 @@
   },
   "pattern_sha256": {
     "LP_plus45_bank.npz": "b29ae471a64617eacb0cf02ddbbcc3b2db190de171fba85f05dddb9cec0c453b",
-    "LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9"
+    "LP_minus45_bank.npz": "39729fe9f02cf80119a8492be8fcc43e08e2e9e00beebda2909e7c9819c76eb9",
+    "RHCP_bank.npz": "d1916760cfc784161e54fd26e4016649b71d50984e033bde6a8e5149a7f223d0"
   },
   "runtime_modules_sha256": {
     "run_f6_rt.py": "9e77a39914d423cf439e87a016ce4f1901332e94affad57b68f727de743ad199",
@@ -92,7 +93,16 @@
     "A": [
       "LP_plus45",
       "LP_minus45"
-    ]
+    ],
+    "B": "LP_plus45 at body yaw",
+    "C": "RHCP at body yaw",
+    "B_co": "LP_plus45 at body yaw minus 90 deg (auxiliary)",
+    "separation_m": 0.0231,
+    "front_and_rear_along_body_x_m": [
+      0.01155,
+      -0.01155
+    ],
+    "coupling": false
   },
   "sampling": {
     "labels": 21,
@@ -100,7 +110,10 @@
     "poses_per_config": 864,
     "frequency_count": 257,
     "adaptive_positions": 18,
-    "exact_positions": 7
+    "exact_positions": 7,
+    "independent_element_traces": 1728,
+    "exact_elements": 456,
+    "adaptive_elements": 1272
   },
   "gate_result": "PASS",
   "Fig3": {
@@ -116,35 +129,53 @@
     "gate_log": "gate_A.log"
   },
   "frozen_settings": "../M7_RT_CONFIG.json",
-  "utc_packaged": "2026-12-29T06:41:48.744013+00:00",
+  "utc_packaged": "2026-12-29T06:55:11.476326+00:00",
   "completed": [
-    "A"
+    "A",
+    "B",
+    "C",
+    "B_co"
   ],
   "checks": [
     "archive rays array equality",
     "TX0 comparison with original R5",
     "Fig.3 replay",
-    "verify.py A"
+    "verify.py A",
+    "reference synthesis on every element and bin",
+    "verify.py B C B_co",
+    "B replay via alternate contraction"
   ],
   "sha256": {
     "A.csv": "e6ea00e9a25c6a306850a0c058c78a68e46842c3d18cb8bf69aea7e235438648",
     "A_P1.npz": "1bc6a8407da84bf9909c9c051f8af7539278c399a959c1302ff98e919a933f22",
     "A_P1_paths.npz": "e082d93c0f7290fb4bbbe1a91503eeb05c4ee31e762c8d65e6243b9bc809be59",
     "aggregate_A.py": "6a837f5bec8221383dbba28a6f2ba0429c37edb4d0272eb05ad901a647d52844",
-    "assemble.py": "e53eae912c2f87de44cdf06ea459ae5b4066306d1778736cd2dd17da672868d0",
-    "audit_a.py": "4d69cef0e9e65422e0e1faf98422f297f7560d6a950eefb7fe5a59bf4bd9d750",
+    "assemble.py": "9f030ed0ebe8f591785d161389e5a01b0d7220e4ee04098138634dd6f8347717",
+    "audit_a.py": "9c60043bdfd2da0c2e34ed000217ee35d2ead26d445d8d09b270cc9f89101b83",
+    "B.csv": "c62d71c447501abbea3a6dcaf01d16af0546319a3994814bae2358e5db25f1e0",
+    "B_co.csv": "8d2330bc472c0aa6cc25079db9e07297a2006374750c9076b5994a1b37083870",
+    "B_co_P1.npz": "d68bb17c1e4ca97b95d237a081aa75b4c345a66d0563460a440ede248dab2f7a",
+    "B_co_P1_paths.npz": "a3c39d51289eb78f97d620be06b44bc8d9fc241d6dca82bdddd2bd5c29b9089f",
+    "B_P1.npz": "d911c1be9038072f4c949ece117ce2f04b393697f3c848d7f4054543123822f7",
+    "B_P1_paths.npz": "922a20953f3bf493bc4897d242d52450ece4014a6cf4729c1a66149793560657",
     "bc.py": "0e5680cc46ed20910ce1084519694c94c820740a71284182c16efcedb057a62a",
+    "C.csv": "1bf3f3ea749d4ddc9a100770d74e1fa4ef1d8ae43c75ca919ba77271e4362e6a",
+    "C_P1.npz": "4218181fd18bd5a07996918982c40d3526787b10a4676abb3b44edfc59d5fe3d",
+    "C_P1_paths.npz": "ecb3f6874a468a8216e005175ca08f7a1148c39dd6f7c84ae5188bef4b1d2dd9",
+    "checks.log": "21dbe64f39d00441af6eaa3797e77baa80593f21724eadb54cd809d0414c6ff3",
+    "copol.py": "3826fabf1eef624dda4cd2e06e5ec4114c9f28b819ca48c8caf4939b62071d62",
     "direct.py": "3ff0f1f1d7b3fb3b23ae10d85462ac338d57ab376c23f53e049088194e25c5f4",
+    "direct_elements.json": "4be5331a92606098ba8b60efce9bc60593f7b0fb1d613303b4b7e2e30466bb97",
     "fig.csv": "7b3080b1bcfc0c43777ef28e6998cfe45c9f8e6ef8d6d3cf37ec9943c256fecf",
     "gate.py": "ae59dd46d139f156dfc2bbc67662732950f5129848c9766713fcb84456f3cacc",
     "gate_A.log": "40425046af0e9e255ddcf42f5cb825fd55a0e61581ed841b985e5039931bca15",
     "P1_R5_check.csv": "4eef9136254e6f1abc46e61449406a30df911f2f3a662c1802a7ef812d29115d",
     "project.py": "5410d2401cf0ea7449a2c5e68ba60c73e6cb2e595409c87e3960eb68e0f76a70",
     "r5_gate.json": "1bdc5191eaef388323bc2f85b53a9a2da856a15f6c9ad5081b5a6ed22e4438a9",
-    "README.md": "c9f0395db0e06ece3392c9562160002dc6c3c9a196073fafb12083f239707a18",
+    "README.md": "6a6228ce021d5f5d09270d15478367baf2cdf8705d28bd082a2ec5510cd6b96c",
     "reference_poses.csv": "793a536a2acb1736659b1751bf672e85219852f1f02044e2779e933bfbdccdf7",
-    "seal.py": "0d4ea34521b4c67f5a55e42f43bb482ef3ea80d80c2d7182173c733a3b9c03a6",
+    "seal.py": "27afdcb14aff64915a8c8eca8aac120a351829bbd50461d81f933561803a2425",
     "trace.py": "53e2ae651ac36d890b02255b97178fff0431858e56c2171d4ca9c4e69a9bb397",
-    "verify.py": "c5206a056a05e4e4405ef48d2c16866fa3a73bb23d03271bca1309feb0d67a67"
+    "verify.py": "81b96797a079784610672866bbff9be65e43d45a4e5f1e5bad34e78cc25b3f59"
   }
 }

@@ -15,7 +15,7 @@ x,y,psi=[np.array([float(r[k]) for r in src]) for k in ('x_m','y_m','psi_deg')]
 n=len(ids)
 assert n==864 and len(set(ids))==n and len(set(r['attempt'] for r in src))==25
 labels=[r['attempt'] for r in src]
-for c in sys.argv[1:] or 'ABC':
+for c in sys.argv[1:] or ['A','B','C','B_co']:
     z=data(c+'_P1.npz')
     t=data(c+'_P1_paths.npz')
     h,l=z['H_full'],z['H_los']
@@ -51,6 +51,10 @@ for c in sys.argv[1:] or 'ABC':
     b=cir(l)[np.arange(n),ind]
     for k,p in [('P_los',(abs(l)**2).mean(1)),('P_mp_total',(abs(h-l)**2).mean(1)),('P_mp_fp',abs(a-b)**2),('fp_power',abs(a)**2),('fp_phase_rad',np.angle(a)),('element_x_m',z['element_x_m']),('element_y_m',z['element_y_m'])]:
         np.testing.assert_allclose([float(u[k]) for u in r],p.ravel(),rtol=1e-11,atol=1e-16)
+    if c in ('C','B_co'):
+        ref=data('B_P1_paths.npz')
+        for key in ['pose_id','element_id','path_id','delay_ns','interaction','n_bounce']:
+            np.testing.assert_array_equal(t[key],ref[key])
     if c=='A':
         station=[[] for _ in range(21)]
         for name in dict.fromkeys(labels):
@@ -62,4 +66,3 @@ for c in sys.argv[1:] or 'ABC':
         np.testing.assert_allclose(values,ref[:,2:],atol=1e-12,rtol=0)
         print('Fig.3 max error',abs(values-ref[:,2:]).max(), 'MAEs',abs(values[:,1:]-values[:,:1]).mean(0))
     print(c,'PASS',n,'poses',len(v),'path rows; max direct distance error (m)',distance_error.max())
-

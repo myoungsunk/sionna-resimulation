@@ -67,23 +67,28 @@ def make_a():
     assert (used==1).all()
     emit('A',h,l,np.repeat(x[:,None],2,1),np.repeat(y[:,None],2,1),table,['+','-'])
 def make_bc():
-    h=np.empty((n,len(f),2,2),complex)
+    h=np.empty((n,len(f),2,3),complex)
     l=np.empty_like(h)
     xx=np.empty((n,2))
     yy=np.empty_like(xx)
-    tables=[[],[]]
+    tables=[[],[],[]]
     direct=[]
     for i in range(n*2):
         j,p=divmod(i,2)
         with np.load('bc/el_%04d.npz'%i) as file:z=dict(file)
         assert z['i']==i and z['psi']==yaw[j]
-        h[j,:,p]=z['h']
-        l[j,:,p]=z['l']
+        with np.load('co/el_%04d.npz'%i) as file:extra=dict(file)
+        assert extra['i']==i
+        h[j,:,p,2]=extra['h']
+        l[j,:,p,2]=extra['l']
+        paths(tables[2],j,p,z,extra['v'][None,:])
+        h[j,:,p,:2]=z['h']
+        l[j,:,p,:2]=z['l']
         xx[j,p]=z['x']
         yy[j,p]=z['y']
         if z['direct']:direct.append(i)
         for k in range(2):paths(tables[k],j,p,z,z['v'][k:k+1])
-    for k,c in enumerate(['B','C']):
+    for k,c in enumerate(['B','C','B_co']):
         emit(c,h[:,:,:,k],l[:,:,:,k],xx,yy,tables[k],['front','rear'])
     json.dump(direct,open(d/'direct_elements.json','w'))
 if __name__=='__main__':
