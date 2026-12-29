@@ -1,0 +1,7 @@
+# Office E · RT_REQUEST_baseline_compare_20261229 §8.1
+
+Question F6_BASELINE_COMPARE_RT_20261229_OFFICE / IMPLEMENTER / data/f6-baseline-compare-rt-20261229. Git input revision, request and governance SHA-256 are recorded in office_provenance.json.
+
+- The Office E snapshots from OFFICE_RT_360_20261118_100030 provided OfficeSetup and write_ply. This preserves 42 radio meshes, ITU materials and thicknesses. init_scene.py sets the same anchor and tag z as the F6 run, for a 1.568 m differential. The surveyed anchor's local line uses x=2..8 in 0.3 m steps and y=2.2. Every phase centre must pass both clearance and geometric LoS checks.
+- Assembled 21 co-located positions and 756 physical endpoint positions. The 23.1 mm front-to-back axis rotates with measured yaw in the sweep (0 to 350 degrees in 10 degree steps). The front position at heading j and rear position at j+180 degrees are identical. Reuse only this common ray geometry. Reproject the electromagnetic fields separately for each yaw and antenna bank. No spatial interpolation or coupling.
+- office_rt.py uses the same material loading, solver metadata capture and adaptive 17-bin protocol as F6. Unmatchable path lists use direct 257-bin synthesis. A projects the co-located two linear ports; B/C project matched front and rear at each position. TX is the same downward +45 degree bank. See office_check.py for channel and path checks. The numerical self-check does not evaluate heading performance or validate the scene against measurements.
